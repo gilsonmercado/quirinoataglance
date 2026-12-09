@@ -1,0 +1,10 @@
+id,category,label,unit,decimals,glossary_id
+population,social,Population,persons,0,
+households,social,Households,households,0,
+age_under15_pct,social,Population aged under 15,%,1,
+rate,economic,Test rate,%,1,
+income_class_text,economic,Income class,text,0,
+osm_schools,infrastructure,Schools,places,0,
+osm_hospitals,infrastructure,Hospitals,places,0,
+rainfall_annual_mm,environmental,Annual rainfall,mm,0,
+capital_text,institutional,Provincial capital,text,0,

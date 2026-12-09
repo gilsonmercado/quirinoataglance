@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import { CATEGORIES, loadData } from "../../lib/data";
+import { categoryInfo } from "../../config/categories";
+
+const data = loadData();
+const entries = CATEGORIES.map((slug) => {
+  const count = data.indicators.filter((i) => i.category === slug).length;
+  return { slug, count, ...categoryInfo[slug] };
+});
+---
+
+<Base title="Data Bank" description="Figures on people, land and climate, the economy, government and public places, each with its source.">
+  <h1>Data Bank</h1>
+  <p class="intro">
+    Every figure here is shown with its source and year. Where a figure has not been collected yet, the page says so.
+  </p>
+
+  <section aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Categories</h2>
+    <ul class="entries">
+      {
+        entries.map((e) => (
+          <li>
+            <h3><a href={`/data-bank/${e.slug}`}>{e.title}</a></h3>
+            <p>{e.text}</p>
+            <p class="count">{e.count} {e.count === 1 ? "indicator" : "indicators"}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: var(--measure);
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
+  }
+  .entries li {
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+  }
+  .entries h3 {
+    margin: 0 0 var(--space-2);
+  }
+  .entries p {
+    margin: 0 0 var(--space-2);
+    max-width: var(--measure);
+  }
+  .entries .count {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>

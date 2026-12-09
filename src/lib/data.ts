@@ -27,10 +27,11 @@ export type Dataset = {
   observations: Observation[];
 };
 
-const DEFAULT_DIR = "data";
+// Tests point this at a fixture directory with QUIRINO_DATA_DIR.
+const defaultDir = () => process.env.QUIRINO_DATA_DIR || "data";
 const PENDING = "Data pending";
 const NUMBER_RE = /^-?\d+(\.\d+)?$/;
-const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
+export const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
 const PLACE_TYPES = ["province", "municipality"];
 
 function readRows(dir: string, file: string): Record<string, string>[] {
@@ -49,7 +50,7 @@ function toNumber(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export function loadData(dir: string = DEFAULT_DIR): Dataset {
+export function loadData(dir: string = defaultDir()): Dataset {
   return {
     places: readRows(dir, "places.csv") as Place[],
     indicators: readRows(dir, "indicators.csv").map((r) => ({
@@ -96,7 +97,7 @@ export function formatValue(value: number | null, indicatorId: string, ds: Datas
   return unit === "%" ? `${text}%` : `${text} ${unit}`;
 }
 
-export function validate(dir: string = DEFAULT_DIR): string[] {
+export function validate(dir: string = defaultDir()): string[] {
   const errors: string[] = [];
   let ds: Dataset;
   let raw: Record<string, string>[];
