@@ -2,6 +2,13 @@ import { chromium, type Browser, type Page } from "playwright";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serveDist } from "./helpers";
+import { site } from "../../src/config/site";
+import { buildNav, flatLinks } from "../../src/lib/nav";
+import { loadData } from "../../src/lib/data";
+
+const NAV = buildNav(site.nav, loadData());
+const TOTAL_LINKS = flatLinks(NAV).length + 2; // plus Search and the Data Bank button
+const GROUP_LINKS = NAV.flatMap((n) => ("items" in n ? n.items : [])).length;
 
 let browser: Browser;
 let server: Server;
@@ -39,26 +46,40 @@ describe("dropdown menus at desktop width", () => {
     }
   });
 
-  it("Tab reaches each trigger; Enter and Space open; Escape closes and returns focus to the trigger", async () => {
+  it("Enter and Space open each group; Escape closes it (sanity: focus stays on the trigger)", async () => {
     const { page, close } = await open(1280);
     try {
       for (const name of GROUPS) {
-        const summary = page.locator("nav summary", { hasText: name });
-        await summary.focus();
+        await page.locator("nav summary", { hasText: name }).focus();
         expect(await focused(page)).toBe(name);
-        await page.keyboard.press("Enter");
-        expect(await openGroups(page)).toEqual([name]);
-        expect(await page.locator(`nav details:has(> summary:text-is("${name}")) a`).first().isVisible()).toBe(true);
-        await page.keyboard.press("Escape");
-        expect(await openGroups(page)).toEqual([]);
-        expect(await focused(page)).toBe(name);
-        await page.keyboard.press("Space");
-        expect(await openGroups(page)).toEqual([name]);
-        // Escape from inside the list also returns focus to the trigger.
-        await page.keyboard.press("Tab");
-        await page.keyboard.press("Escape");
-        expect(await openGroups(page)).toEqual([]);
-        expect(await focused(page)).toBe(name);
+        for (const key of ["Enter", "Space"]) {
+          await page.keyboard.press(key);
+          expect(await openGroups(page), `${name} ${key}`).toEqual([name]);
+          expect(await page.locator(`nav details:has(> summary:text-is("${name}")) a`).first().isVisible()).toBe(true);
+          await page.keyboard.press("Escape");
+          expect(await openGroups(page)).toEqual([]);
+          expect(await focused(page)).toBe(name);
+        }
+      }
+    } finally {
+      await close();
+    }
+  });
+
+  it("Escape from a link inside an open group closes it and returns focus to the trigger", async () => {
+    const { page, close } = await open(1280);
+    try {
+      for (const name of GROUPS) {
+        for (const key of ["Enter", "Space"]) {
+          await page.locator("nav summary", { hasText: name }).focus();
+          await page.keyboard.press(key);
+          await page.keyboard.press("Tab");
+          const inside = await page.evaluate(() => document.activeElement?.tagName === "A" && !!document.activeElement.closest("details"));
+          expect(inside, `${name} ${key}: focus moved into the list`).toBe(true);
+          await page.keyboard.press("Escape");
+          expect(await openGroups(page)).toEqual([]);
+          expect(await focused(page), `${name} ${key}`).toBe(name);
+        }
       }
     } finally {
       await close();
@@ -124,7 +145,7 @@ describe("without JavaScript", () => {
       try {
         const links = page.locator("nav details a");
         const n = await links.count();
-        expect(n).toBeGreaterThanOrEqual(17);
+        expect(n).toBe(GROUP_LINKS);
         for (let i = 0; i < n; i++) expect(await links.nth(i).isVisible(), `link ${i}`).toBe(true);
         expect(await page.locator(".menu-button").isVisible()).toBe(false);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -145,7 +166,7 @@ describe("narrow screens", () => {
       expect(await page.locator("#site-menu").isVisible()).toBe(true);
       const links = page.locator("#site-menu a");
       const n = await links.count();
-      expect(n).toBe(23);
+      expect(n).toBe(TOTAL_LINKS);
       // Every link is reachable by scrolling the popover; groups are open lists, not hidden.
       expect(await page.locator("#site-menu details:not([open])").count()).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

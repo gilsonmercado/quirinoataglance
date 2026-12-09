@@ -27,6 +27,7 @@ export type Dataset = {
   places: Place[];
   indicators: Indicator[];
   sources: Source[];
+  images: ImageCredit[];
   observations: Observation[];
 };
 
