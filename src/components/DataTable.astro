@@ -3,7 +3,7 @@ import { PENDING } from "../scripts/sortable-table";
 
 interface Props {
   caption: string;
-  columns: { key: string; label: string; numeric?: boolean }[];
+  columns: { key: string; label: string; numeric?: boolean; hrefKey?: string }[];
   rows: Record<string, string | number | null>[];
   sortable?: boolean;
 }
@@ -38,9 +38,13 @@ const cell = (v: string | number | null | undefined) =>
           <tr>
             {columns.map((c, i) =>
               i === 0 ? (
-                <th scope="row" class={c.numeric ? "num" : undefined}>{cell(r[c.key])}</th>
+                <th scope="row" class={c.numeric ? "num" : undefined}>
+                  {c.hrefKey && r[c.hrefKey] ? <a href={String(r[c.hrefKey])}>{cell(r[c.key])}</a> : cell(r[c.key])}
+                </th>
               ) : (
-                <td class={c.numeric ? "num" : undefined}>{cell(r[c.key])}</td>
+                <td class={c.numeric ? "num" : undefined}>
+                  {c.hrefKey && r[c.hrefKey] ? <a href={String(r[c.hrefKey])}>{cell(r[c.key])}</a> : cell(r[c.key])}
+                </td>
               ),
             )}
           </tr>
