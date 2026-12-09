@@ -1,9 +1,137 @@
 ---
 import Base from "../layouts/Base.astro";
+import KeyFigure from "../components/KeyFigure.astro";
 import { site } from "../config/site";
+
+const figures = [
+  { label: "People living in Quirino", indicator: "population" },
+  { label: "Municipalities", indicator: "municipality_count" },
+  { label: "Barangays", indicator: "barangay_count" },
+  { label: "Land area", indicator: "land_area_km2" },
+  { label: "People per square kilometre", indicator: "density_per_km2" },
+];
+
+const entries = [
+  {
+    href: "/data-bank",
+    title: "Data Bank",
+    text: "Look up figures on people, services and the economy, and see where each one comes from.",
+  },
+  {
+    href: "/atlas",
+    title: "Atlas",
+    text: "Explore maps of the province to see how places, roads and land are laid out.",
+  },
+  {
+    href: "/towns",
+    title: "Towns",
+    text: "Find the facts for each of the six municipalities in one place.",
+  },
+];
 ---
 
 <Base title={site.name}>
   <h1>{site.name}</h1>
-  <p>{site.tagline}</p>
+  <p class="tagline">{site.tagline}</p>
+
+  <section aria-labelledby="figures-heading">
+    <h2 id="figures-heading">Quirino at a glance</h2>
+    <div class="figures">
+      {figures.map((f) => <KeyFigure label={f.label} place="quirino" indicator={f.indicator} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="search-heading">
+    <h2 id="search-heading">Search the site</h2>
+    <form action="/search" method="get" role="search">
+      <label for="home-search">Search for a topic, town or figure</label>
+      <div class="search-row">
+        <input id="home-search" type="search" name="q" />
+        <button type="submit">Search</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="start-heading">
+    <h2 id="start-heading">Where to start</h2>
+    <ul class="entries">
+      {
+        entries.map((e) => (
+          <li>
+            <h3><a href={e.href}>{e.title}</a></h3>
+            <p>{e.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>
+
+<style>
+  .tagline {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: var(--measure);
+  }
+  section {
+    margin-top: var(--space-10);
+  }
+  h2 {
+    font-size: var(--text-2xl);
+    margin: 0 0 var(--space-4);
+  }
+  .figures {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+  form label {
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+  .search-row {
+    display: flex;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  button {
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .entries li {
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+  }
+  .entries h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xl);
+  }
+  .entries p {
+    margin: 0;
+    max-width: var(--measure);
+  }
+</style>
