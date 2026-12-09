@@ -71,6 +71,25 @@ describe("Sources", () => {
   });
 });
 
+describe("Software credits", () => {
+  it("names Leaflet, Chart.js, Pagefind and Astro with licence and link", () => {
+    const d = page("dist", "sources");
+    const sec = d.querySelector('section[aria-labelledby="credits-heading"]')!;
+    expect(sec.querySelector("h2#credits-heading")?.textContent).toBe("Software credits");
+    const want: [string, string, string][] = [
+      ["Leaflet", "BSD-2-Clause", "https://leafletjs.com"],
+      ["Chart.js", "MIT", "https://www.chartjs.org"],
+      ["Pagefind", "MIT", "https://pagefind.app"],
+      ["Astro", "MIT", "https://astro.build"],
+    ];
+    for (const [name, licence, url] of want) {
+      const a = sec.querySelector(`a[href^="${url}"]`);
+      expect(a?.textContent, name).toBe(name);
+      expect(a!.closest("li")!.textContent, name).toContain(`Licence: ${licence}`);
+    }
+  });
+});
+
 describe("Contact", () => {
   it("shows the configured email, or the exact not-added sentence and no mailto when unset", () => {
     const d = page("dist", "contact");

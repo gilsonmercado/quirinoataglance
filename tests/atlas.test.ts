@@ -110,7 +110,9 @@ for (const [label, root] of [
       expect(text).toContain("a guide, not legal boundaries");
       expect(text).toContain("geoBoundaries");
       expect(text).toContain("CC BY 3.0 IGO");
-      expect(doc.querySelector('main a[href*="geoboundaries.org"]')).not.toBeNull();
+      const link = doc.querySelector('main a[href*="geoboundaries.org"]')!;
+      expect(link).not.toBeNull();
+      expect(link.getAttribute("href")).not.toMatch(/\/api\/|\.json/);
       expect(doc.querySelector(".credit")!.textContent).toContain("2020");
       expect(doc.querySelector(".credit")!.textContent).toContain("19 January 2023");
     });
