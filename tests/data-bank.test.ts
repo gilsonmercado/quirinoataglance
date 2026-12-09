@@ -44,10 +44,10 @@ for (const [name, root] of [
   });
 }
 
-describe("data bank, real build with empty observations", () => {
+describe("data bank, no-data build", () => {
   it("shows exactly one pending notice per category page", () => {
     for (const c of CATEGORIES) {
-      const doc = page("dist", `data-bank/${c}`);
+      const doc = page("dist-pending", `data-bank/${c}`);
       expect(doc.querySelectorAll(".pending"), c).toHaveLength(1);
       expect(doc.querySelectorAll("table"), c).toHaveLength(0);
     }

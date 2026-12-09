@@ -14,5 +14,6 @@ export default function setup() {
   // Second build with fixture data so page tests can assert real values and sources.
   build("npx astro build --outDir dist-fixture", { QUIRINO_DATA_DIR: "tests/fixtures/databank" });
   build("npx astro build --outDir dist-towns", { QUIRINO_DATA_DIR: "tests/fixtures/towns" });
+  build("npx astro build --outDir dist-pending", { QUIRINO_DATA_DIR: "tests/fixtures/pending" });
   build("npx astro build --outDir dist-reference", { QUIRINO_DATA_DIR: "tests/fixtures/reference" });
 }

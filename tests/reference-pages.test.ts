@@ -38,7 +38,7 @@ describe("About", () => {
 
 describe("Plans & Reports", () => {
   it("shows the exact empty state with no documents", () => {
-    const d = page("dist", "plans-and-reports");
+    const d = page("dist-pending", "plans-and-reports");
     expect(main(d)).toContain("No documents published yet.");
     expect(d.querySelectorAll("main li")).toHaveLength(0);
   });
@@ -72,10 +72,16 @@ describe("Sources", () => {
 });
 
 describe("Contact", () => {
-  it("shows the exact not-added sentence and no mailto when unset", () => {
+  it("shows the configured email, or the exact not-added sentence and no mailto when unset", () => {
     const d = page("dist", "contact");
-    expect(main(d)).toContain("Contact details have not been added yet.");
-    expect(d.querySelector('a[href^="mailto:"]')).toBeNull();
+    const email = site.contact?.email;
+    if (email) {
+      expect(d.querySelector(`a[href="mailto:${email}"]`)).not.toBeNull();
+      expect(main(d)).not.toContain("Contact details have not been added yet.");
+    } else {
+      expect(main(d)).toContain("Contact details have not been added yet.");
+      expect(d.querySelector('a[href^="mailto:"]')).toBeNull();
+    }
   });
 });
 

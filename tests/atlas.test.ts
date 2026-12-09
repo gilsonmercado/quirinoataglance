@@ -128,8 +128,10 @@ for (const [label, root] of [
 }
 
 describe("atlas page values", () => {
-  it("real build: every value cell is Data pending", () => {
-    for (const td of page("dist").querySelectorAll("tbody td")) {
+  it("no-data build: every value cell is Data pending", () => {
+    const cells = page("dist-pending").querySelectorAll("tbody td");
+    expect(cells.length).toBeGreaterThan(0);
+    for (const td of cells) {
       expect(td.textContent!.trim()).toBe("Data pending");
     }
   });
