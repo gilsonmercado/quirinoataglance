@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -225,10 +225,8 @@ async function main() {
   const obsCols = ["place", "indicator", "year", "value", "source", "licence"];
   writeFileSync("data/observations.csv", toCsv(obsCols, mergeRows(readCsv("observations.csv"), obs, own)));
 
-  const srcCols = ["id", "name", "url", "licence"];
-  const existingSources = readCsv("sources.csv");
-  const mergedSources = [...existingSources.filter((s) => !own.has(s.id)), ...sources];
-  writeFileSync("data/sources.csv", toCsv(srcCols, mergedSources));
+  const srcCols = ["id", "name", "url", "licence", "short_name"];
+  writeFileSync("data/sources.csv", toCsv(srcCols, mergeSources(readCsv("sources.csv"), sources, own)));
 
   const placeCols = ["id", "name", "type", "psgc"];
   writeFileSync("data/places.csv", toCsv(placeCols, places.map((p) => ({ ...p, psgc: psgc.get(p.id) ?? p.psgc }))));

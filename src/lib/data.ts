@@ -11,7 +11,7 @@ export type Indicator = {
   decimals: number;
   glossary_id: string;
 };
-export type Source = { id: string; name: string; url: string; licence: string };
+export type Source = { id: string; name: string; url: string; licence: string; short_name?: string };
 export type Observation = {
   place: string;
   indicator: string;
@@ -119,16 +119,38 @@ export function latest(ds: Dataset, place: string, indicator: string) {
 }
 
 export function formatValue(value: number | null, indicatorId: string, ds: Dataset): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return PENDING;
+  const { number, unit } = formatParts(value, indicatorId, ds);
+  if (!unit) return number;
+  return unit === "%" ? `${number}%` : `${number} ${unit}`;
+}
+
+// The number and the unit apart, so a card can set the unit small. Pending is a number part with no unit.
+export function formatParts(value: number | null, indicatorId: string, ds: Dataset): { number: string; unit: string } {
+  if (value === null || value === undefined || Number.isNaN(value)) return { number: PENDING, unit: "" };
   const ind = ds.indicators.find((i) => i.id === indicatorId);
   const decimals = ind?.decimals ?? 0;
-  const text = value.toLocaleString("en-US", {
+  const number = value.toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
-  const unit = ind?.unit ?? "";
-  if (!unit) return text;
-  return unit === "%" ? `${text}%` : `${text} ${unit}`;
+  return { number, unit: ind?.unit ?? "" };
+}
+
+// True when the card label already names the unit, so it need not be repeated under the number.
+export function labelSaysUnit(label: string, unit: string): boolean {
+  const l = label.toLowerCase();
+  const u = unit.toLowerCase();
+  if (!u) return true;
+  if (l.includes(u)) return true;
+  if (u === "persons" && /\b(people|persons)\b/.test(l)) return true;
+  if (u.includes("km²") && /square kilomet/.test(l)) return u === "km²" || /\bper\b/.test(l);
+  return false;
+}
+
+// Compact licence wording for cards. The full text stays on the Sources page.
+export function shortLicence(licence: string): string {
+  const m = licence.match(/^No licence stated by ([^;]+?)(?:;|$)/i);
+  return m ? `none stated by ${m[1]}` : licence;
 }
 
 export function validate(dir: string = defaultDir()): string[] {
@@ -161,6 +183,11 @@ export function validate(dir: string = defaultDir()): string[] {
   if (provinces !== 1) errors.push(`places.csv: exactly one province is required, found ${provinces}`);
   ds.sources.forEach((s, i) => {
     if (!HTTP_RE.test(s.url ?? "")) errors.push(`sources.csv row ${i + 1}: url must start with http:// or https://`);
+  });
+  readRows(dir, "sources.csv").forEach((r, i) => {
+    if (r.short_name !== undefined && /[\r\n]/.test(r.short_name)) {
+      errors.push(`sources.csv row ${i + 1}: short_name must be one line of text`);
+    }
   });
   try {
     loadDocuments(dir).forEach((d, i) => {

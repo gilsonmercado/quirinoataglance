@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatValue, latest, loadData, series, validate } from "../src/lib/data";
+import { formatParts, formatValue, labelSaysUnit, latest, loadData, series, shortLicence, validate } from "../src/lib/data";
 
 const valid = "tests/fixtures/valid";
 const invalid = "tests/fixtures/invalid";
@@ -29,6 +29,16 @@ describe("data layer", () => {
     expect(formatValue(210841, "population", ds)).toBe("210,841");
     expect(formatValue(12.345, "rate", ds)).toBe("12.3%");
     expect(formatValue(null, "population", ds)).toBe("Data pending");
+  });
+
+  it("splits number and unit, and recognises a unit the label already says", () => {
+    expect(formatParts(210841, "population", ds)).toEqual({ number: "210,841", unit: "" });
+    expect(labelSaysUnit("People living in Quirino", "persons")).toBe(true);
+    expect(labelSaysUnit("People per square kilometre", "persons per km²")).toBe(true);
+    expect(labelSaysUnit("Land area", "km²")).toBe(false);
+    expect(labelSaysUnit("Municipalities", "municipalities")).toBe(true);
+    expect(shortLicence("No licence stated by PSA; attributed to PSA")).toBe("none stated by PSA");
+    expect(shortLicence("CC BY 3.0 IGO")).toBe("CC BY 3.0 IGO");
   });
 
   it("validates a clean set", () => {
@@ -149,6 +159,14 @@ describe("validate: rules the build depends on", () => {
     }
     const ok = variant({ "sources.csv": "id,name,url,licence\nsrc1,A,http://a.org,L\n" });
     expect(validate(ok)).toEqual([]);
+  });
+  it("short_name is optional, but when present must be one line of text", () => {
+    const ok = variant({ "sources.csv": "id,name,url,licence,short_name\nsrc1,A,http://a.org,L,Short A\n" });
+    expect(validate(ok)).toEqual([]);
+    const blank = variant({ "sources.csv": "id,name,url,licence,short_name\nsrc1,A,http://a.org,L,\n" });
+    expect(validate(blank)).toEqual([]);
+    const nl = variant({ "sources.csv": 'id,name,url,licence,short_name\nsrc1,A,http://a.org,L,"Two\nlines"\n' });
+    expect(validate(nl).join("\n")).toMatch(/sources\.csv row 1.*short_name.*one line/i);
   });
   it("requires an http(s) url in documents.csv", () => {
     const dir = variant({ "documents.csv": "title,year,url,description\nPlan,2020,plan.pdf,x\nOk,2021,https://a.org/p.pdf,y\n" });

@@ -10,6 +10,8 @@ import {
   num,
   checkSameNames,
   checkSum,
+  mergeSources,
+  SHORT_NAMES,
 } from "../scripts/openstat-parse";
 
 const T2024 = `"Geographic Location","Total Population","Household Population","Number of Households"
@@ -166,5 +168,33 @@ describe("land area year and source", () => {
     }
     const srcs = parseCsv(readFileSync("data/sources.csv", "utf8"), { columns: true }) as Record<string, string>[];
     expect(srcs.some((s) => /masterlist year not stated/i.test(s.name))).toBe(false);
+  });
+});
+
+describe("short source names", () => {
+  const own = new Set(Object.keys(SHORT_NAMES));
+  const fresh = [{ id: "psa-openstat-popcen-2024", name: "Long", url: "https://x.org/", licence: "L" }];
+  it("gives every imported source a short name, one line and shorter than a table title", () => {
+    expect(own.size).toBe(9);
+    for (const v of Object.values(SHORT_NAMES)) expect(v).toMatch(/^[^\n]{3,60}$/);
+    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(9);
+  });
+  it("writes short_name for own rows and keeps the column and value for other rows", () => {
+    const existing = [
+      { id: "mine", name: "Mine", url: "https://m.org/", licence: "L", short_name: "Mine short" },
+      { id: "psa-openstat-popcen-2024", name: "Old", url: "https://x.org/", licence: "L", short_name: "stale" },
+    ];
+    const out = mergeSources(existing, fresh, own);
+    expect(out.find((r) => r.id === "mine")!.short_name).toBe("Mine short");
+    expect(out.filter((r) => r.id === "psa-openstat-popcen-2024")).toHaveLength(1);
+    expect(out.find((r) => r.id === "psa-openstat-popcen-2024")!.short_name).toBe("PSA OpenSTAT, 2024 census");
+  });
+  it("is idempotent", () => {
+    const once = mergeSources([], fresh, own);
+    expect(mergeSources(once, fresh, own)).toEqual(once);
+  });
+  it("data/sources.csv has a short name on every row", () => {
+    const srcs = parseCsv(readFileSync("data/sources.csv", "utf8"), { columns: true }) as Record<string, string>[];
+    for (const s of srcs) expect(s.short_name, s.id).toBeTruthy();
   });
 });

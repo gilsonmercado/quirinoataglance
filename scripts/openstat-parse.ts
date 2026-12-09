@@ -99,6 +99,27 @@ export function mergeRows(existing: Row[], fresh: Row[], ownSources: Set<string>
   return [...existing.filter((r) => !ownSources.has(r.source)), ...fresh];
 }
 
+// Short one-line names for the cards, keyed by source id. The full table title stays in `name`.
+export const SHORT_NAMES: Record<string, string> = {
+  "psa-openstat-popcen-2024": "PSA OpenSTAT, 2024 census",
+  "psa-openstat-counts-2024": "PSA OpenSTAT, counted from the 2024 table",
+  "psa-openstat-census-2020": "PSA OpenSTAT, 2020 census",
+  "psa-openstat-census-2000-2015": "PSA OpenSTAT, 2000 to 2015 censuses",
+  "psa-openstat-land-density-2024": "PSA OpenSTAT, 2024 census (land area and density)",
+  "psa-openstat-land-area": "DENR Land Management Bureau 2019 masterlist, via PSA",
+  "psa-openstat-growth-2024": "PSA OpenSTAT, 2024 census (growth rate)",
+  "psa-openstat-household-size-2024": "PSA OpenSTAT, 2024 census (household size)",
+  "psa-openstat-urban-2024": "PSA OpenSTAT, 2024 census (urban share)",
+};
+
+// Replace the importer's own source rows (adding short_name) and keep every other row as it is.
+export function mergeSources(existing: Row[], fresh: Row[], own: Set<string>): Row[] {
+  return [
+    ...existing.filter((s) => !own.has(s.id)),
+    ...fresh.map((s) => ({ ...s, short_name: SHORT_NAMES[s.id] ?? s.short_name ?? "" })),
+  ];
+}
+
 const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 export function toCsv(cols: string[], rows: Row[]): string {
   return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c] ?? "")).join(","))].join("\n") + "\n";

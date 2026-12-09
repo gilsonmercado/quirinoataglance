@@ -39,7 +39,7 @@ Rules:
 
 - `places.csv`: the province and its towns (`id`, `name`, `type`, `psgc`). `type` is `province` or `municipality`.
 - `indicators.csv`: what is measured (`id`, `category`, `label`, `unit`, `decimals`, `glossary_id`). `category` is one of economic, social, infrastructure, environmental, institutional, other.
-- `sources.csv`: every source used (`id`, `name`, `url`, `licence`). **To add a source:** add one row, with a short `id` (letters, numbers, dashes), the name people would recognise, the web address, and the licence.
+- `sources.csv`: every source used (`id`, `name`, `url`, `licence`, and an optional `short_name`). **To add a source:** add one row, with a short `id` (letters, numbers, dashes), the name people would recognise, the web address, and the licence. `short_name` is an optional one-line label such as "PSA OpenSTAT, 2024 census". Figure cards show it as "Source: <short name> · <year>", linked to this source on the Sources page, where the full name and licence stay. Without it the cards show the full `name`. Tables and charts always show the full name. `npm run check:data` rejects a `short_name` that spans more than one line. The importer fills it for its own rows.
 - `documents.csv`: the Plans & Reports page (`title`, `year`, `url`, `description`). **To add a document:** add one row with a link to where the document is published. The site links to it; it does not copy it.
 - `glossary.csv`: plain-language definitions (`id`, `term`, `definition`). **To add a glossary term:** add a row. If it explains an indicator, put the same `id` in that indicator's `glossary_id` column in `indicators.csv`.
 
