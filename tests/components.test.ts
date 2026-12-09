@@ -17,6 +17,13 @@ async function render(component: any, props: Record<string, unknown>) {
   return c.renderToString(component, { props });
 }
 
+function chartSpec(html: string) {
+  const m = html.match(/data-chart="([^"]*)"/);
+  expect(m).not.toBeNull();
+  const json = m![1].replace(/&quot;/g, `"`).replace(/&amp;/g, "&");
+  return JSON.parse(json) as { labels: string[]; datasets: { data: (number | null)[] }[] };
+}
+
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
 describe("KeyFigure", () => {
@@ -59,11 +66,18 @@ describe("ChartWithTable", () => {
     expect(count(html, /<tbody[\s\S]*?<\/tbody>/g)).toBe(1);
     expect(count(html.match(/<tbody[\s\S]*?<\/tbody>/)![0], /<tr/g)).toBe(1);
     expect(html).toContain("1,234");
+    const spec = chartSpec(html);
+    expect(spec.labels).toEqual(["2020"]);
+    expect(spec.datasets[0].data).toEqual([1234]);
   });
   it("shows pending in the table for null points and omits them from chart data", async () => {
     const html = await render(ChartWithTable, { title: "T", kind: "bar", place: "testprov", indicators: ["population"], data: full });
     expect(html).toContain("Data pending");
     expect(count(html.match(/<tbody[\s\S]*?<\/tbody>/)![0], /<tr/g)).toBe(4);
+    const spec = chartSpec(html);
+    expect(spec.labels).toEqual(["2010", "2015", "2020"]);
+    expect(spec.datasets[0].data).toEqual([100, 200, 300]);
+    for (const v of spec.datasets[0].data) expect(v === null || (Number.isFinite(v) && v !== 0)).toBe(true);
   });
   it("renders table and a pending notice, no NaN, with empty data", async () => {
     const html = await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: empty });
