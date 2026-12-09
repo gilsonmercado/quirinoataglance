@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
+import { isFreeLicence, type ImageCredit } from "./images";
 
 export type Place = { id: string; name: string; type: string; psgc: string };
 export type Indicator = {
@@ -61,6 +62,7 @@ export function loadData(dir: string = defaultDir()): Dataset {
       decimals: Number(r.decimals || 0),
     })) as Indicator[],
     sources: readRows(dir, "sources.csv") as Source[],
+    images: readRows(dir, "images.csv") as ImageCredit[],
     observations: readRows(dir, "observations.csv").map((r) => ({
       place: r.place,
       indicator: r.indicator,
@@ -187,7 +189,10 @@ export function formatLongDate(iso: string): string {
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
 }
 
-export function validate(dir: string = defaultDir()): string[] {
+// Photos live under src/assets/photos, relative to the project root.
+export const PHOTOS_DIR = "src/assets/photos";
+
+export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_DIR): string[] {
   const errors: string[] = [];
   let ds: Dataset;
   let raw: Record<string, string>[];
@@ -267,6 +272,20 @@ export function validate(dir: string = defaultDir()): string[] {
       errors.push(`${where}: duplicate (place, indicator, year) ${r.place}, ${r.indicator}, ${r.year}`);
     }
     seen.add(key);
+  });
+  ds.images.forEach((img, i) => {
+    const where = `images.csv row ${i + 1} (${img.file || "no file"})`;
+    if (!img.file) errors.push(`${where}: file is empty`);
+    else if (!existsSync(join(photosDir, img.file))) errors.push(`${where}: file not found in ${photosDir}`);
+    for (const f of ["author", "licence", "licence_url", "source_url"] as const) {
+      if (!img[f]) errors.push(`${where}: ${f} is empty`);
+    }
+    if (img.licence && !isFreeLicence(img.licence)) {
+      errors.push(`${where}: licence "${img.licence}" is not free (CC BY, CC BY-SA, CC0 or Public domain only)`);
+    }
+    for (const f of ["licence_url", "source_url"] as const) {
+      if (img[f] && !HTTP_RE.test(img[f])) errors.push(`${where}: ${f} must start with http:// or https://`);
+    }
   });
   try {
     const problem = lastCheckedProblem(readFileSync(join(dir, "last-checked.txt"), "utf8"));

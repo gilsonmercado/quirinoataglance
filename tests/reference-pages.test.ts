@@ -65,6 +65,16 @@ describe("Sources", () => {
     expect(unused.textContent).toContain("Not used for figures");
     expect(unused.textContent).not.toMatch(/\d+ figures?/);
   });
+  it("has a Photo credits section listing every image row, or an empty-state sentence", () => {
+    const sec = page("dist-reference", "sources").getElementById("photo-credits")!;
+    expect(sec.querySelector("h2")?.textContent).toBe("Photo credits");
+    expect(sec.textContent).toContain("Rice fields");
+    expect(sec.textContent).toContain("A. Author");
+    expect(sec.querySelector('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]')?.textContent).toBe("CC BY-SA 4.0");
+    expect(sec.querySelector('a[href="https://commons.wikimedia.org/wiki/File:Hero.jpg"]')).not.toBeNull();
+    const real = page("dist", "sources").getElementById("photo-credits")!;
+    expect(real.textContent).toContain("No photos are used yet.");
+  });
   it("lists every id in the real sources.csv", () => {
     const d = page("dist", "sources");
     for (const s of loadData("data").sources) expect(d.getElementById(s.id), s.id).not.toBeNull();

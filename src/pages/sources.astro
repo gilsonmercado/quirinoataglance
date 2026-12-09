@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PhotoCredit from "../components/PhotoCredit.astro";
 import { formatLongDate, loadData, loadLastChecked } from "../lib/data";
 
 const ds = loadData();
@@ -36,6 +37,23 @@ const software = [
         ))
       }
     </ul>
+  </section>
+
+  <section aria-labelledby="photo-credits-heading" id="photo-credits">
+    <h2 id="photo-credits-heading">Photo credits</h2>
+    {
+      ds.images.length === 0 ? (
+        <p>No photos are used yet.</p>
+      ) : (
+        <ul class="entries">
+          {ds.images.map((image) => (
+            <li id={`photo-${image.id}`}>
+              <PhotoCredit image={image} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </section>
 
   <section aria-labelledby="content-use-heading" id="content-use">

@@ -1,0 +1,12 @@
+---
+import type { ImageCredit } from "../lib/images";
+
+interface Props {
+  image: ImageCredit;
+}
+const { image } = Astro.props;
+---
+
+<p class="photo-credit">
+  Photo: {image.title} by {image.author}, <a href={image.licence_url}>{image.licence}</a>, via <a href={image.source_url}>source</a>
+</p>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isFreeLicence } from "../src/lib/images";
 import { formatLongDate, formatParts, todayIso, formatValue, labelSaysUnit, latest, loadData, series, shortLicence, validate } from "../src/lib/data";
 
 const valid = "tests/fixtures/valid";
@@ -209,5 +210,47 @@ describe("validate: rules the build depends on", () => {
   it("makes npm run build run the data check first", () => {
     const build = JSON.parse(readFileSync("package.json", "utf8")).scripts.build as string;
     expect(build.startsWith("npm run check:data && ")).toBe(true);
+  });
+});
+
+describe("photo credits", () => {
+  const HEAD = "id,file,title,author,licence,licence_url,source_url,alt\n";
+  const good = {
+    id: "hero",
+    file: "hero.jpg",
+    title: "Rice fields",
+    author: "A. Author",
+    licence: "CC BY-SA 4.0",
+    licence_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source_url: "https://commons.wikimedia.org/wiki/File:Hero.jpg",
+    alt: "Rice fields",
+  };
+  const csv = (o: Record<string, string>) => {
+    const r = { ...good, ...o };
+    return `${HEAD}${Object.values(r).map((v) => `"${v}"`).join(",")}\n`;
+  };
+  const photos = mkdtempSync(join(tmpdir(), "qag-photos-"));
+  writeFileSync(join(photos, "hero.jpg"), "x");
+  const check = (o: Record<string, string>) => validate(variant({ "images.csv": csv(o) }), photos).join("\n");
+
+  it("accepts a header-only file and a complete free-licence row", () => {
+    expect(validate(valid)).toEqual([]);
+    expect(check({})).toBe("");
+    expect(loadData(variant({ "images.csv": csv({}) })).images[0].author).toBe("A. Author");
+  });
+  it("accepts the free licences and nothing else", () => {
+    for (const l of ["CC BY 4.0", "CC BY-SA 3.0", "CC0", "Public domain", "CC BY 3.0 IGO"]) expect(isFreeLicence(l), l).toBe(true);
+    for (const l of ["", "All rights reserved", "Fair use", "CC BY-NC 4.0", "CC BY-ND 4.0", "CC BY-NC-SA 4.0"]) expect(isFreeLicence(l), l).toBe(false);
+  });
+  it("names the file and row for each missing field", () => {
+    for (const f of ["author", "licence", "licence_url", "source_url"]) {
+      expect(check({ [f]: "" }), f).toMatch(new RegExp(`images\\.csv row 1.*hero\\.jpg.*${f}`, "is"));
+    }
+  });
+  it("rejects a non-free licence, a non-http URL and a missing file", () => {
+    expect(check({ licence: "All rights reserved" })).toMatch(/images\.csv row 1.*hero\.jpg.*licence/is);
+    expect(check({ licence_url: "ftp://x" })).toMatch(/images\.csv row 1.*hero\.jpg.*licence_url/is);
+    expect(check({ source_url: "commons" })).toMatch(/images\.csv row 1.*hero\.jpg.*source_url/is);
+    expect(check({ file: "nope.jpg" })).toMatch(/images\.csv row 1.*nope\.jpg.*not found/is);
   });
 });
