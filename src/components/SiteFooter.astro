@@ -1,0 +1,33 @@
+---
+import { site } from "../config/site";
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    <p class="name">{site.name}</p>
+    <p class="disclaimer">{site.disclaimer}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    margin-top: var(--space-12);
+  }
+  .inner {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-4);
+  }
+  .name {
+    margin: 0 0 var(--space-2);
+    font-weight: 700;
+  }
+  .disclaimer {
+    margin: 0;
+    max-width: var(--measure);
+    font-size: var(--text-sm);
+    color: var(--color-on-dark-muted);
+  }
+</style>
