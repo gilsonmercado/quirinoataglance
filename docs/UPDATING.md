@@ -86,9 +86,26 @@ git config user.email "you@yourdomain"
 
 This only affects this project folder. If you leave the placeholder, every change will be credited to a name that is not you.
 
+## Importing figures from PSA OpenSTAT
+
+`npm run import:openstat` fetches three PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`) and never touches rows you entered by hand. Then run `npm run check:data` and `npm run build`.
+
+What it covers (all as published, nothing calculated):
+
+- Population of the province for 2000, 2010, 2015, 2020 and 2024, and of the six towns for 2024.
+- Households of the province for 2020 and 2024, and of the six towns for 2024.
+- Number of barangays and municipalities, counted from the rows the 2024 table lists under Quirino (132 and 6).
+- PSGC codes for the province and the six towns.
+
+It stops with an error, and writes nothing, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (it prints both numbers). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
+
+**Licence concern:** the OpenSTAT portal states no licence. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
+
 ## What is still missing
 
-The site is built, but **no figures have been entered yet**, so every number shows "Data pending". Several government sites refused automated downloads, so the files could not be fetched by program. The way forward: download each file in a normal web browser, then either type the figures into `observations.csv` or give the files to someone (or an assistant) to enter them. Run `npm run report:pending` for the exact list.
+Population, households and the counts above are in. Still empty (`npm run report:pending` gives the exact list): land area, density, average growth rate, share of province, household size, age groups, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+
+The table below is the original list of what is needed.
 
 Each row names the indicator ids in `data/indicators.csv` that the figures belong to.
 
