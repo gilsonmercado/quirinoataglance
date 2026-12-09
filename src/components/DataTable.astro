@@ -69,6 +69,10 @@ const cell = (v: string | number | null | undefined) =>
     overflow: auto;
     max-inline-size: 100%;
     max-block-size: min(32rem, 80dvh);
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
   }
   .table-wrap:focus-visible,
   button:focus-visible {
@@ -80,19 +84,22 @@ const cell = (v: string | number | null | undefined) =>
     border-spacing: 0;
     inline-size: 100%;
     color: var(--color-text);
-    background: var(--color-bg);
   }
   caption {
     text-align: start;
-    font-weight: 700;
-    padding: var(--space-2) 0;
+    font-weight: var(--weight-bold);
+    color: var(--color-brand-strong);
+    padding: var(--space-3) var(--space-3) var(--space-2);
   }
   th,
   td {
     padding: var(--space-2) var(--space-3);
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: var(--border-width) solid var(--color-border);
     text-align: start;
     white-space: nowrap;
+  }
+  tbody tr:last-child > * {
+    border-block-end: 0;
   }
   /* Column headers stay visible while scrolling down; row headers while scrolling across. */
   thead {
@@ -101,15 +108,24 @@ const cell = (v: string | number | null | undefined) =>
     z-index: 1;
   }
   thead th {
-    background: var(--color-surface);
+    background: var(--color-brand-strong);
+    color: var(--color-on-brand);
+    font-weight: var(--weight-semibold);
+    border-block-end: 0;
   }
   tbody th {
     position: sticky;
     inset-inline-start: 0;
-    background: var(--color-bg);
+    background: var(--color-surface-raised);
+    font-weight: var(--weight-semibold);
+  }
+  /* Zebra rows; the sticky row header repeats the row colour so it stays opaque. */
+  tbody tr:nth-child(even) > * {
+    background: var(--color-surface);
   }
   .num {
     text-align: end;
+    font-variant-numeric: tabular-nums;
   }
   /* The button supplies the cell padding and fills the cell; plain headers keep theirs. */
   th:has(> button) {
@@ -121,12 +137,20 @@ const cell = (v: string | number | null | undefined) =>
     min-block-size: 1.5rem;
     padding: var(--space-2) var(--space-3);
     font: inherit;
-    font-weight: 700;
-    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+    color: var(--color-on-brand);
     background: none;
     border: 0;
     cursor: pointer;
     text-align: inherit;
+  }
+  button:hover {
+    background: var(--color-brand-hover);
+    text-decoration: underline;
+  }
+  thead button:focus-visible {
+    outline-color: var(--color-focus-on-dark);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
   /* Decorative direction icon: driven by aria-sort on the th, hidden from assistive technology. */
   th[aria-sort="ascending"] button::after {

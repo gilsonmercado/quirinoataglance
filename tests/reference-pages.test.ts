@@ -134,11 +134,12 @@ describe("page CSS", () => {
 });
 
 describe("page style patterns", () => {
-  it("sources and plans-and-reports use the .entries card list", () => {
+  it("sources and plans-and-reports use the shared .entries card list, defined once in Base and not repeated per page", () => {
+    expect(readFileSync("src/layouts/Base.astro", "utf8")).toContain(".entries li");
     for (const n of ["sources", "plans-and-reports"]) {
       const src = readFileSync(`src/pages/${n}.astro`, "utf8");
       expect(src, n).toContain('class="entries"');
-      expect(src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1], n).toContain(".entries li");
+      expect(src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "", n).not.toContain(".entries");
     }
   });
   it("no page style block uses a bare section selector", () => {

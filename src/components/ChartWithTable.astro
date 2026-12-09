@@ -88,6 +88,9 @@ const notes = all.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.l
     margin: var(--space-3) 0 0;
     padding: 0;
   }
+  .sources li + li {
+    margin-top: var(--space-2);
+  }
   .sources span {
     font-size: var(--text-sm);
     font-weight: 700;
@@ -97,5 +100,10 @@ const notes = all.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.l
     height: calc(var(--space-16) * 5);
     max-width: 100%;
     margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
   }
 </style>

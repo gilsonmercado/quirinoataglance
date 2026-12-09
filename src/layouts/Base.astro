@@ -34,6 +34,10 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 </html>
 
 <style is:global>
+  /*
+   * The shared layer: page chrome, typography and the few classes more than one page uses
+   * (.intro, .entries, .notes, .search-form, .btn). Pages and components add only what is theirs.
+   */
   *,
   *::before,
   *::after {
@@ -50,13 +54,14 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     line-height: var(--line-height-body);
     color: var(--color-text);
     background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
   }
   main {
     flex: 1;
     width: 100%;
     max-width: var(--content-width);
     margin: 0 auto;
-    padding: var(--space-8) var(--space-4);
+    padding: var(--space-8) var(--space-4) var(--space-12);
   }
   main:focus {
     outline: none;
@@ -64,23 +69,39 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
   h1,
   h2,
   h3 {
+    color: var(--color-brand-strong);
     line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
   }
   h1 {
+    margin: 0 0 var(--space-3);
     font-size: var(--text-4xl);
+    font-weight: var(--weight-bold);
   }
   h2 {
     font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
     margin: 0 0 var(--space-4);
+    padding-block-end: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border);
   }
   h3 {
     font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+  }
+  p {
+    text-wrap: pretty;
   }
   main > section {
-    margin-top: var(--space-10);
+    margin-top: var(--space-12);
   }
   a {
     color: var(--color-link);
+    text-underline-offset: var(--space-1);
+  }
+  a:hover {
+    color: var(--color-link-hover);
   }
   :focus-visible {
     outline: var(--focus-ring);
@@ -99,5 +120,144 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
   }
   .skip-link:focus {
     transform: none;
+  }
+
+  /* Lead paragraph under a page title */
+  .intro {
+    margin: 0;
+    max-width: var(--measure);
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  /* Card grid: sources, plans, towns, data bank categories, home entries, search results */
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
+  }
+  .entries li {
+    position: relative;
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-5);
+    transition:
+      box-shadow var(--transition-quick),
+      border-color var(--transition-quick);
+  }
+  .entries h3 {
+    margin: 0 0 var(--space-2);
+  }
+  .entries h3:last-child {
+    margin-bottom: 0;
+  }
+  .entries p {
+    margin: 0 0 var(--space-2);
+    max-width: var(--measure);
+  }
+  .entries p:last-child {
+    margin-bottom: 0;
+  }
+  .entries .count {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  /* The title link covers its whole card, so the card is the click target. */
+  .entries h3 a {
+    text-decoration-thickness: var(--border-width);
+  }
+  .entries h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+  .entries li:has(h3 a):hover {
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-md);
+  }
+  @supports selector(:has(*)) {
+    .entries li:has(h3 a:focus-visible) {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+    .entries h3 a:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Key figure cards */
+  .figures {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-figure-min), 1fr));
+  }
+
+  /* Source lines under a table */
+  .notes {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+  .notes span {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Form controls */
+  .btn {
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    color: var(--color-on-brand);
+    background: var(--color-brand);
+    border: var(--border-width-control) solid var(--color-brand);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color var(--transition-quick);
+  }
+  .btn:hover {
+    background: var(--color-brand-hover);
+    border-color: var(--color-brand-hover);
+  }
+  input[type="search"],
+  select {
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border: var(--border-width-control) solid var(--color-border-control);
+    border-radius: var(--radius-md);
+  }
+  .search-form label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-weight: var(--weight-semibold);
+  }
+  .search-row {
+    display: flex;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .search-row input[type="search"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 </style>

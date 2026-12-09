@@ -4,7 +4,7 @@ type ChartSpec = {
   datasets: { label: string; data: (number | null)[] }[];
 };
 
-const SERIES_VARS = ["--color-primary", "--color-text-muted", "--color-dark"];
+const SERIES_VARS = ["--chart-1", "--chart-2", "--chart-3"];
 
 // Chart.js is imported dynamically, and only when a chart exists on the page.
 export async function initCharts(root: ParentNode = document): Promise<void> {
@@ -43,9 +43,14 @@ export async function initCharts(root: ParentNode = document): Promise<void> {
         responsive: true,
         maintainAspectRatio: false,
         color: colour("--color-text"),
+        font: { family: colour("--font-sans") },
         scales: {
-          x: { ticks: { color: colour("--color-text") } },
-          y: { ticks: { color: colour("--color-text") }, beginAtZero: spec.kind === "bar" },
+          x: { ticks: { color: colour("--color-text-muted") }, grid: { color: colour("--chart-grid") } },
+          y: {
+            ticks: { color: colour("--color-text-muted") },
+            grid: { color: colour("--chart-grid") },
+            beginAtZero: spec.kind === "bar",
+          },
         },
         plugins: { legend: { display: spec.datasets.length > 1 } },
       },

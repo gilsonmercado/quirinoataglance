@@ -9,8 +9,13 @@ const { text = "Data pending" } = Astro.props;
 
 <style>
   .pending {
+    display: inline-block;
     margin: 0;
+    padding: var(--space-1) var(--space-3);
     color: var(--color-text-muted);
     font-style: italic;
+    background: var(--color-surface-sunken);
+    border: var(--border-width) dashed var(--color-border-control);
+    border-radius: var(--radius-md);
   }
 </style>

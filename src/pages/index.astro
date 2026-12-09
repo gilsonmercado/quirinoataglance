@@ -28,8 +28,11 @@ const entries = [
 ---
 
 <Base title={site.name}>
-  <h1>{site.name}</h1>
-  <p class="tagline">{site.tagline}</p>
+  <div class="hero">
+    <p class="eyebrow">Quirino province, Philippines</p>
+    <h1>{site.name}</h1>
+    <p class="tagline">{site.tagline}</p>
+  </div>
 
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
@@ -40,11 +43,11 @@ const entries = [
 
   <section aria-labelledby="search-heading">
     <h2 id="search-heading">Search the site</h2>
-    <form action="/search" method="get" role="search">
+    <form class="search-form" action="/search" method="get" role="search">
       <label for="home-search">Search for a topic, town or figure</label>
       <div class="search-row">
         <input id="home-search" type="search" name="q" />
-        <button type="submit">Search</button>
+        <button class="btn" type="submit">Search</button>
       </div>
     </form>
   </section>
@@ -65,62 +68,32 @@ const entries = [
 </Base>
 
 <style>
-  .tagline {
-    font-size: var(--text-lg);
-    color: var(--color-text-muted);
-    max-width: var(--measure);
+  .hero {
+    padding: var(--space-10) var(--space-5);
+    color: var(--color-on-hero);
+    background:
+      radial-gradient(circle at 90% 0%, var(--color-hero-glow), transparent 55%),
+      linear-gradient(160deg, var(--color-hero-start), var(--color-hero-end));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
   }
-  .figures {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(var(--size-figure-min), 1fr));
+  .hero h1 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-on-hero);
+    font-size: var(--text-hero);
   }
-  form label {
-    display: block;
-    margin-bottom: var(--space-2);
-  }
-  .search-row {
-    display: flex;
-    gap: var(--space-2);
-    max-width: var(--measure);
-  }
-  input[type="search"] {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-2) var(--space-3);
-    font: inherit;
-    color: var(--color-text);
-    background: var(--color-bg);
-    border: var(--border-width-control) solid var(--color-border);
-    border-radius: var(--radius-sm);
-  }
-  button {
-    padding: var(--space-2) var(--space-4);
-    font: inherit;
-    color: var(--color-on-primary);
-    background: var(--color-primary);
-    border: var(--border-width-control) solid var(--color-primary);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-  }
-  .entries {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
-  }
-  .entries li {
-    background: var(--color-surface);
-    border-radius: var(--radius-sm);
-    padding: var(--space-4);
-  }
-  .entries h3 {
+  .eyebrow {
     margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-focus-on-dark);
   }
-  .entries p {
+  .tagline {
     margin: 0;
     max-width: var(--measure);
+    font-size: var(--text-xl);
+    color: var(--color-on-hero-muted);
   }
 </style>
