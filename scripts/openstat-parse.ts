@@ -4,7 +4,7 @@ import { parse } from "csv-parse/sync";
 export type TableRow = { label: string; name: string; dots: number; values: Record<string, number> };
 
 // PXWeb csv: first column is the geographic label (indentation by leading dots), the rest are numbers.
-export function parseTable(csv: string): TableRow[] {
+export function parseTable(csv: string, opts: { decimals?: boolean } = {}): TableRow[] {
   const recs: string[][] = parse(csv, { bom: true, skip_empty_lines: true });
   const [header, ...body] = recs;
   if (!header || header.length < 2) throw new Error("table has no header");
@@ -15,11 +15,38 @@ export function parseTable(csv: string): TableRow[] {
     const values: Record<string, number> = {};
     header.slice(1).forEach((h, j) => {
       const text = r[j + 1].trim();
-      if (!/^\d+$/.test(text)) throw new Error(`row ${i + 2} "${label}", column "${h}": "${text}" is not an integer`);
+      if (opts.decimals) {
+        if (!/^-?\d+(\.\d+)?$/.test(text)) throw new Error(`row ${i + 2} "${label}", column "${h}": "${text}" is not a number`);
+      } else if (!/^\d+$/.test(text)) {
+        throw new Error(`row ${i + 2} "${label}", column "${h}": "${text}" is not an integer`);
+      }
       values[h] = Number(text);
     });
     return { label, name: m[2].trim(), dots: m[1].length, values };
   });
+}
+
+// A column value, or an error naming the column and row (headers can change between releases).
+export function num(row: TableRow, col: string): number {
+  const v = row.values[col];
+  if (v === undefined) throw new Error(`column "${col}" not found for row "${row.name}"`);
+  return v;
+}
+
+// The towns a table lists must be exactly the towns we know.
+export function checkSameNames(table: string, towns: TableRow[], known: string[]) {
+  const listed = towns.map((t) => t.name).sort().join(", ");
+  const want = [...known].sort().join(", ");
+  if (listed !== want) throw new Error(`${table}: towns listed (${listed}) differ from places.csv (${want})`);
+}
+
+// Towns must add up to the province for one column (hundredths, so no float noise).
+export function checkSum(col: string, province: TableRow, towns: TableRow[]) {
+  const c = (n: number) => Math.round(n * 100);
+  const sum = towns.reduce((s, t) => s + c(num(t, col)), 0);
+  if (sum !== c(num(province, col))) {
+    throw new Error(`${col}: town sum ${sum / 100} != province ${num(province, col)}`);
+  }
 }
 
 // Index of the single row with this name at exactly this depth.

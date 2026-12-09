@@ -7,6 +7,9 @@ import {
   codeIndex,
   mergeRows,
   toCsv,
+  num,
+  checkSameNames,
+  checkSum,
 } from "../scripts/openstat-parse";
 
 const T2024 = `"Geographic Location","Total Population","Household Population","Number of Households"
@@ -89,5 +92,52 @@ describe("mergeRows and toCsv", () => {
   });
   it("quotes fields with commas or quotes", () => {
     expect(toCsv(["a", "b"], [{ a: "x,y", b: 'q"r' }])).toBe('a,b\n"x,y","q""r"\n');
+  });
+});
+
+const DEC = `"Geographic Location","Land Area","2024 Population Density","Percent Urban"
+"....Quirino",10.50,67,9.93
+"......Aglipay",4.25,107,0.00
+"......Cabarroguis",6.25,145,21.38
+"....Isabela",5.00,1,2.50
+`;
+
+describe("decimals (wave 2)", () => {
+  it("rejects decimals unless asked, and then reads them as published", () => {
+    expect(() => parseTable(DEC)).toThrow(/not an integer/);
+    const rows = parseTable(DEC, { decimals: true });
+    expect(rows[0].values["Land Area"]).toBe(10.5);
+    expect(rows[2].values["Percent Urban"]).toBe(21.38);
+    expect(rows[1].values["Percent Urban"]).toBe(0);
+    expect(parseTable(`"G","V"\n"....Q",-0.8\n`, { decimals: true })[0].values.V).toBe(-0.8);
+    expect(() => parseTable(`"G","V"\n"....Q",1.2.3\n`, { decimals: true })).toThrow(/not a number/);
+    expect(() => parseTable(`"G","V"\n"....Q",..\n`, { decimals: true })).toThrow(/not a number/);
+  });
+});
+
+describe("num", () => {
+  it("returns a column value and throws when the column is missing", () => {
+    const rows = parseTable(DEC, { decimals: true });
+    expect(num(rows[0], "2024 Population Density")).toBe(67);
+    expect(() => num(rows[0], "2030 Population Density")).toThrow(/column "2030 Population Density".*Quirino/);
+  });
+});
+
+describe("checkSameNames", () => {
+  it("passes for the same towns in any order and names both lists on a mismatch", () => {
+    const rows = parseTable(DEC, { decimals: true });
+    const kids = childrenOf(rows, 0).towns;
+    expect(() => checkSameNames("land table", kids, ["Cabarroguis", "Aglipay"])).not.toThrow();
+    expect(() => checkSameNames("land table", kids, ["Aglipay", "Diffun"])).toThrow(/land table.*Aglipay, Cabarroguis.*Aglipay, Diffun/);
+  });
+});
+
+describe("checkSum", () => {
+  it("compares decimals without float noise and prints both totals", () => {
+    const rows = parseTable(DEC, { decimals: true });
+    const kids = childrenOf(rows, 0).towns;
+    expect(() => checkSum("Land Area", rows[0], kids)).not.toThrow();
+    const bad = { ...rows[0], values: { ...rows[0].values, "Land Area": 10.6 } };
+    expect(() => checkSum("Land Area", bad, kids)).toThrow(/Land Area: town sum 10.5 != province 10.6/);
   });
 });
