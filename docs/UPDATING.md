@@ -4,7 +4,7 @@ This guide is for one person who looks after the site. You do not need to be a p
 
 ## 1. One-time setup
 
-1. Install Node.js from https://nodejs.org. Pick a version that is **22.22.2 or newer in the 22 line, 24.15.0 or newer in the 24 line, or 26 and above**. The site's tests need one of these. The simplest choice is the current "LTS" download. The site was built and checked with Node 24.
+1. Install Node.js from https://nodejs.org. Pick a version that is **22.23.4 or newer in the 22 line, 24.15.0 or newer in the 24 line, or 26 and above** (Astro needs 22.23.4 or newer; the jsdom test tool rules out 23 and 25 and older 24s). The site's tests need one of these. The simplest choice is the current "LTS" download. The site was built and checked with Node 24.
 2. Open a terminal in the project folder (on Windows: open the folder, click the address bar, type `cmd` and press Enter).
 3. Run `npm install`. It downloads what the site needs. It takes a few minutes the first time.
 4. Set your own name for the project history (see "Your name in the history" below).
@@ -88,19 +88,24 @@ This only affects this project folder. If you leave the placeholder, every chang
 
 ## What is still missing
 
-The site is built, but **no figures have been entered yet**, so every number shows "Data pending". Many official sites refused automated downloads, so the files could not be fetched by program. The way forward: download each file in a normal web browser, then either type the figures into `observations.csv` or give the files to someone (or an assistant) to enter them. Run `npm run report:pending` for the exact list.
+The site is built, but **no figures have been entered yet**, so every number shows "Data pending". Several government sites refused automated downloads, so the files could not be fetched by program. The way forward: download each file in a normal web browser, then either type the figures into `observations.csv` or give the files to someone (or an assistant) to enter them. Run `npm run report:pending` for the exact list.
 
-| What is needed | Where it comes from |
-| --- | --- |
-| Population, households and age groups for the province and each town | Philippine Statistics Authority (PSA) census tables |
-| Land area | PSA |
-| Codes (PSGC) and number of barangays | Philippine Standard Geographic Code (PSGC), published by PSA |
-| Poverty and economic output (GDP) | PSA |
-| Local government finance (income and spending) | Bureau of Local Government Finance (BLGF) |
-| Officials (governor, vice governor, mayors) | Department of the Interior and Local Government (DILG) |
-| Climate (rainfall, temperature) | PAGASA |
-| Registered voters | COMELEC |
-| Public places (schools, clinics and similar) | OpenStreetMap |
+Each row names the indicator ids in `data/indicators.csv` that the figures belong to.
+
+| What is needed | Indicator ids | Where it comes from |
+| --- | --- | --- |
+| Population, households, household size, growth rate, share of province, age groups | `population`, `households`, `persons_per_household`, `population_growth_pa`, `population_share_province`, `age_under15_pct`, `age_15_64_pct`, `age_65plus_pct` | PSA census tables |
+| Land area and density | `land_area_km2`, `density_per_km2` | PSA (land area); density follows from population and area |
+| Number of barangays and municipalities (and the PSGC codes in `places.csv`) | `barangay_count`, `municipality_count` | PSGC, published by PSA |
+| Economic output and poverty | `gdp_current_php`, `gdp_growth_pct`, `gdp_per_person_php`, `poverty_incidence_pct` | PSA |
+| Local government income and spending, income class | `lgu_income_php`, `lgu_expenditure_php`, `income_class_text` | BLGF |
+| Provincial capital, district, governor, vice governor | `capital_text`, `legislative_district_text`, `governor_text`, `vice_governor_text` | DILG. These are text facts, which the site cannot yet show: they stay "Data pending" until text facts are supported |
+| Rainfall, rainy days, temperature | `rainfall_annual_mm`, `rainy_days`, `temperature_mean_c` | PAGASA |
+| Registered voters | `registered_voters` | COMELEC |
+| Public places: government offices, hospitals, health centres, schools, places of worship, markets, stations and terminals, parks | `osm_government_offices`, `osm_hospitals`, `osm_health_centres`, `osm_schools`, `osm_places_of_worship`, `osm_markets`, `osm_stations_terminals`, `osm_parks` | OpenStreetMap |
+| Elevation (lowest, average, highest) and number of rivers | `elevation_lowest_m`, `elevation_average_m`, `elevation_highest_m`, `river_count` | No source chosen yet. Pick a published one and record it in `sources.csv` |
+
+Mayors are **not** in the list above because there is no indicator for them yet. To show them, first add rows for them to `indicators.csv` (and a matching term in `glossary.csv` if needed), then enter their values. The same applies to anything else you want to add.
 
 The town boundaries on the Atlas are already in place (geoBoundaries, 2020). When you add a figure, also add its source to `sources.csv` and the licence to the row.
 

@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import { builtPages, readHtml, urlOf } from "./helpers";
@@ -45,6 +45,13 @@ describe("placeholders and metadata", () => {
       .map((p) => ({ url: urlOf(p), missing: missingMeta(readHtml(p)) }))
       .filter((r) => r.missing.length > 0);
     expect(problems).toEqual([]);
+  });
+
+  it("the owner guide and other top-level docs never use the word 'official'", () => {
+    // docs/superpowers holds specs and plans that quote the rule, so only top-level docs/*.md are checked.
+    const files = readdirSync("docs").filter((f) => f.endsWith(".md"));
+    expect(files).toContain("UPDATING.md");
+    for (const f of files) expect(readFileSync(`docs/${f}`, "utf8"), f).not.toMatch(/\bofficial\b/i);
   });
 
   it("every page links the favicon, and the file exists", () => {

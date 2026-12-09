@@ -2,16 +2,47 @@ import { chromium, type Browser } from "playwright";
 import type { Server } from "node:http";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { builtPages, serveDist, urlOf } from "./helpers";
+import { builtPages, readHtml, serveDist, urlOf } from "./helpers";
 
 // Gzip budget per page: the HTML plus every CSS and JS file the page actually loads
 // on first view (measured in Chromium). Pagefind's search index and WASM are fetched
 // only when someone searches, so they are excluded. Photos are not used.
-// Measured on 2026-12-09 with empty data: ordinary pages 2.3 to 4.2 KB, /atlas/ 55.8 KB.
-export const BUDGET_BYTES = 20 * 1024; // pages with no chart or map library
-export const HEAVY_BUDGET_BYTES = 110 * 1024; // pages that load Chart.js or Leaflet (Atlas, pages with charts)
-const isHeavy = (files: Record<string, number>) => Object.keys(files).some((f) => /leaflet|chart/i.test(f));
-export const limitFor = (w: { files: Record<string, number> }) => (isHeavy(w.files) ? HEAVY_BUDGET_BYTES : BUDGET_BYTES);
+// Measured on 2026-12-09 with empty data (gzip): ordinary pages 2.4 to 4.9 KB (towns pages largest), /atlas/ 58.2 KB
+// (Leaflet, the map script and the boundary GeoJSON, all counted).
+// The tier is chosen by an explicit rule on the route and the page markup, never by what a page
+// happens to load, so a page that wrongly pulls in a big library fails instead of getting more room.
+//  - ORDINARY, 8 KB: about 1.6 times the largest measured page (4.9 KB). Room for a table or two of real
+//    data, but a new library or a large inline script will trip it.
+//  - ATLAS, 70 KB: the /atlas/ route only. About 12 KB (20 percent) above the measured 58.2 KB,
+//    including the GeoJSON it fetches on load.
+//  - CHART, 90 KB: pages whose HTML contains a data-chart marker. UNTESTED until real data exists:
+//    with empty data no page has a chart, so no page uses this tier today. Chart.js is roughly 60 to
+//    70 KB gzip; revisit the number after the first real build.
+// Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
+// when someone searches, so they are excluded.
+export const ORDINARY_BUDGET_BYTES = 8 * 1024;
+export const ATLAS_BUDGET_BYTES = 70 * 1024;
+export const CHART_BUDGET_BYTES = 90 * 1024;
+export type Tier = "ordinary" | "atlas" | "chart";
+export const BUDGETS: Record<Tier, number> = {
+  ordinary: ORDINARY_BUDGET_BYTES,
+  atlas: ATLAS_BUDGET_BYTES,
+  chart: CHART_BUDGET_BYTES,
+};
+export const tierFor = (path: string, html: string): Tier =>
+  path === "/atlas/" ? "atlas" : html.includes("data-chart") ? "chart" : "ordinary";
+// The Chart.js library chunk is /_astro/chart.<hash>.js; the small ChartWithTable script is not the library.
+const CHARTJS = /\/chart\.[\w-]+\.js$/;
+const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).some((f) => re.test(f));
+// Returns a list of problems (empty when the page is within its tier).
+export function check(path: string, html: string, w: { total: number; files: Record<string, number> }): string[] {
+  const tier = tierFor(path, html);
+  const problems: string[] = [];
+  if (w.total >= BUDGETS[tier]) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${BUDGETS[tier]}`);
+  if (tier !== "atlas" && loads(w.files, /leaflet/i)) problems.push(`${path}: loads Leaflet outside the Atlas`);
+  if (tier === "ordinary" && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
+  return problems;
+}
 
 let browser: Browser;
 let server: Server;
@@ -35,7 +66,8 @@ async function measure(path: string): Promise<Weight> {
     const url = new URL(res.url());
     if (url.origin !== origin || url.pathname.startsWith("/pagefind/")) return;
     const type = res.headers()["content-type"] ?? "";
-    if (!/html|css|javascript/.test(type)) return;
+    // JSON counts too: the Atlas fetches its boundary GeoJSON on load.
+    if (!/html|css|javascript|json/.test(type)) return;
     bodies.push(res.body().then((b) => [url.pathname, gzipSync(b).length] as [string, number], () => null));
   });
   await page.goto(origin + path, { waitUntil: "networkidle" });
@@ -46,24 +78,29 @@ async function measure(path: string): Promise<Weight> {
 }
 
 describe("page weight (gzip)", () => {
-  it("can fail: the measurement counts loaded scripts, and over-budget is detected", async () => {
+  it("can fail: over-budget, stray Leaflet or Chart.js, and tier choice are detected", async () => {
     const atlas = await measure("/atlas/");
     const home = await measure("/");
-    expect(atlas.total).toBeGreaterThan(home.total);
     expect(Object.keys(atlas.files).some((f) => /leaflet/.test(f))).toBe(true);
-    expect(limitFor(atlas)).toBe(HEAVY_BUDGET_BYTES);
-    expect(limitFor(home)).toBe(BUDGET_BYTES);
-    // A page that weighed what the Atlas weighs would fail the ordinary budget.
-    expect(atlas.total).toBeGreaterThan(BUDGET_BYTES);
+    expect(Object.keys(atlas.files).some((f) => /\.geojson$/.test(f))).toBe(true); // GeoJSON is counted
+    expect(atlas.total).toBeGreaterThan(home.total);
+    expect(tierFor("/atlas/", "")).toBe("atlas");
+    expect(tierFor("/", '<div data-chart="{}">')).toBe("chart");
+    expect(tierFor("/", "<p>x</p>")).toBe("ordinary");
+    // The Atlas is far over the ordinary budget, so under the ordinary tier it would fail.
+    expect(check("/other/", "<p>x</p>", atlas).length).toBeGreaterThan(0);
+    expect(check("/other/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
+    expect(check("/other/", "<p>x</p>", { total: 100, files: { "/_astro/leaflet.x.js": 50 } })).toHaveLength(1);
+    expect(check("/other/", '<i data-chart="{}">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toEqual([]);
   });
 
   for (const file of builtPages()) {
     const path = urlOf(file);
-    it(`${path} stays under its budget`, async () => {
+    it(`${path} stays within its budget`, async () => {
       const w = await measure(path);
-      const limit = limitFor(w);
-      console.log(`${path}\t${w.total}\t${(w.total / 1024).toFixed(1)} KB (limit ${limit / 1024} KB)`);
-      expect(w.total, JSON.stringify(w.files)).toBeLessThan(limit);
+      const html = readHtml(file);
+      console.log(`${path}\t${w.total}\t${(w.total / 1024).toFixed(1)} KB (${tierFor(path, html)})`);
+      expect(check(path, html, w), JSON.stringify(w.files)).toEqual([]);
     });
   }
 });

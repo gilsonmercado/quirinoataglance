@@ -81,14 +81,16 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
   // No tile layer: polygons only. The attribution control is off; the credit is on the page.
   const map = L.map(mapEl, { zoomControl: true, attributionControl: false, scrollWheelZoom: false });
   const layers: { layer: import("leaflet").Path; town: TownSpec | undefined; name: string }[] = [];
-  // Leaflet passes these options on to each polygon, but its types for GeoJSONOptions omit className.
-  const group = L.geoJSON(geo, {
+  // Leaflet passes className on to each polygon, but its GeoJSONOptions type omits it, so the type adds
+  // only that one property (any other misspelt option is still an error).
+  const options: import("leaflet").GeoJSONOptions & { className: string } = {
     className: "atlas-polygon",
     onEachFeature: (feature, layer) => {
       const id = feature.properties?.id as string;
       layers.push({ layer: layer as import("leaflet").Path, town: townById.get(id), name: feature.properties?.name ?? id });
     },
-  } as import("leaflet").GeoJSONOptions).addTo(map);
+  };
+  const group = L.geoJSON(geo, options).addTo(map);
   map.fitBounds(group.getBounds());
 
   const paint = () => {
