@@ -114,6 +114,19 @@ It stops with an error, and writes nothing, if a value is not a whole number, if
 
 **Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each source name gives the table title. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
 
+## Add or replace the home page photo
+
+The photo shown at the top of the home page comes from `data/images.csv` and the file in `src/assets/photos/`. Only photos with a free licence are allowed: **CC BY, CC BY-SA, CC0 or Public domain** (a version number may follow, and "IGO" after it). Anything marked NC, ND, "Fair use" or "All rights reserved" is refused by the check.
+
+1. Find a landscape photo on Wikimedia Commons (at least 1600 px wide, with a calm area for the title). Note its file name, for example `File:Quirino 1.jpg`.
+2. Run (from the project folder):
+   `npx tsx scripts/fetch-commons-image.ts "File:Quirino 1.jpg" hero hero-river.jpg "Short description"`
+   The last text is the picture description for screen readers. Leave it empty (`""`) if the photo is only decoration.
+3. The script checks the licence, downloads a 1920 px wide copy into `src/assets/photos/`, and adds the credit row (author, licence, licence link, source link) to `data/images.csv`. To replace a photo, delete the old row and file first, or change the row by hand.
+4. Run `npm run check:data`. It must print "Data OK". The credit then appears under the photo and on the Sources page.
+
+To list the files in a Commons category: `npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"`.
+
 ## What is still missing
 
 Population, households, the counts, land area, density, province growth rate, household size, urban share and the province age counts (above) are in. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.

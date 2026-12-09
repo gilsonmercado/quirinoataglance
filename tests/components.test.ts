@@ -7,6 +7,7 @@ import DataTable from "../src/components/DataTable.astro";
 import ChartWithTable from "../src/components/ChartWithTable.astro";
 import SourceNote from "../src/components/SourceNote.astro";
 import PendingNotice from "../src/components/PendingNotice.astro";
+import PhotoCredit from "../src/components/PhotoCredit.astro";
 
 const full = loadData("tests/fixtures/valid");
 const empty = loadData("tests/fixtures/empty");
@@ -171,5 +172,21 @@ describe("sortRows", () => {
   });
   it("strips unit suffixes like % for numeric", () => {
     expect(sortRows(["10.5%", "2.0%"], true, "asc")).toEqual([1, 0]);
+  });
+});
+
+describe("PhotoCredit", () => {
+  const image = {
+    id: "hero", file: "hero.jpg", title: "Rice", author: "A", licence: "CC BY 4.0",
+    licence_url: "https://creativecommons.org/licenses/by/4.0/", source_url: "https://commons.wikimedia.org/wiki/File:Hero.jpg", alt: "",
+  };
+  it("names Wikimedia Commons for a Commons source", async () => {
+    const html = await render(PhotoCredit, { image });
+    expect(html).toMatch(/<a href="https:\/\/commons\.wikimedia\.org\/wiki\/File:Hero\.jpg">Wikimedia Commons<\/a>/);
+  });
+  it("names the host for any other source", async () => {
+    const html = await render(PhotoCredit, { image: { ...image, source_url: "https://example.org/p/1" } });
+    expect(html).toMatch(/>example\.org<\/a>/);
+    expect(html).not.toContain(">source<");
   });
 });

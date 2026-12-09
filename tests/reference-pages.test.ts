@@ -71,9 +71,9 @@ describe("Sources", () => {
     expect(sec.textContent).toContain("Rice fields");
     expect(sec.textContent).toContain("A. Author");
     expect(sec.querySelector('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]')?.textContent).toBe("CC BY-SA 4.0");
-    expect(sec.querySelector('a[href="https://commons.wikimedia.org/wiki/File:Hero.jpg"]')).not.toBeNull();
+    expect(sec.querySelector('a[href="https://commons.wikimedia.org/wiki/File:Hero.jpg"]')?.textContent).toBe("Wikimedia Commons");
     const real = page("dist", "sources").getElementById("photo-credits")!;
-    expect(real.textContent).toContain("No photos are used yet.");
+    expect(real.textContent).not.toContain("No photos are used yet.");
   });
   it("lists every id in the real sources.csv", () => {
     const d = page("dist", "sources");

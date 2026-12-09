@@ -240,7 +240,8 @@ describe("photo credits", () => {
   });
   it("accepts the free licences and nothing else", () => {
     for (const l of ["CC BY 4.0", "CC BY-SA 3.0", "CC0", "Public domain", "CC BY 3.0 IGO"]) expect(isFreeLicence(l), l).toBe(true);
-    for (const l of ["", "All rights reserved", "Fair use", "CC BY-NC 4.0", "CC BY-ND 4.0", "CC BY-NC-SA 4.0"]) expect(isFreeLicence(l), l).toBe(false);
+    for (const l of ["", "All rights reserved", "Fair use", "CC BY-NC 4.0", "CC BY-ND 4.0", "CC BY-NC-SA 4.0", "CC BY 4.0 NC", "CC BY 4.0 Whatever", "CC BY-SA 3.0 Foo"]) expect(isFreeLicence(l), l).toBe(false);
+    for (const l of ["CC BY-SA 4.0", "CC BY 2.0", "CC0", "Public domain", "CC BY-SA 3.0 IGO"]) expect(isFreeLicence(l), l).toBe(true);
   });
   it("names the file and row for each missing field", () => {
     for (const f of ["author", "licence", "licence_url", "source_url"]) {
@@ -252,5 +253,11 @@ describe("photo credits", () => {
     expect(check({ licence_url: "ftp://x" })).toMatch(/images\.csv row 1.*hero\.jpg.*licence_url/is);
     expect(check({ source_url: "commons" })).toMatch(/images\.csv row 1.*hero\.jpg.*source_url/is);
     expect(check({ file: "nope.jpg" })).toMatch(/images\.csv row 1.*nope\.jpg.*not found/is);
+  });
+  it("rejects a file value that could leave the photos folder", () => {
+    for (const f of ["../hero.jpg", "sub/hero.jpg", "sub\\hero.jpg", "..hero.jpg"]) {
+      expect(check({ file: f }), f).toContain(f);
+      expect(check({ file: f }), f).toMatch(/images\.csv row 1.*file must be a plain file name/is);
+    }
   });
 });

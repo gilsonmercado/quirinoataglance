@@ -5,8 +5,13 @@ interface Props {
   image: ImageCredit;
 }
 const { image } = Astro.props;
+let sourceName = "source";
+try {
+  const host = new URL(image.source_url).hostname;
+  sourceName = host === "commons.wikimedia.org" ? "Wikimedia Commons" : host;
+} catch {}
 ---
 
 <p class="photo-credit">
-  Photo: {image.title} by {image.author}, <a href={image.licence_url}>{image.licence}</a>, via <a href={image.source_url}>source</a>
+  Photo: {image.title} by {image.author}, <a href={image.licence_url}>{image.licence}</a>, via <a href={image.source_url}>{sourceName}</a>
 </p>

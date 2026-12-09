@@ -276,6 +276,7 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
   ds.images.forEach((img, i) => {
     const where = `images.csv row ${i + 1} (${img.file || "no file"})`;
     if (!img.file) errors.push(`${where}: file is empty`);
+    else if (/[/\\]|\.\./.test(img.file)) errors.push(`${where}: file must be a plain file name (no "/", "\\" or ".."): ${img.file}`);
     else if (!existsSync(join(photosDir, img.file))) errors.push(`${where}: file not found in ${photosDir}`);
     for (const f of ["author", "licence", "licence_url", "source_url"] as const) {
       if (!img[f]) errors.push(`${where}: ${f} is empty`);
