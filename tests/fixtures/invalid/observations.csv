@@ -1,0 +1,7 @@
+place,indicator,year,value,source,licence
+testprov,population,2020,300,src1,L
+testprov,population,2020,301,src1,L
+testprov,population,2021,abc,src1,L
+nowhere,population,2020,1,src1,L
+testprov,nothing,2020,1,src1,L
+testprov,population,2022,1,nosrc,L

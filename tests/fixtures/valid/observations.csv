@@ -1,0 +1,6 @@
+place,indicator,year,value,source,licence
+testprov,population,2020,300,src1,Test licence
+testprov,population,2010,100,src1,Test licence
+testprov,population,2015,200,src1,Test licence
+testprov,population,2024,,src1,Test licence
+testprov,rate,2020,,src1,Test licence
