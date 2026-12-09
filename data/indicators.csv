@@ -6,6 +6,7 @@ population_growth_pa,social,Average annual population growth rate,%,2,population
 population_share_province,social,Share of provincial population,%,2,population_share
 land_area_km2,environmental,Land area,km²,2,land_area
 density_per_km2,social,Population density,persons per km²,0,population_density
+urban_population_pct,social,Urban population,%,2,urban_population
 barangay_count,institutional,Number of barangays,barangays,0,barangay
 municipality_count,institutional,Number of municipalities,municipalities,0,municipality
 age_under15_pct,social,Population aged under 15,%,1,age_under15

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -15,27 +15,71 @@ const T2024 = "PO_2024/0021A6DTPH1.px";
 const T2020 = "PO_2020/0011A6DPHH0.px";
 const T2015 = "PO_2015/0081A6DTPG0.px";
 
+const T_LAND = "PO_2024/0221A6DLPD0.px";
+const T_GROWTH = "PO_2024/0211A6DAPG0.px";
+const T_HHSIZE = "PO_2024/0191A6DTHP8.px";
+const T_URBAN = "PO_2024/0241A6DPUP1.px";
+
+// The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
+// so no deeper readable page could be verified: link the portal home and give the table title in the name.
+const PORTAL = "https://openstat.psa.gov.ph/";
+
 const SRC_2024 = "psa-openstat-popcen-2024";
+const SRC_COUNTS = "psa-openstat-counts-2024";
+const SRC_LAND = "psa-openstat-land-density-2024";
+const SRC_GROWTH = "psa-openstat-growth-2024";
+const SRC_HHSIZE = "psa-openstat-household-size-2024";
+const SRC_URBAN = "psa-openstat-urban-2024";
 const SRC_2020 = "psa-openstat-census-2020";
 const SRC_2015 = "psa-openstat-census-2000-2015";
 
 const sources: Row[] = [
   {
     id: SRC_2024,
-    name: "PSA OpenSTAT, 2024 Census of Population (POPCEN), as of 1 July 2024: Total Population, Household Population, and Number of Households by Province, City, Municipality, and Barangay: Cagayan Valley. Barangay and municipality counts are tallied from the rows this table lists under Quirino",
-    url: `${BASE}/${T2024}`,
+    name: "PSA OpenSTAT, 2024 Census of Population (POPCEN), as of 1 July 2024: Total Population, Household Population, and Number of Households by Province, City, Municipality, and Barangay: Cagayan Valley.",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_COUNTS,
+    name: "PSA OpenSTAT, 2024 Census of Population (POPCEN), table Total Population, Household Population, and Number of Households by Province, City, Municipality, and Barangay: Cagayan Valley. The number of barangays and municipalities is counted by this site from the rows the table lists under Quirino; PSA does not publish it as a figure in this table",
+    url: PORTAL,
     licence: LICENCE,
   },
   {
     id: SRC_2020,
     name: "PSA OpenSTAT, 2020 Census of Population and Housing, as of 1 May 2020: Total Population, Household Population, and Number of Households by Region and Province/Highly Urbanized City: Philippines, 2020",
-    url: `${BASE}/${T2020}`,
+    url: PORTAL,
     licence: LICENCE,
   },
   {
     id: SRC_2015,
     name: "PSA OpenSTAT, Censuses of Population (1 May 2000, 1 May 2010, 1 May 2015): Total population by geographic location (based on 2000, 2010 and 2015 Censuses)",
-    url: `${BASE}/${T2015}`,
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_LAND,
+    name: "PSA OpenSTAT, Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024. Land area is as given in PSA 2024 census tables (masterlist year not stated in the API); density as published for each census year",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_GROWTH,
+    name: "PSA OpenSTAT, Population and Annual Population Growth Rate of the Philippines and its Regions, Provinces, and Highly Urbanized Cities Based on the 2010, 2015, 2020 and 2024 Population Census. Average annual growth rate for the period ending in the year shown: 2010-2015 (year 2015), 2015-2020 (year 2020), 2020-2024 (year 2024); provinces only",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_HHSIZE,
+    name: "PSA OpenSTAT, Total Population, Household Population, Number of Households and Average Household Size by Region, Province, and Highly Urbanized City: Philippines, 2024 (as of 1 July 2024)",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_URBAN,
+    name: "PSA OpenSTAT, Total Population, Urban Population, and Percent Urban by Region, Province, Highly Urbanized City, and City/Municipality: Philippines, 2024. Percent urban as published (urban population as a percent of total population)",
+    url: PORTAL,
     licence: LICENCE,
   },
 ];
@@ -105,6 +149,41 @@ async function main() {
   const rows15 = parseTable(await post(T2015, "csv"));
   const prov15 = rows15[findOnce(rows15, PROVINCE, 4)];
 
+  // Wave 2: land area, density, growth, household size, urban share. All as published.
+  const same = (what: string, a: number, b: number) => {
+    if (a !== b) throw new Error(`${what}: ${a} differs from the figure already imported (${b})`);
+  };
+  const townNames = towns.map((t) => t.name);
+  const sub = (rows: ReturnType<typeof parseTable>, table: string) => {
+    const i = findOnce(rows, PROVINCE, 4);
+    const k = childrenOf(rows, i);
+    if (k.towns.length !== 6) throw new Error(`${table}: municipality count must be 6, found ${k.towns.length}`);
+    checkSameNames(table, k.towns, townNames);
+    return { prov: rows[i], towns: k.towns };
+  };
+
+  const land = sub(parseTable(await post(T_LAND, "csv"), { decimals: true }), "land area table");
+  same("land table 2015 population", num(land.prov, "2015 Population"), prov15.values["2015"]);
+  same("land table 2020 population", num(land.prov, "2020 Population"), prov20.values[POP]);
+  same("land table 2024 population", num(land.prov, "2024 Population"), prov24.values[POP]);
+  for (const t of land.towns) same(`land table 2024 population of ${t.name}`, num(t, "2024 Population"), kids.towns.find((k) => k.name === t.name)!.values[POP]);
+  const LAND_COL = "***Land Area (square kilometers)  a1/ a2/";
+  checkSum(LAND_COL, land.prov, land.towns);
+  const densCol = (y: number) => `${y} Population Density (persons per square kilometer)`;
+
+  const growth = sub(parseTable(await post(T_GROWTH, "csv"), { decimals: true }), "growth table").prov;
+  same("growth table 2020 population", num(growth, "Total Population (01 May 2020)"), prov20.values[POP]);
+  same("growth table 2024 population", num(growth, "Total Population (01 July 2024)"), prov24.values[POP]);
+
+  const hh = parseTable(await post(T_HHSIZE, "csv"), { decimals: true });
+  const hhProv = hh[findOnce(hh, PROVINCE, 4)];
+  same("household size table population", num(hhProv, POP), prov24.values[POP]);
+  same("household size table households", num(hhProv, HH), prov24.values[HH]);
+
+  const urban = sub(parseTable(await post(T_URBAN, "csv"), { decimals: true }), "urban table");
+  same("urban table population", num(urban.prov, POP), prov24.values[POP]);
+  for (const t of urban.towns) same(`urban table population of ${t.name}`, num(t, POP), kids.towns.find((k) => k.name === t.name)!.values[POP]);
+
   const obs: Row[] = [];
   const add = (place: string, indicator: string, year: number, value: number, source: string) =>
     obs.push({ place, indicator, year: String(year), value: String(value), source, licence: LICENCE });
@@ -115,12 +194,23 @@ async function main() {
   add(pid, "households", 2020, prov20.values[HH], SRC_2020);
   add(pid, "population", 2024, prov24.values[POP], SRC_2024);
   add(pid, "households", 2024, prov24.values[HH], SRC_2024);
-  add(pid, "barangay_count", 2024, kids.barangays.length, SRC_2024);
-  add(pid, "municipality_count", 2024, kids.towns.length, SRC_2024);
+  add(pid, "barangay_count", 2024, kids.barangays.length, SRC_COUNTS);
+  add(pid, "municipality_count", 2024, kids.towns.length, SRC_COUNTS);
+  add(pid, "land_area_km2", 2024, num(land.prov, LAND_COL), SRC_LAND);
+  for (const y of [2015, 2020, 2024]) add(pid, "density_per_km2", y, num(land.prov, densCol(y)), SRC_LAND);
+  add(pid, "population_growth_pa", 2015, num(growth, "Population Growth (2010 - 2015)"), SRC_GROWTH);
+  add(pid, "population_growth_pa", 2020, num(growth, "Population Growth (2015 - 2020)"), SRC_GROWTH);
+  add(pid, "population_growth_pa", 2024, num(growth, "Population Growth (2020 - 2024)"), SRC_GROWTH);
+  add(pid, "persons_per_household", 2024, num(hhProv, "Average Household Size"), SRC_HHSIZE);
+  add(pid, "urban_population_pct", 2024, num(urban.prov, "Percent Urban"), SRC_URBAN);
   for (const t of kids.towns) {
     const id = placeByName.get(t.name)!.id;
     add(id, "population", 2024, t.values[POP], SRC_2024);
     add(id, "households", 2024, t.values[HH], SRC_2024);
+    const lt = land.towns.find((x) => x.name === t.name)!;
+    add(id, "land_area_km2", 2024, num(lt, LAND_COL), SRC_LAND);
+    for (const y of [2015, 2020, 2024]) add(id, "density_per_km2", y, num(lt, densCol(y)), SRC_LAND);
+    add(id, "urban_population_pct", 2024, num(urban.towns.find((x) => x.name === t.name)!, "Percent Urban"), SRC_URBAN);
   }
 
   const own = new Set(sources.map((s) => s.id));
