@@ -16,6 +16,7 @@ import {
   mergeSources,
   SHORT_NAMES,
   writeLastChecked,
+  yearbookPopulation,
 } from "../scripts/openstat-parse";
 
 const T2024 = `"Geographic Location","Total Population","Household Population","Number of Households"
@@ -179,9 +180,9 @@ describe("short source names", () => {
   const own = new Set(Object.keys(SHORT_NAMES));
   const fresh = [{ id: "psa-openstat-popcen-2024", name: "Long", url: "https://x.org/", licence: "L" }];
   it("gives every imported source a short name, one line and shorter than a table title", () => {
-    expect(own.size).toBe(11);
+    expect(own.size).toBe(12);
     for (const v of Object.values(SHORT_NAMES)) expect(v).toMatch(/^[^\n]{3,60}$/);
-    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(11);
+    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(12);
   });
   it("writes short_name for own rows and keeps the column and value for other rows", () => {
     const existing = [
@@ -304,5 +305,49 @@ describe("age data in the repository", () => {
   });
   it("has no percentage figures", () => {
     expect(rows().some((x) => /^age_.*_pct$/.test(x.indicator))).toBe(false);
+  });
+});
+
+const YB = `"Region","Population 2000","Population 2007","Population 2010","Population 2015","Population 2020","Population 2024","Land area 2000"
+"Philippines",100.00,200.00,300.00,400.00,500.00,600.00,.
+"....Isabela",10.00,20.00,30.00,40.00,50.00,60.00,.
+"......Quirino",1.00,2.00,3.00,4.00,5.00,6.00,.
+"....Quirino",148575.00,163610.00,176786.00,188991.00,203828.00,210841.00,.
+"......Aglipay",1.00,2.00,3.00,4.00,5.00,6.00,.
+`;
+const KNOWN = { 2000: 148575, 2010: 176786, 2015: 188991, 2020: 203828, 2024: 210841 };
+
+describe("yearbookPopulation (2007 census)", () => {
+  it("reads the province row at depth 4 only and returns 2007", () => {
+    expect(yearbookPopulation(YB, "Quirino", KNOWN)).toBe(163610);
+  });
+  it("fails if the province row is missing or duplicated", () => {
+    expect(() => yearbookPopulation(YB.replace('"....Quirino"', '"....Nowhere"'), "Quirino", KNOWN)).toThrow(/exactly once.*found 0/);
+    expect(() => yearbookPopulation(YB + '"....Quirino",1.00,1.00,1.00,1.00,1.00,1.00,.\n', "Quirino", KNOWN)).toThrow(/exactly once.*found 2/);
+  });
+  it("fails, printing both values, when a year differs from the figure already imported", () => {
+    expect(() => yearbookPopulation(YB.replace("176786.00", "176787.00"), "Quirino", KNOWN)).toThrow(/2010.*176787.*176786/);
+  });
+  it("fails when the 2007 value is not an integer or a column is missing", () => {
+    expect(() => yearbookPopulation(YB.replace("163610.00", "163610.50"), "Quirino", KNOWN)).toThrow(/2007.*integer/);
+    expect(() => yearbookPopulation(YB.replace("163610.00", ".."), "Quirino", KNOWN)).toThrow(/2007/);
+    expect(() => yearbookPopulation(YB.replace("Population 2007", "Pop 2007"), "Quirino", KNOWN)).toThrow(/Population 2007/);
+  });
+});
+
+describe("2007 census in the repository", () => {
+  const rows = () => parseCsv(readFileSync("data/observations.csv", "utf8"), { columns: true }) as Record<string, string>[];
+  it("has exactly one 2007 population, for the province, from the yearbook source", () => {
+    const r = rows().filter((x) => x.indicator === "population" && x.year === "2007");
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ place: "quirino", source: "psa-openstat-yearbook-2007", value: "163610" });
+  });
+  it("has a source row mentioning 1 August 2007", () => {
+    const s = parseCsv(readFileSync("data/sources.csv", "utf8"), { columns: true }) as Record<string, string>[];
+    const y = s.find((x) => x.id === "psa-openstat-yearbook-2007")!;
+    expect(y.name).toMatch(/1 August 2007/);
+    expect(y.short_name).toBe("PSA Statistical Yearbook, 2007 census");
+    expect(y.licence).toBe("No licence stated by PSA; attributed to PSA");
+    expect(y.url).toBe("https://openstat.psa.gov.ph/");
   });
 });

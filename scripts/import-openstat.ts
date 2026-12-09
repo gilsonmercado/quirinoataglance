@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -22,6 +22,8 @@ const T_HHSIZE = "PO_2024/0191A6DTHP8.px";
 const T_URBAN = "PO_2024/0241A6DPUP1.px";
 const T_AGE24 = "PO_2024/0201A6DPAG0.px";
 const T_AGE20 = "PO_2020/0031A6DPAG0.px";
+const YEARBOOK_BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C1";
+const T_YEARBOOK = "0011A2BPLD0.px";
 
 // The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
 // so no deeper readable page could be verified: link the portal home and give the table title in the name.
@@ -38,6 +40,7 @@ const SRC_AGE24 = "psa-openstat-age-2024";
 const SRC_AGE20 = "psa-openstat-age-2020";
 const SRC_2020 = "psa-openstat-census-2020";
 const SRC_2015 = "psa-openstat-census-2000-2015";
+const SRC_YB2007 = "psa-openstat-yearbook-2007";
 
 const sources: Row[] = [
   {
@@ -106,14 +109,20 @@ const sources: Row[] = [
     url: PORTAL,
     licence: LICENCE,
   },
+  {
+    id: SRC_YB2007,
+    name: "PSA OpenSTAT, Philippine Statistical Yearbook, Table 1.1, Population, Land Area, Density by Region and Province, census years 2000 to 2024. Only the 2007 Census of Population figure for the province is taken from this table (population as of 1 August 2007); the other years come from their own census tables",
+    url: PORTAL,
+    licence: LICENCE,
+  },
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let first = true;
-async function post(table: string, format: "csv" | "json-stat2"): Promise<string> {
+async function post(table: string, format: "csv" | "json-stat2", base = BASE): Promise<string> {
   if (!first) await sleep(DELAY_MS);
   first = false;
-  const res = await fetch(`${BASE}/${table}`, {
+  const res = await fetch(`${base}/${table}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query: [], response: { format } }),
@@ -173,6 +182,12 @@ async function main() {
   const rows15 = parseTable(await post(T2015, "csv"));
   const prov15 = rows15[findOnce(rows15, PROVINCE, 4)];
 
+  // 2007 census (yearbook table): the other census years in that table must match what we already have.
+  const pop2007 = yearbookPopulation(await post(T_YEARBOOK, "csv", YEARBOOK_BASE), PROVINCE, {
+    2000: prov15.values["2000"], 2010: prov15.values["2010"], 2015: prov15.values["2015"], 2020: prov20.values[POP], 2024: prov24.values[POP],
+  });
+  console.log(`2007 population (yearbook): ${pop2007}`);
+
   // Wave 2: land area, density, growth, household size, urban share. All as published.
   const same = (what: string, a: number, b: number) => {
     if (a !== b) throw new Error(`${what}: ${a} differs from the figure already imported (${b})`);
@@ -222,6 +237,7 @@ async function main() {
 
   const pid = provincePlace.id;
   for (const y of [2000, 2010, 2015]) add(pid, "population", y, prov15.values[String(y)], SRC_2015);
+  add(pid, "population", 2007, pop2007, SRC_YB2007);
   add(pid, "population", 2020, prov20.values[POP], SRC_2020);
   add(pid, "households", 2020, prov20.values[HH], SRC_2020);
   add(pid, "population", 2024, prov24.values[POP], SRC_2024);

@@ -114,6 +114,7 @@ export const SHORT_NAMES: Record<string, string> = {
   "psa-openstat-urban-2024": "PSA OpenSTAT, 2024 census (urban share)",
   "psa-openstat-age-2024": "PSA OpenSTAT, 2024 census (age)",
   "psa-openstat-age-2020": "PSA OpenSTAT, 2020 census (age)",
+  "psa-openstat-yearbook-2007": "PSA Statistical Yearbook, 2007 census",
 };
 
 // Replace the importer's own source rows (adding short_name) and keep every other row as it is.
@@ -219,4 +220,32 @@ export function broadAges(a: AgeGroups, spec: AgeSpec) {
   const added = out.under15 + out.age15_64 + out.age65plus;
   if (added !== a.total) throw new Error(`age groups add up to ${added} but the table's published total is ${a.total}`);
   return { ...out, total: a.total };
+}
+
+// ---- 2007 census population, from the Philippine Statistical Yearbook table (values like 163610.00, dots for blanks) ----
+// Returns the province's 2007 population. The province row (4 dots) must exist once, its values for the
+// other census years must equal what is already imported (`known`, by year), and the 2007 value must be an integer.
+export function yearbookPopulation(csv: string, province: string, known: Record<number, number>): number {
+  const recs: string[][] = parse(csv, { bom: true, skip_empty_lines: true });
+  const [header, ...body] = recs;
+  if (!header || header.length < 2) throw new Error("yearbook table has no header");
+  const hits = body.filter((r) => {
+    const m = /^(\.*)(.*)$/.exec(r[0] ?? "")!;
+    return m[1].length === 4 && m[2].trim() === province;
+  });
+  if (hits.length !== 1) throw new Error(`yearbook table: expected "${province}" at depth 4 exactly once, found ${hits.length}`);
+  const row = hits[0];
+  const cell = (year: number): number => {
+    const col = `Population ${year}`;
+    const j = header.indexOf(col);
+    if (j < 0) throw new Error(`yearbook table: column "${col}" not found`);
+    const text = (row[j] ?? "").trim();
+    if (!/^\d+(\.0+)?$/.test(text)) throw new Error(`yearbook table, ${year}: "${text}" is not an integer`);
+    return Number(text);
+  };
+  for (const [y, v] of Object.entries(known)) {
+    const got = cell(Number(y));
+    if (got !== v) throw new Error(`yearbook table ${y} population for ${province}: ${got} differs from the figure already imported (${v})`);
+  }
+  return cell(2007);
 }
