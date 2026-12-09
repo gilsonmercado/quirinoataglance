@@ -29,3 +29,8 @@ export const HOME_FIGURES = [
   { label: "Land area", indicator: "land_area_km2" },
   { label: "People per square kilometre", indicator: "density_per_km2" },
 ];
+
+// Indicators that stay defined in data/indicators.csv but are not shown on any page and are not counted as
+// missing: PSA publishes age head counts only, and the site never computes shares, so the pages show the
+// counts (age_*_count) instead. Remove an id here if PSA starts publishing that percentage.
+export const ON_HOLD_INDICATORS: string[] = ["age_under15_pct", "age_15_64_pct", "age_65plus_pct"];

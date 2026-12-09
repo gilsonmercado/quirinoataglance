@@ -134,7 +134,8 @@ describe("data bank, fixture build", () => {
   it("index counts indicators from the data", () => {
     const doc = page("dist-fixture", "data-bank");
     const li = doc.querySelector('a[href="/data-bank/social"]')!.closest("li")!;
-    expect(li.textContent).toContain("4 indicators");
+    // the fixture has 4 social indicators; age_under15_pct is on hold (config/shown.ts) and not counted
+    expect(li.textContent).toContain("3 indicators");
     const other = doc.querySelector('a[href="/data-bank/other"]')!.closest("li")!;
     expect(other.textContent).toContain("0 indicators");
   });

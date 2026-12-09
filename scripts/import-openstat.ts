@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, writeLastChecked, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -20,6 +20,8 @@ const T_LAND = "PO_2024/0221A6DLPD0.px";
 const T_GROWTH = "PO_2024/0211A6DAPG0.px";
 const T_HHSIZE = "PO_2024/0191A6DTHP8.px";
 const T_URBAN = "PO_2024/0241A6DPUP1.px";
+const T_AGE24 = "PO_2024/0201A6DPAG0.px";
+const T_AGE20 = "PO_2020/0031A6DPAG0.px";
 
 // The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
 // so no deeper readable page could be verified: link the portal home and give the table title in the name.
@@ -32,6 +34,8 @@ const SRC_LANDAREA = "psa-openstat-land-area";
 const SRC_GROWTH = "psa-openstat-growth-2024";
 const SRC_HHSIZE = "psa-openstat-household-size-2024";
 const SRC_URBAN = "psa-openstat-urban-2024";
+const SRC_AGE24 = "psa-openstat-age-2024";
+const SRC_AGE20 = "psa-openstat-age-2020";
 const SRC_2020 = "psa-openstat-census-2020";
 const SRC_2015 = "psa-openstat-census-2000-2015";
 
@@ -87,6 +91,18 @@ const sources: Row[] = [
   {
     id: SRC_URBAN,
     name: "PSA OpenSTAT, Total Population, Urban Population, and Percent Urban by Region, Province, Highly Urbanized City, and City/Municipality: Philippines, 2024. Percent urban as published (urban population as a percent of total population)",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_AGE24,
+    name: "PSA OpenSTAT, Household Population by Age Group, Sex, Region, Province, and Highly Urbanized City: Philippines, 2024. Household population (not total population) of the province, both sexes, summed by this site from the published five-year age groups into under 15, 15 to 64 and 65 and over",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_AGE20,
+    name: "PSA OpenSTAT, Population by Age Group, Sex, Region, and Province/Highly Urbanized City: Philippines, 2020. Household population (not total population) of the province, both sexes, summed by this site from the published five-year age groups into under 15, 15 to 64 and 65 and over",
     url: PORTAL,
     licence: LICENCE,
   },
@@ -192,6 +208,14 @@ async function main() {
   same("urban table population", num(urban.prov, POP), prov24.values[POP]);
   for (const t of urban.towns) same(`urban table population of ${t.name}`, num(t, POP), kids.towns.find((k) => k.name === t.name)!.values[POP]);
 
+  // Age structure: head counts summed from the published five-year groups, checked against the table's own
+  // total and against the household population of the census tables read above.
+  const age24 = broadAges(ageGroups2024(await post(T_AGE24, "csv"), PROVINCE), AGE_SPEC_2024);
+  same("age table 2024 household population", age24.total, prov24.values["Household Population"]);
+  const age20 = broadAges(ageGroups2020(await post(T_AGE20, "csv"), PROVINCE, "Household Population"), AGE_SPEC_2020);
+  same("age table 2020 household population", age20.total, prov20.values["Household Population"]);
+  console.log(`age 2020: ${JSON.stringify(age20)}\nage 2024: ${JSON.stringify(age24)}`);
+
   const obs: Row[] = [];
   const add = (place: string, indicator: string, year: number, value: number, source: string) =>
     obs.push({ place, indicator, year: String(year), value: String(value), source, licence: LICENCE });
@@ -211,6 +235,11 @@ async function main() {
   add(pid, "population_growth_pa", 2024, num(growth, "Population Growth (2020 - 2024)"), SRC_GROWTH);
   add(pid, "persons_per_household", 2024, num(hhProv, "Average Household Size"), SRC_HHSIZE);
   add(pid, "urban_population_pct", 2024, num(urban.prov, "Percent Urban"), SRC_URBAN);
+  for (const [y, a, src] of [[2020, age20, SRC_AGE20], [2024, age24, SRC_AGE24]] as const) {
+    add(pid, "age_under15_count", y, a.under15, src);
+    add(pid, "age_15_64_count", y, a.age15_64, src);
+    add(pid, "age_65plus_count", y, a.age65plus, src);
+  }
   for (const t of kids.towns) {
     const id = placeByName.get(t.name)!.id;
     add(id, "population", 2024, t.values[POP], SRC_2024);

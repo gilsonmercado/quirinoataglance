@@ -2,10 +2,11 @@
 import Base from "../../layouts/Base.astro";
 import { CATEGORIES, loadData } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
+import { ON_HOLD_INDICATORS } from "../../config/shown";
 
 const data = loadData();
 const entries = CATEGORIES.map((slug) => {
-  const count = data.indicators.filter((i) => i.category === slug).length;
+  const count = data.indicators.filter((i) => i.category === slug && !ON_HOLD_INDICATORS.includes(i.id)).length;
   return { slug, count, ...categoryInfo[slug] };
 });
 ---

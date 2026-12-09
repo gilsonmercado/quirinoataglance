@@ -179,9 +179,9 @@ describe("short source names", () => {
   const own = new Set(Object.keys(SHORT_NAMES));
   const fresh = [{ id: "psa-openstat-popcen-2024", name: "Long", url: "https://x.org/", licence: "L" }];
   it("gives every imported source a short name, one line and shorter than a table title", () => {
-    expect(own.size).toBe(9);
+    expect(own.size).toBe(11);
     for (const v of Object.values(SHORT_NAMES)) expect(v).toMatch(/^[^\n]{3,60}$/);
-    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(9);
+    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(11);
   });
   it("writes short_name for own rows and keeps the column and value for other rows", () => {
     const existing = [
@@ -217,5 +217,92 @@ describe("writeLastChecked", () => {
     const src = readFileSync("scripts/import-openstat.ts", "utf8");
     expect(src).toMatch(/writeLastChecked\(/);
     expect(src.indexOf("writeLastChecked(")).toBeGreaterThan(src.indexOf('"data/places.csv"'));
+  });
+});
+
+// ---- age structure counts ----
+import { ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020 } from "../scripts/openstat-parse";
+
+const L24 = ["Under 5", "5 - 9", "10 - 14", "15 - 19", "20 - 24", "25 - 29", "30 - 34", "35 - 39", "40 - 44", "45 - 49", "50 - 54", "55 - 59", "60 - 64", "65 - 69", "70 - 74", "75 - 79", "80 - 84", "85 and over"];
+const age24 = (vals: number[], total: number, extra = "") =>
+  `"Age Group","Geographic Location","Both Sexes","Male","Female"\n` +
+  `"All Ages","....Quirino",${total},0,0\n"All Ages","......Quirino",9,9,9\n` +
+  L24.map((l, i) => `"${l}","....Quirino",${vals[i]},0,0\n"${l}","......Quirino",1,1,1\n`).join("") + extra;
+const V24 = L24.map((_, i) => i + 1); // 1..18, sum 171
+
+describe("age groups 2024 (long csv)", () => {
+  it("reads both-sex counts of the 4-dot province row only", () => {
+    const a = ageGroups2024(age24(V24, 171), "Quirino");
+    expect(a.total).toBe(171);
+    expect(a.groups["Under 5"]).toBe(1);
+    expect(a.groups["85 and over"]).toBe(18);
+  });
+  it("fails when a group is duplicated or missing for the province", () => {
+    expect(() => ageGroups2024(age24(V24, 171, `"5 - 9","....Quirino",4,0,0\n`), "Quirino")).toThrow(/exactly once/);
+    expect(() => ageGroups2024(`"Age Group","Geographic Location","Both Sexes"\n"All Ages","....Batanes",1\n`, "Quirino")).toThrow(/Quirino/);
+  });
+});
+
+const L20 = ["Below 5", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80 years old and over"];
+const age20 = (vals: number[], total: number) =>
+  `"Parameter","Geographic Location",` + ["All Ages", ...L20].map((l) => `"Both Sexes ${l}"`).join(",") + `,"Male All Ages"\n` +
+  `"Total Population","....Quirino",999,${vals.map(() => 9).join(",")},5\n` +
+  `"Household Population","....Quirino",${total},${vals.join(",")},7\n` +
+  `"Household Population","......Quirino",1,${vals.map(() => 1).join(",")},1\n`;
+const V20 = L20.map((_, i) => i + 1); // sum 153
+
+describe("age groups 2020 (wide csv)", () => {
+  it("reads the Both Sexes columns of the chosen parameter for the province row", () => {
+    const a = ageGroups2020(age20(V20, 153), "Quirino", "Household Population");
+    expect(a.total).toBe(153);
+    expect(a.groups["Below 5"]).toBe(1);
+    expect(a.groups["80 years old and over"]).toBe(17);
+    expect(Object.keys(a.groups)).toHaveLength(17);
+  });
+  it("fails when the parameter row is missing", () => {
+    expect(() => ageGroups2020(age20(V20, 153), "Quirino", "Nope")).toThrow(/exactly once/);
+  });
+});
+
+describe("broadAges", () => {
+  it("sums the published five-year groups into under 15, 15 to 64, 65 and over", () => {
+    const b = broadAges(ageGroups2024(age24(V24, 171), "Quirino"), AGE_SPEC_2024);
+    expect(b).toEqual({ under15: 1 + 2 + 3, age15_64: 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13, age65plus: 14 + 15 + 16 + 17 + 18, total: 171 });
+    const c = broadAges(ageGroups2020(age20(V20, 153), "Quirino", "Household Population"), AGE_SPEC_2020);
+    expect(c).toEqual({ under15: 6, age15_64: 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13, age65plus: 14 + 15 + 16 + 17, total: 153 });
+  });
+  it("fails loudly, printing both numbers, when the groups do not add up to the published total", () => {
+    expect(() => broadAges(ageGroups2024(age24(V24, 172), "Quirino"), AGE_SPEC_2024)).toThrow(/171.*172|172.*171/);
+  });
+  it("fails when the table has a group the spec does not know, or lacks one", () => {
+    const a = ageGroups2024(age24(V24, 171), "Quirino");
+    expect(() => broadAges({ ...a, groups: { ...a.groups, "90 plus": 0 } }, AGE_SPEC_2024)).toThrow(/90 plus/);
+    const { ["5 - 9"]: _x, ...rest } = a.groups;
+    expect(() => broadAges({ ...a, groups: rest }, AGE_SPEC_2024)).toThrow(/5 - 9/);
+  });
+});
+
+describe("age data in the repository", () => {
+  const rows = () => parseCsv(readFileSync("data/observations.csv", "utf8"), { columns: true }) as Record<string, string>[];
+  it("has the three counts for 2020 and 2024 under the age sources, for the province only", () => {
+    for (const [ind, src] of [["age_under15_count", ""], ["age_15_64_count", ""], ["age_65plus_count", ""]]) {
+      const r = rows().filter((x) => x.indicator === ind);
+      expect(r.map((x) => x.year).sort(), ind).toEqual(["2020", "2024"]);
+      for (const x of r) {
+        expect(x.place).toBe("quirino");
+        expect(x.source).toBe(`psa-openstat-age-${x.year}`);
+        expect(x.value).toMatch(/^\d+$/);
+      }
+      void src;
+    }
+  });
+  it("household population of both years adds up", () => {
+    const get = (ind: string, y: string) => Number(rows().find((x) => x.indicator === ind && x.year === y)!.value);
+    for (const y of ["2020", "2024"]) {
+      expect(get("age_under15_count", y) + get("age_15_64_count", y) + get("age_65plus_count", y)).toBe(y === "2020" ? 203530 : 210616);
+    }
+  });
+  it("has no percentage figures", () => {
+    expect(rows().some((x) => /^age_.*_pct$/.test(x.indicator))).toBe(false);
   });
 });

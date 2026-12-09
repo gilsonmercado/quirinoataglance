@@ -55,3 +55,15 @@ describe("shown-pairs rule stays in step with the pages", () => {
     }
   });
 });
+
+describe("on-hold indicators", () => {
+  it("age percentages are defined but neither shown nor counted as missing; the counts are shown", () => {
+    const ds = loadData();
+    const ids = shownPairs(ds).map((p) => p.indicator.id);
+    for (const id of ["age_under15_pct", "age_15_64_pct", "age_65plus_pct"]) {
+      expect(ds.indicators.some((i) => i.id === id)).toBe(true);
+      expect(ids).not.toContain(id);
+    }
+    for (const id of ["age_under15_count", "age_15_64_count", "age_65plus_count"]) expect(ids).toContain(id);
+  });
+});

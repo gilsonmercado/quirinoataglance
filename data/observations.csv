@@ -17,6 +17,12 @@ quirino,population_growth_pa,2020,1.6,psa-openstat-growth-2024,No licence stated
 quirino,population_growth_pa,2024,0.81,psa-openstat-growth-2024,No licence stated by PSA; attributed to PSA
 quirino,persons_per_household,2024,3.9,psa-openstat-household-size-2024,No licence stated by PSA; attributed to PSA
 quirino,urban_population_pct,2024,9.93,psa-openstat-urban-2024,No licence stated by PSA; attributed to PSA
+quirino,age_under15_count,2020,60665,psa-openstat-age-2020,No licence stated by PSA; attributed to PSA
+quirino,age_15_64_count,2020,131607,psa-openstat-age-2020,No licence stated by PSA; attributed to PSA
+quirino,age_65plus_count,2020,11258,psa-openstat-age-2020,No licence stated by PSA; attributed to PSA
+quirino,age_under15_count,2024,55281,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
+quirino,age_15_64_count,2024,140857,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
+quirino,age_65plus_count,2024,14478,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
 aglipay,population,2024,31596,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
 aglipay,households,2024,8038,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
 aglipay,land_area_km2,2019,296.2,psa-openstat-land-area,No licence stated by PSA; attributed to PSA

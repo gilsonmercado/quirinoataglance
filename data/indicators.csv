@@ -12,6 +12,9 @@ municipality_count,institutional,Number of municipalities,municipalities,0,munic
 age_under15_pct,social,Population aged under 15,%,1,age_under15
 age_15_64_pct,social,Population aged 15 to 64,%,1,age_15_64
 age_65plus_pct,social,Population aged 65 and over,%,1,age_65plus
+age_under15_count,social,Population aged under 15,persons,0,age_under15
+age_15_64_count,social,Population aged 15 to 64,persons,0,age_15_64
+age_65plus_count,social,Population aged 65 and over,persons,0,age_65plus
 gdp_current_php,economic,Gross domestic product (current prices),PHP million,0,gdp
 gdp_growth_pct,economic,Gross domestic product growth rate,%,1,gdp_growth
 gdp_per_person_php,economic,Gross domestic product per person,PHP,0,gdp_per_person

@@ -6,6 +6,7 @@ import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { CATEGORIES, formatValue, latest, loadData, provinceOf, series } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
+import { ON_HOLD_INDICATORS } from "../../config/shown";
 
 export function getStaticPaths() {
   return CATEGORIES.map((category) => ({ params: { category } }));
@@ -18,7 +19,7 @@ const place = provinceOf(data).id;
 
 // Indicators with unit "text" have no observation model yet, so they are always pending.
 const items = data.indicators
-  .filter((i) => i.category === category)
+  .filter((i) => i.category === category && !ON_HOLD_INDICATORS.includes(i.id))
   .map((ind) => {
     const points = series(data, place, ind.id).filter((p) => p.value !== null);
     const hasValue = ind.unit !== "text" && points.length > 0;

@@ -112,6 +112,8 @@ export const SHORT_NAMES: Record<string, string> = {
   "psa-openstat-growth-2024": "PSA OpenSTAT, 2024 census (growth rate)",
   "psa-openstat-household-size-2024": "PSA OpenSTAT, 2024 census (household size)",
   "psa-openstat-urban-2024": "PSA OpenSTAT, 2024 census (urban share)",
+  "psa-openstat-age-2024": "PSA OpenSTAT, 2024 census (age)",
+  "psa-openstat-age-2020": "PSA OpenSTAT, 2020 census (age)",
 };
 
 // Replace the importer's own source rows (adding short_name) and keep every other row as it is.
@@ -136,4 +138,85 @@ export const LAND_AREA_SOURCE_NAME =
 // The importer's last step: record the day the figures were fetched. Same text on a re-run the same day.
 export function writeLastChecked(dir: string, isoDate: string): void {
   writeFileSync(join(dir, "last-checked.txt"), `${isoDate}\n`);
+}
+
+// ---- Age structure (head counts, both sexes) ----
+export type AgeGroups = { total: number; groups: Record<string, number> };
+export type AgeSpec = { under15: string[]; age15_64: string[]; age65plus: string[] };
+
+// Published five-year group labels, as each table spells them.
+export const AGE_SPEC_2024: AgeSpec = {
+  under15: ["Under 5", "5 - 9", "10 - 14"],
+  age15_64: ["15 - 19", "20 - 24", "25 - 29", "30 - 34", "35 - 39", "40 - 44", "45 - 49", "50 - 54", "55 - 59", "60 - 64"],
+  age65plus: ["65 - 69", "70 - 74", "75 - 79", "80 - 84", "85 and over"],
+};
+export const AGE_SPEC_2020: AgeSpec = {
+  under15: ["Below 5", "5-9", "10-14"],
+  age15_64: ["15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64"],
+  age65plus: ["65-69", "70-74", "75-79", "80 years old and over"],
+};
+
+const wholeNumber = (text: string, where: string): number => {
+  if (!/^\d+$/.test(text.trim())) throw new Error(`${where}: "${text}" is not an integer`);
+  return Number(text.trim());
+};
+
+// 2024 table: one row per age group and place (long). Only the "....<province>" row of each group counts.
+export function ageGroups2024(csv: string, province: string): AgeGroups {
+  const recs: string[][] = parse(csv, { bom: true, skip_empty_lines: true });
+  const [header, ...body] = recs;
+  const iAge = header.indexOf("Age Group");
+  const iGeo = header.indexOf("Geographic Location");
+  const iVal = header.indexOf("Both Sexes");
+  if (iAge < 0 || iGeo < 0 || iVal < 0) throw new Error(`age table 2024: expected columns Age Group, Geographic Location, Both Sexes; found ${header.join(", ")}`);
+  const seen = new Map<string, number[]>();
+  for (const r of body) {
+    const m = /^(\.*)(.*)$/.exec(r[iGeo])!;
+    if (m[1].length !== 4 || m[2].trim() !== province) continue;
+    seen.set(r[iAge], [...(seen.get(r[iAge]) ?? []), wholeNumber(r[iVal], `age table 2024, ${r[iAge]}`)]);
+  }
+  if (seen.size === 0) throw new Error(`age table 2024: no row for ${province}`);
+  const groups: Record<string, number> = {};
+  for (const [k, v] of seen) {
+    if (v.length !== 1) throw new Error(`age table 2024: "${province}" for "${k}" expected exactly once, found ${v.length}`);
+    groups[k] = v[0];
+  }
+  const { ["All Ages"]: total, ...rest } = groups;
+  if (total === undefined) throw new Error("age table 2024: no All Ages row");
+  return { total, groups: rest };
+}
+
+// 2020 table: one row per parameter and place, columns "Both Sexes <age group>" (wide).
+export function ageGroups2020(csv: string, province: string, parameter: string): AgeGroups {
+  const recs: string[][] = parse(csv, { bom: true, skip_empty_lines: true });
+  const [header, ...body] = recs;
+  const hits = body.filter((r) => {
+    const m = /^(\.*)(.*)$/.exec(r[1] ?? "")!;
+    return r[0] === parameter && m[1].length === 4 && m[2].trim() === province;
+  });
+  if (hits.length !== 1) throw new Error(`age table 2020: "${province}" with parameter "${parameter}" expected exactly once, found ${hits.length}`);
+  const row = hits[0];
+  const groups: Record<string, number> = {};
+  let total: number | undefined;
+  header.forEach((h, j) => {
+    const m = /^Both Sexes (.+)$/.exec(h);
+    if (!m) return;
+    const v = wholeNumber(row[j], `age table 2020, ${h}`);
+    if (m[1] === "All Ages") total = v;
+    else groups[m[1]] = v;
+  });
+  if (total === undefined) throw new Error("age table 2020: no Both Sexes All Ages column");
+  return { total, groups };
+}
+
+// Sum the published five-year groups into three broad groups, and check them against the published total.
+export function broadAges(a: AgeGroups, spec: AgeSpec) {
+  const all = [...spec.under15, ...spec.age15_64, ...spec.age65plus];
+  for (const k of Object.keys(a.groups)) if (!all.includes(k)) throw new Error(`age table has a group this site does not know: "${k}"`);
+  for (const k of all) if (a.groups[k] === undefined) throw new Error(`age table lacks the group "${k}"`);
+  const sum = (ks: string[]) => ks.reduce((s, k) => s + a.groups[k], 0);
+  const out = { under15: sum(spec.under15), age15_64: sum(spec.age15_64), age65plus: sum(spec.age65plus) };
+  const added = out.under15 + out.age15_64 + out.age65plus;
+  if (added !== a.total) throw new Error(`age groups add up to ${added} but the table's published total is ${a.total}`);
+  return { ...out, total: a.total };
 }
