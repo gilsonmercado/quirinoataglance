@@ -15,7 +15,7 @@ const sources = ds.sources.map((s) => ({
 
   <section aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data sources</h2>
-    <ul class="sources">
+    <ul class="entries">
       {
         sources.map((s) => (
           <li id={s.id}>
@@ -35,23 +35,24 @@ const sources = ds.sources.map((s) => ({
     color: var(--color-text-muted);
     max-width: var(--measure);
   }
-  .sources {
+  .entries {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
   }
-  .sources li {
+  .entries li {
     background: var(--color-surface);
     border-radius: var(--radius-sm);
     padding: var(--space-4);
-    max-width: var(--measure);
   }
-  .sources h3 {
+  .entries h3 {
     margin: 0 0 var(--space-2);
   }
-  .sources p {
+  .entries p {
     margin: 0;
+    max-width: var(--measure);
   }
 </style>

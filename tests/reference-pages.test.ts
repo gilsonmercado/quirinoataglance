@@ -107,3 +107,19 @@ describe("page CSS", () => {
     }
   });
 });
+
+describe("page style patterns", () => {
+  it("sources and plans-and-reports use the .entries card list", () => {
+    for (const n of ["sources", "plans-and-reports"]) {
+      const src = readFileSync(`src/pages/${n}.astro`, "utf8");
+      expect(src, n).toContain('class="entries"');
+      expect(src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1], n).toContain(".entries li");
+    }
+  });
+  it("no page style block uses a bare section selector", () => {
+    for (const n of NAMES) {
+      const css = readFileSync(`src/pages/${n}.astro`, "utf8").match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "";
+      expect(css, n).not.toMatch(/(^|[\s,}])section\b/);
+    }
+  });
+});

@@ -15,7 +15,7 @@ const entries = loadGlossary().sort((a, b) => a.term.localeCompare(b.term, "en")
       {
         entries.map((e) => (
           <div class="entry" id={e.id}>
-            <dt><strong>{e.term}</strong></dt>
+            <dt>{e.term}</dt>
             <dd>{e.definition}</dd>
           </div>
         ))
@@ -30,13 +30,11 @@ const entries = loadGlossary().sort((a, b) => a.term.localeCompare(b.term, "en")
     color: var(--color-text-muted);
     max-width: var(--measure);
   }
-  dl {
-    margin: 0;
-    display: grid;
-    gap: var(--space-4);
-  }
   .entry {
     max-width: var(--measure);
+  }
+  .entry + .entry {
+    margin-top: var(--space-4);
   }
   dd {
     margin: var(--space-1) 0 0;
