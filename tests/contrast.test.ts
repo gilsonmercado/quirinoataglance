@@ -91,6 +91,16 @@ describe("text contrast (4.5:1)", () => {
     ["--color-on-hero-muted", "--color-hero-start"],
     ["--color-on-hero-muted", "--color-hero-end"],
     ["--color-link-hover", "--color-bg"],
+    ["--on-brand", "--brand-strong"],
+    ["--link", "--color-surface"],
+    ["--link", "--color-bg"],
+    ["--tile-people-fg", "--tile-people-bg"],
+    ["--tile-land-fg", "--tile-land-bg"],
+    ["--tile-economy-fg", "--tile-economy-bg"],
+    ["--tile-towns-fg", "--tile-towns-bg"],
+    ["--banner-fg", "--banner-bg"],
+    ["--color-white", "--hero-overlay"], // hero text; overlay treated as opaque worst case
+    ["--color-white", "--hero-fallback-bg"],
   ];
   for (const [fg, bg] of pairs) {
     it(`${fg} on ${bg}`, () => {
@@ -120,6 +130,27 @@ describe("UI component and graphic contrast (3:1)", () => {
   }
 });
 
+describe("orange theme tokens", () => {
+  const accentStep = (name: string) => Number(tokens.get(name)?.match(/^var\(--color-accent-(\d+)\)$/)?.[1] ?? NaN);
+  it("brand is in the orange (accent) family", () => {
+    expect(accentStep("--color-brand")).not.toBeNaN();
+    expect(accentStep("--color-brand-strong")).not.toBeNaN();
+  });
+  it("--brand, --brand-strong, --on-brand and --link alias the semantic colours", () => {
+    for (const n of ["brand", "brand-strong", "on-brand", "link"]) expect(tokens.get(`--${n}`)).toBe(`var(--color-${n})`);
+  });
+  it("economy tile is distinct from brand-strong by at least one ramp step", () => {
+    expect(tokens.get("--tile-economy-bg")).not.toBe(tokens.get("--brand-strong"));
+    expect(Math.abs(accentStep("--tile-economy-bg") - accentStep("--color-brand-strong"))).toBeGreaterThanOrEqual(100);
+  });
+  it("gold ramp literals are the specified values", () => {
+    const gold = ["#ffe896", "#ffcc70", "#efb14a", "#d69719", "#be7d00", "#a56500", "#8b4d00", "#713700", "#572100", "#3e0d00", "#240000"];
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].forEach((stop, i) => {
+      expect(tokens.get(`--color-gold-${stop}`), `gold-${stop}`).toBe(gold[i]);
+    });
+  });
+});
+
 describe("map ramp", () => {
   it("every filled step is distinguishable from the white map surround or has an outline that is", () => {
     for (let n = 1; n <= 5; n++) {
@@ -140,11 +171,11 @@ describe("map ramp", () => {
 
 describe("colour literals live only in tokens.css, and only from the palette", () => {
   const palette = new Set(
-    [...css.matchAll(/--color-(?:primary|accent|water|neutral)-\d+:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase()),
+    [...css.matchAll(/--color-(?:primary|accent|water|neutral|gold)-\d+:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase()),
   );
-  it("defines the four 11-step ramps", () => {
-    expect(palette.size).toBe(44);
-    for (const ramp of ["primary", "accent", "water", "neutral"]) {
+  it("defines the five 11-step ramps", () => {
+    expect(palette.size).toBe(55);
+    for (const ramp of ["primary", "accent", "water", "neutral", "gold"]) {
       for (const stop of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]) {
         expect(tokens.has(`--color-${ramp}-${stop}`), `${ramp}-${stop}`).toBe(true);
       }
@@ -152,7 +183,7 @@ describe("colour literals live only in tokens.css, and only from the palette", (
   });
   it("tokens.css has no hex outside the palette ramps", () => {
     const hexes = [...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
-    expect(hexes).toHaveLength(44);
+    expect(hexes).toHaveLength(55);
     for (const h of hexes) expect(palette.has(h), h).toBe(true);
   });
   it("no other source file has a colour literal", () => {
