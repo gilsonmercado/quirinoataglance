@@ -36,6 +36,11 @@ const TYPES: Record<string, string> = {
   ".json": "application/json",
   ".geojson": "application/json",
   ".svg": "image/svg+xml",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".png": "image/png",
   ".wasm": "application/wasm",
 };
 

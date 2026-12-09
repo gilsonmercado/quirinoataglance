@@ -2,11 +2,13 @@ import { chromium, type Browser } from "playwright";
 import type { Server } from "node:http";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { builtPages, readHtml, serveDist, urlOf } from "./helpers";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { builtPages, DIST, readHtml, serveDist, urlOf } from "./helpers";
 
 // Gzip budget per page: the HTML plus every CSS and JS file the page actually loads
 // on first view (measured in Chromium). Pagefind's search index and WASM are fetched
-// only when someone searches, so they are excluded. Photos are not used.
+// only when someone searches, so they are excluded. Images are not counted here: the hero photo has its own tier at the end of this file.
 // Measured on 2026-12-09 with empty data (gzip): ordinary pages 2.4 to 4.9 KB (towns pages largest), /atlas/ 58.2 KB
 // (Leaflet, the map script and the boundary GeoJSON, all counted).
 // The tier is chosen by an explicit rule on the route and the page markup, never by what a page
@@ -103,4 +105,52 @@ describe("page weight (gzip)", () => {
       expect(check(path, html, w), JSON.stringify(w.files)).toEqual([]);
     });
   }
+});
+
+// Hero photo budget, separate from the 8 KB HTML/CSS/JS budget above (images never count towards that one).
+// Every candidate of the hero srcset (all formats) is measured on disk from the build, not gzipped:
+// photos are already compressed.
+export const IMAGE_SMALLEST_MAX_BYTES = 80 * 1024;
+export const IMAGE_LARGEST_MAX_BYTES = 200 * 1024;
+
+function heroCandidates(): { url: string; bytes: number }[] {
+  const html = readFileSync(join(DIST, "index.html"), "utf8");
+  const hero = html.match(/<picture[\s\S]*?<\/picture>/)?.[0] ?? "";
+  const urls = new Set<string>();
+  for (const m of hero.matchAll(/(?:srcset|src)="([^"]+)"/g))
+    for (const part of m[1].split(",")) {
+      const u = part.trim().split(/\s+/)[0];
+      if (u.startsWith("/_astro/")) urls.add(u);
+    }
+  return [...urls].map((url) => ({ url, bytes: statSync(join(DIST, decodeURI(url.split("?")[0]))).size }));
+}
+
+describe("hero image budget (not gzipped, separate tier)", () => {
+  it("can fail: finds the candidates and the limits are what the plan says", () => {
+    const c = heroCandidates();
+    expect(c.length).toBeGreaterThanOrEqual(4);
+    expect(IMAGE_SMALLEST_MAX_BYTES).toBe(81920);
+    expect(IMAGE_LARGEST_MAX_BYTES).toBe(204800);
+  });
+  it("the smallest candidate is within 80 KB and the largest within 200 KB", () => {
+    const sizes = heroCandidates().map((c) => c.bytes);
+    console.log("hero candidates (bytes)", JSON.stringify(heroCandidates()));
+    expect(Math.min(...sizes)).toBeLessThanOrEqual(IMAGE_SMALLEST_MAX_BYTES);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(IMAGE_LARGEST_MAX_BYTES);
+  });
+  it("at a 320 px viewport the image the browser loads is within 80 KB", async () => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const loaded: Promise<{ url: string; bytes: number }>[] = [];
+    page.on("response", (res) => {
+      if ((res.headers()["content-type"] ?? "").startsWith("image/") && new URL(res.url()).pathname.startsWith("/_astro/"))
+        loaded.push(res.body().then((b) => ({ url: new URL(res.url()).pathname, bytes: b.length })));
+    });
+    await page.goto(origin + "/", { waitUntil: "networkidle" });
+    const got = await Promise.all(loaded);
+    await context.close();
+    console.log("loaded at 320px", JSON.stringify(got));
+    expect(got.length).toBeGreaterThanOrEqual(1);
+    for (const g of got) expect(g.bytes, g.url).toBeLessThanOrEqual(IMAGE_SMALLEST_MAX_BYTES);
+  });
 });

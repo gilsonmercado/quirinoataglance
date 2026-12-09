@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { formatReport, pendingReport } from "../scripts/report-pending";
 import { loadData, type Indicator } from "../src/lib/data";
 import { shownPairs } from "../src/lib/shown";
-import { ATLAS_MEASURES, HOME_FIGURES, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
+import { ATLAS_MEASURES, HOME_FIGURES, HOME_TILES, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
 
 describe("report:pending", () => {
   const ds = loadData("tests/fixtures/towns");

@@ -9,8 +9,10 @@ interface Props {
   // Cards: short name linked to the source's entry on the Sources page, short licence. Tables and
   // charts keep the full citation.
   compact?: boolean;
+  // Compact only: show the short name as plain text, for a card that is itself one link.
+  plain?: boolean;
 }
-const { source, year, licence, data = loadData(), compact = false } = Astro.props;
+const { source, year, licence, data = loadData(), compact = false, plain = false } = Astro.props;
 const src = data.sources.find((s) => s.id === source);
 const lic = licence || src?.licence;
 ---
@@ -19,7 +21,7 @@ const lic = licence || src?.licence;
   src && (
     compact ? (
       <p class="source-note compact">
-        Source: <a href={`/sources#${src.id}`}>{src.short_name || src.name}</a> · {year}
+        Source: {plain ? (src.short_name || src.name) : <a href={`/sources#${src.id}`}>{src.short_name || src.name}</a>} · {year}
         {lic ? <span class="licence">Licence: {shortLicence(lic)}</span> : ""}
       </p>
     ) : (

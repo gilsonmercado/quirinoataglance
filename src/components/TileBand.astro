@@ -1,0 +1,107 @@
+---
+import { formatParts, latest, loadData, type Dataset } from "../lib/data";
+import type { TileSpec } from "../config/shown";
+import SourceNote from "./SourceNote.astro";
+import PendingNotice from "./PendingNotice.astro";
+
+interface Props {
+  tiles: (Omit<TileSpec, "figures" | "tone"> & { tone: string; figures?: { indicator: string; place: string; noun?: string }[] })[];
+  data?: Dataset;
+}
+const { tiles, data = loadData() } = Astro.props;
+
+// One figure block per tile. Several figures read as "6 towns · 132 barangays" with one source line per distinct source and year.
+const blocks = tiles.map((t) => {
+  if (!t.figures?.length) return null;
+  const points = t.figures.map((f) => {
+    const point = latest(data, f.place, f.indicator);
+    const parts = point ? formatParts(point.value, f.indicator, data) : null;
+    return { point, text: parts ? `${parts.number} ${f.noun ?? parts.unit}`.trim() : "" };
+  });
+  const complete = points.every((p) => p.point);
+  const notes = new Map<string, NonNullable<(typeof points)[number]["point"]>>();
+  for (const { point } of points) if (point) notes.set(`${point.source}|${point.year}`, point);
+  return { complete, text: points.map((p) => p.text).join(" · "), notes: [...notes.values()] };
+});
+---
+
+<ul class="tile-band">
+  {
+    tiles.map((t, i) => (
+      <li>
+        <a class="tile" href={t.href} data-tone={t.tone}>
+          <span class="tile-title">{t.title} <span aria-hidden="true">→</span></span>
+          {blocks[i] && (
+            <span class="tile-figure">
+              {blocks[i]!.complete ? (
+                <>
+                  <span class="tile-value">{blocks[i]!.text}</span>
+                  {blocks[i]!.notes.map((n) => (
+                    <SourceNote source={n.source} year={n.year} licence={n.licence} data={data} compact plain />
+                  ))}
+                </>
+              ) : (
+                <PendingNotice />
+              )}
+            </span>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tile-band {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-6) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    block-size: 100%;
+    min-block-size: 8rem;
+    padding: var(--space-5);
+    text-decoration: none;
+    color: var(--tile-fg);
+    background: var(--tile-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .tile[data-tone="people"] { --tile-bg: var(--tile-people-bg); --tile-fg: var(--tile-people-fg); }
+  .tile[data-tone="land"] { --tile-bg: var(--tile-land-bg); --tile-fg: var(--tile-land-fg); }
+  .tile[data-tone="economy"] { --tile-bg: var(--tile-economy-bg); --tile-fg: var(--tile-economy-fg); }
+  .tile[data-tone="towns"] { --tile-bg: var(--tile-towns-bg); --tile-fg: var(--tile-towns-fg); }
+  .tile:hover .tile-title {
+    text-decoration: underline;
+  }
+  .tile:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .tile-title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-height-heading);
+  }
+  .tile-figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-block-start: auto;
+  }
+  .tile-value {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .tile :global(.source-note) {
+    color: inherit;
+  }
+</style>

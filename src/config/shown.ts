@@ -34,3 +34,26 @@ export const HOME_FIGURES = [
 // missing: PSA publishes age head counts only, and the site never computes shares, so the pages show the
 // counts (age_*_count) instead. Remove an id here if PSA starts publishing that percentage.
 export const ON_HOLD_INDICATORS: string[] = ["age_under15_pct", "age_15_64_pct", "age_65plus_pct"];
+
+// The four homepage tiles. Figures are always for the province, so the pending report already covers them
+// (the province shows every indicator); the test in report-pending.test.ts keeps these ids defined.
+export type TileSpec = {
+  title: string;
+  href: string;
+  tone: "people" | "land" | "economy" | "towns";
+  figures?: { indicator: string; noun?: string }[];
+};
+export const HOME_TILES: TileSpec[] = [
+  { title: "People", href: "/data-bank/social", tone: "people", figures: [{ indicator: "population", noun: "people" }] },
+  { title: "Land & Maps", href: "/atlas", tone: "land", figures: [{ indicator: "land_area_km2" }] },
+  { title: "Economy", href: "/data-bank/economic", tone: "economy" },
+  {
+    title: "Towns & Barangays",
+    href: "/towns",
+    tone: "towns",
+    figures: [
+      { indicator: "municipality_count", noun: "towns" },
+      { indicator: "barangay_count", noun: "barangays" },
+    ],
+  },
+];

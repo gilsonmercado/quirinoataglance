@@ -1,0 +1,121 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageCredit } from "../lib/images";
+import PhotoCredit from "./PhotoCredit.astro";
+
+interface Props {
+  title: string;
+  subtitle: string;
+  cta: { label: string; href: string };
+  image?: ImageCredit;
+}
+const { title, subtitle, cta, image } = Astro.props;
+
+// The photo file named in data/images.csv is looked up among src/assets/photos; no path is written here.
+const photos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
+const photo = image ? Object.entries(photos).find(([path]) => path.split("/").pop() === image.file)?.[1].default : undefined;
+---
+
+<div class:list={["hero", { "hero-fallback": !photo }]}>
+  {
+    photo && image && (
+      <>
+        <Picture
+          class="hero-photo"
+          src={photo}
+          alt={image.alt}
+          width={1600}
+          height={Math.round((1600 * photo.height) / photo.width)}
+          widths={[480, 960, 1600]}
+          sizes="100vw"
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          quality={50}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="hero-overlay" aria-hidden="true"></div>
+      </>
+    )
+  }
+  <div class="hero-text">
+    <h1>{title}</h1>
+    <p class="hero-subtitle">{subtitle}</p>
+    <a class="hero-cta" href={cta.href}>{cta.label}</a>
+  </div>
+  {image && photo && <PhotoCredit image={image} />}
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    min-block-size: 22rem;
+    padding: var(--space-8) var(--space-5) var(--space-4);
+    overflow: hidden;
+    color: var(--color-on-dark);
+    background: var(--hero-fallback-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .hero :global(picture),
+  .hero :global(.hero-photo) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    z-index: -2;
+  }
+  .hero :global(.hero-photo) {
+    object-fit: cover;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--hero-overlay) 66%, transparent);
+  }
+  h1 {
+    margin: 0 0 var(--space-3);
+    color: inherit;
+    font-size: var(--text-hero);
+  }
+  .hero-subtitle {
+    margin: 0 0 var(--space-5);
+    max-inline-size: var(--measure);
+    font-size: var(--text-xl);
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    color: var(--on-brand);
+    background: var(--brand-strong);
+    border: var(--border-width-control) solid var(--brand-strong);
+    border-radius: var(--radius-md);
+  }
+  .hero-cta:hover {
+    background: var(--color-brand-hover);
+    border-color: var(--color-brand-hover);
+  }
+  .hero :global(.photo-credit) {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .hero :global(.photo-credit a),
+  .hero-cta {
+    color: inherit;
+  }
+  .hero a:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-on-dark);
+    outline-offset: var(--focus-ring-offset);
+  }
+</style>

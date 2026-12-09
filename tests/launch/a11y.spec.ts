@@ -55,3 +55,70 @@ describe("axe-core, WCAG 2.1 A and AA, real Chromium", () => {
     }
   }
 });
+
+// axe cannot see through a photo, so the hero text contrast is computed from real rendered pixels:
+// hide the text, screenshot the box each text element occupies (photo plus overlay as rendered),
+// take the brightest 99th-percentile pixel luminance and compare it with white text (WCAG 2.1 ratio).
+describe("hero text contrast over the photo and overlay (real pixels)", () => {
+  const MIN = 4.5;
+  async function ratios(width: number, blockImage = false) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    try {
+      if (blockImage) await page.route(/\.(jpe?g|webp|avif)(\?|$)/, (r) => r.abort());
+      await page.goto(origin + "/", { waitUntil: blockImage ? "load" : "networkidle" });
+      const boxes = await page.evaluate(() => {
+        const hero = document.querySelector(".hero")!;
+        const out: { name: string; x: number; y: number; width: number; height: number }[] = [];
+        for (const [name, sel] of [["h1", "h1"], ["subtitle", ".hero-subtitle"], ["credit", ".photo-credit"]] as const) {
+          const el = hero.querySelector(sel);
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          out.push({ name, x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height });
+        }
+        return out;
+      });
+      await page.addStyleTag({
+        content: ".hero * { color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }",
+      });
+      const decoder = await context.newPage();
+      const result: Record<string, number> = {};
+      for (const b of boxes) {
+        const png = await page.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height }, fullPage: true });
+        const lum = await decoder.evaluate(async (b64) => {
+          const img = new Image();
+          img.src = "data:image/png;base64," + b64;
+          await img.decode();
+          const c = document.createElement("canvas");
+          c.width = img.width;
+          c.height = img.height;
+          const g = c.getContext("2d")!;
+          g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, c.width, c.height).data;
+          const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          const ls: number[] = [];
+          for (let i = 0; i < d.length; i += 4) ls.push(0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]));
+          ls.sort((a, z) => a - z);
+          return ls[Math.min(ls.length - 1, Math.floor(ls.length * 0.99))];
+        }, png.toString("base64"));
+        result[b.name] = 1.05 / (lum + 0.05); // white text: (1 + 0.05) / (L + 0.05)
+      }
+      return result;
+    } finally {
+      await context.close();
+    }
+  }
+  for (const width of WIDTHS) {
+    it(`white title, subtitle and credit pass 4.5:1 over the photo at ${width}px`, async () => {
+      const r = await ratios(width);
+      console.log(`hero contrast ${width}px`, JSON.stringify(r));
+      expect(Object.keys(r).sort()).toEqual(["credit", "h1", "subtitle"]);
+      for (const [name, ratio] of Object.entries(r)) expect(ratio, name).toBeGreaterThanOrEqual(MIN);
+    });
+  }
+  it("the fallback background (image blocked) also passes at 320px", async () => {
+    const r = await ratios(320, true);
+    console.log("hero contrast fallback 320px", JSON.stringify(r));
+    for (const [name, ratio] of Object.entries(r)) expect(ratio, name).toBeGreaterThanOrEqual(MIN);
+  });
+});

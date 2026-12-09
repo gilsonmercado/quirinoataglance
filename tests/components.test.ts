@@ -8,6 +8,8 @@ import ChartWithTable from "../src/components/ChartWithTable.astro";
 import SourceNote from "../src/components/SourceNote.astro";
 import PendingNotice from "../src/components/PendingNotice.astro";
 import PhotoCredit from "../src/components/PhotoCredit.astro";
+import Hero from "../src/components/Hero.astro";
+import TileBand from "../src/components/TileBand.astro";
 
 const full = loadData("tests/fixtures/valid");
 const empty = loadData("tests/fixtures/empty");
@@ -188,5 +190,70 @@ describe("PhotoCredit", () => {
     const html = await render(PhotoCredit, { image: { ...image, source_url: "https://example.org/p/1" } });
     expect(html).toMatch(/>example\.org<\/a>/);
     expect(html).not.toContain(">source<");
+  });
+});
+
+describe("Hero", () => {
+  const image = {
+    id: "hero", file: "hero-river.jpg", title: "Quirino 1", author: "Richardsmarcelo", licence: "CC BY-SA 4.0",
+    licence_url: "https://creativecommons.org/licenses/by-sa/4.0", source_url: "https://commons.wikimedia.org/wiki/File:Quirino_1.jpg", alt: "",
+  };
+  const props = { title: "T", subtitle: "S sub", cta: { label: "Go", href: "/go" } };
+  it("renders a responsive eager high-priority image, the overlay and the credit", async () => {
+    const html = await render(Hero, { ...props, image });
+    expect(html).toMatch(/<img[^>]*srcset=/);
+    expect(html).toMatch(/<img[^>]*width="\d+"/);
+    expect(html).toMatch(/<img[^>]*height="\d+"/);
+    expect(html).toMatch(/<img[^>]*loading="eager"/);
+    expect(html).toMatch(/<img[^>]*fetchpriority="high"/);
+    expect(html).toContain('sizes="100vw"');
+    expect(html).toContain("hero-overlay");
+    expect(html).toContain("Richardsmarcelo");
+    expect(html).not.toContain("hero-fallback");
+  });
+  it("without an image renders no img, keeps the fallback class, title, subtitle and CTA", async () => {
+    const html = await render(Hero, props);
+    expect(html).not.toContain("<img");
+    expect(html).toContain("hero-fallback");
+    expect(html).toContain("<h1");
+    expect(html).toContain("S sub");
+    expect(html).toContain('href="/go"');
+  });
+  it("without a photo file for the row renders as the fallback (no broken img)", async () => {
+    const html = await render(Hero, { ...props, image: { ...image, file: "missing.jpg" } });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("hero-fallback");
+  });
+});
+
+describe("TileBand", () => {
+  const tiles = [
+    { title: "People", href: "/data-bank/social", tone: "people", figures: [{ indicator: "population", place: "testprov", noun: "people" }] },
+    { title: "Economy", href: "/data-bank/economic", tone: "economy" },
+  ];
+  it("renders each tile as exactly one link (no nested links), with figure, source and year, or title and arrow", async () => {
+    const html = await render(TileBand, { tiles, data: full });
+    expect(count(html, /<a[\s>]/g)).toBe(2);
+    expect(html).toContain('data-tone="people"');
+    expect(html).toMatch(/300/);
+    expect(html).toContain("people");
+    expect(html).toContain("Test Source");
+    expect(html).toContain("2020");
+    const econ = html.slice(html.indexOf('data-tone="economy"'));
+    expect(econ).not.toContain("tile-figure");
+    expect(econ).toContain("Economy");
+  });
+  it("shows the pending notice when the figure has no data", async () => {
+    const html = await render(TileBand, { tiles, data: empty });
+    expect(html).toContain("Data pending");
+    expect(html).not.toMatch(/NaN|undefined/);
+  });
+  it("joins several figures with a middle dot", async () => {
+    const two = [{ title: "Towns", href: "/towns", tone: "towns", figures: [
+      { indicator: "population", place: "testprov", noun: "towns" },
+      { indicator: "population", place: "testprov", noun: "barangays" },
+    ] }];
+    const html = await render(TileBand, { tiles: two, data: full });
+    expect(html).toMatch(/300 towns · 300 barangays/);
   });
 });

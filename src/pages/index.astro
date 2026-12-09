@@ -1,38 +1,27 @@
 ---
 import Base from "../layouts/Base.astro";
 import KeyFigure from "../components/KeyFigure.astro";
+import Hero from "../components/Hero.astro";
+import TileBand from "../components/TileBand.astro";
 import { site } from "../config/site";
-import { HOME_FIGURES } from "../config/shown";
+import { HOME_FIGURES, HOME_TILES } from "../config/shown";
 import { loadData, provinceOf } from "../lib/data";
 
 const data = loadData();
 const province = provinceOf(data).id;
-
-const entries = [
-  {
-    href: "/data-bank",
-    title: "Data Bank",
-    text: "Browse figures and charts on people, land and climate, the economy, government and public places, each with its source.",
-  },
-  {
-    href: "/atlas",
-    title: "Atlas",
-    text: "See a map of the municipalities and colour it by population, density or growth.",
-  },
-  {
-    href: "/towns",
-    title: "Towns",
-    text: "Find the facts for each municipality in one place.",
-  },
-];
+const heroImage = data.images.find((i) => i.id === "hero");
+const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ ...f, place: province })) }));
 ---
 
 <Base title={site.name}>
-  <div class="hero">
-    <p class="eyebrow">Quirino province, Philippines</p>
-    <h1>{site.name}</h1>
-    <p class="tagline">{site.tagline}</p>
-  </div>
+  <Hero
+    title={site.name}
+    subtitle="Open data, maps and facts on Quirino province, in plain words."
+    cta={{ label: "Explore the Data Bank", href: "/data-bank" }}
+    image={heroImage}
+  />
+
+  <TileBand tiles={tiles} data={data} />
 
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
@@ -51,49 +40,4 @@ const entries = [
       </div>
     </form>
   </section>
-
-  <section aria-labelledby="start-heading">
-    <h2 id="start-heading">Where to start</h2>
-    <ul class="entries">
-      {
-        entries.map((e) => (
-          <li>
-            <h3><a href={e.href}>{e.title}</a></h3>
-            <p>{e.text}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </Base>
-
-<style>
-  .hero {
-    padding: var(--space-10) var(--space-5);
-    color: var(--color-on-hero);
-    background:
-      radial-gradient(circle at 90% 0%, var(--color-hero-glow), transparent 55%),
-      linear-gradient(160deg, var(--color-hero-start), var(--color-hero-end));
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-  .hero h1 {
-    margin: 0 0 var(--space-3);
-    color: var(--color-on-hero);
-    font-size: var(--text-hero);
-  }
-  .eyebrow {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-focus-on-dark);
-  }
-  .tagline {
-    margin: 0;
-    max-width: var(--measure);
-    font-size: var(--text-xl);
-    color: var(--color-on-hero-muted);
-  }
-</style>
