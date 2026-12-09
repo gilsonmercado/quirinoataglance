@@ -1,68 +1,119 @@
 /*
- * Design tokens. Spacing base unit is 0.25rem (4px at the default size); spacing is rem so it scales with OS text scaling.
- * Contrast (WCAG 2.1 AA, computed ratios):
- *   --color-text on --color-bg ............ 17.0:1
- *   --color-text on --color-surface ....... 15.2:1
- *   --color-text-muted on --color-bg ...... 7.9:1
- *   --color-text-muted on --color-surface . 7.1:1
- *   --color-link on --color-bg ............ 8.9:1
- *   --color-on-primary on --color-primary . 8.9:1
- *   --color-on-dark on --color-dark ....... 14.8:1
- *   --color-on-dark-muted on --color-dark . 10.3:1
- *   --color-focus on --color-bg ........... 8.9:1 (non-text needs 3:1)
- *   --color-border on --color-bg .......... 4.4:1 (non-text needs 3:1; below the 4.5:1 text ratio, so never used for text)
- * Map fills (atlas). Neighbouring steps are weak by colour alone, so the legend,
- * the per-polygon names and the table carry the values:
- *   --map-step-1 on --map-step-2 .......... 1.4:1
- *   --map-step-2 on --map-step-3 .......... 1.6:1
- *   --map-step-3 on --map-step-4 .......... 1.8:1
- *   --map-step-4 on --map-step-5 .......... 2.0:1
- *   --map-pending on --map-step-1 ......... 1.1:1 (the pending fill is also dashed-outlined and listed in the legend)
- *   --map-pending on --map-step-2 ......... 1.3:1
- *   --map-pending on --map-step-3 ......... 2.0:1
- *   --map-pending on --map-step-4 ......... 3.6:1
- *   --map-pending on --map-step-5 ......... 7.2:1
- *   --map-step-1 on --color-surface ....... 1.1:1 (map background; the outline marks the shape)
- *   --map-step-2 on --color-surface ....... 1.4:1
- *   --map-step-3 on --color-surface ....... 2.3:1
- *   --map-step-4 on --color-surface ....... 4.0:1
- *   --map-step-5 on --color-surface ....... 8.0:1
- *   --map-pending on --color-surface ...... 1.1:1
- *   --map-outline-1 on --map-step-1 ....... 14.4:1 (outline is --color-text on steps 1 to 4)
- *   --map-outline-2 on --map-step-2 ....... 10.7:1
- *   --map-outline-3 on --map-step-3 ....... 6.7:1
- *   --map-outline-4 on --map-step-4 ....... 3.8:1
- *   --map-outline-5 on --map-step-5 ....... 8.9:1 (outline is --color-bg on step 5)
- *   --color-text on --map-pending ......... 13.7:1 (outline of pending polygons)
+ * Design tokens, three layers:
+ *   1. Palette: four OKLCH-built ramps (primary forest green, accent orange, water cyan, neutral slate),
+ *      from the logo colours #285719, #FB8005 and #34BFD9. These hex values are the only colour literals in the project.
+ *   2. Semantic: what a colour is for (text, surface, link, focus, chart series, map step). Components use only these.
+ *   3. Scales: type, spacing (rem, so they follow OS text scaling), radius, shadow, size.
+ * The saturated lightest stops (primary-50, neutral-50) are too loud for large areas, so page and card surfaces
+ * are white or a small share of neutral-50 mixed into white.
+ * Light theme only: color-scheme is declared so form controls match. A dark theme is not offered.
+ * Contrast is asserted for every semantic pair in tests/contrast.test.ts (WCAG 2.1 AA: text 4.5:1, UI 3:1).
+ * Never use a step below accent-600 or water-600 for text on white (accent-500 and water-500 are near the limit).
  */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #eef3f6;
-  --color-border: #6b7a88;
-  --color-text: #111d2c;
-  --color-text-muted: #435363;
-  --color-primary: #0b4f6c;
-  --color-on-primary: #ffffff;
-  --color-link: #0b4f6c;
-  --color-dark: #0d2233;
-  --color-on-dark: #f1f5f9;
-  --color-on-dark-muted: #c3d0db;
-  --color-focus: #0b4f6c;
-  --color-focus-on-dark: #ffd166;
+  color-scheme: light;
 
-  /* Map fills: sequential light to dark, with an outline colour that reads on each step (ratios in the header) */
-  --map-step-1: #e3eef5;
-  --map-step-2: #b4d1e2;
-  --map-step-3: #7ba9c7;
-  --map-step-4: #3f7ea6;
-  --map-step-5: #0b4f6c;
-  --map-pending: #f3e6c8;
+  /* 1. Palette */
+  --color-primary-50: #d7ffcc;
+  --color-primary-100: #bbe6af;
+  --color-primary-200: #9fcd92;
+  --color-primary-300: #84b477;
+  --color-primary-400: #6b9b5e;
+  --color-primary-500: #538346;
+  --color-primary-600: #3d6b2f;
+  --color-primary-700: #28541a;
+  --color-primary-800: #143d05;
+  --color-primary-900: #032800;
+  --color-primary-950: #001300;
+
+  --color-accent-50: #ffd898;
+  --color-accent-100: #ffba73;
+  --color-accent-200: #ff9e4e;
+  --color-accent-300: #f48222;
+  --color-accent-400: #da6600;
+  --color-accent-500: #c04c00;
+  --color-accent-600: #a43200;
+  --color-accent-700: #881600;
+  --color-accent-800: #6b0000;
+  --color-accent-900: #4d0000;
+  --color-accent-950: #2f0000;
+
+  --color-water-50: #aaffff;
+  --color-water-100: #85e9fe;
+  --color-water-200: #61cfe7;
+  --color-water-300: #3ab6ce;
+  --color-water-400: #009db6;
+  --color-water-500: #00859d;
+  --color-water-600: #006d85;
+  --color-water-700: #00556c;
+  --color-water-800: #003e53;
+  --color-water-900: #00283a;
+  --color-water-950: #001322;
+
+  --color-neutral-50: #e6f3ff;
+  --color-neutral-100: #cbd9ec;
+  --color-neutral-200: #b1bfd4;
+  --color-neutral-300: #97a6bb;
+  --color-neutral-400: #7e8da3;
+  --color-neutral-500: #67768b;
+  --color-neutral-600: #515f73;
+  --color-neutral-700: #3c495b;
+  --color-neutral-800: #283344;
+  --color-neutral-900: #16202e;
+  --color-neutral-950: #060d18;
+
+  /* 2. Semantic colours */
+  --color-white: white;
+  --color-bg: var(--color-white);
+  --color-surface: color-mix(in oklab, var(--color-neutral-50) 35%, white);
+  --color-surface-raised: var(--color-white);
+  --color-surface-sunken: color-mix(in oklab, var(--color-neutral-100) 45%, white);
+  --color-border: var(--color-neutral-200);
+  --color-border-control: var(--color-neutral-500);
+  --color-text: var(--color-neutral-900);
+  --color-text-muted: var(--color-neutral-600);
+
+  --color-brand: var(--color-primary-700);
+  --color-brand-hover: var(--color-primary-800);
+  --color-brand-strong: var(--color-primary-800);
+  --color-on-brand: var(--color-white);
+  --color-accent: var(--color-accent-400);
+  --color-accent-text: var(--color-accent-700);
+  --color-link: var(--color-primary-700);
+  --color-link-hover: var(--color-primary-900);
+  --color-focus: var(--color-water-600);
+  --color-focus-on-dark: var(--color-accent-100);
+
+  --color-dark: var(--color-primary-950);
+  --color-on-dark: var(--color-white);
+  --color-on-dark-muted: var(--color-primary-100);
+  --color-hero-start: var(--color-primary-800);
+  --color-hero-end: var(--color-primary-900);
+  --color-on-hero: var(--color-white);
+  --color-on-hero-muted: var(--color-primary-100);
+  --color-hero-glow: color-mix(in oklab, var(--color-accent-300) 22%, transparent);
+
+  /* Chart series. Lines also differ by dash pattern, so colour is never the only cue. */
+  --chart-1: var(--color-primary-600);
+  --chart-2: var(--color-water-600);
+  --chart-3: var(--color-accent-500);
+  --chart-grid: var(--color-border);
+
+  /* Map ramp: light to dark water. Neighbouring steps are close by colour alone, so the legend, the
+     per-polygon names and the table carry the values. Outlines are chosen to read on each step. */
+  --map-step-1: var(--color-water-100);
+  --map-step-2: var(--color-water-300);
+  --map-step-3: var(--color-water-500);
+  --map-step-4: var(--color-water-700);
+  --map-step-5: var(--color-water-900);
+  --map-pending: var(--color-neutral-100);
   --map-outline-1: var(--color-text);
   --map-outline-2: var(--color-text);
   --map-outline-3: var(--color-text);
-  --map-outline-4: var(--color-text);
-  --map-outline-5: var(--color-bg);
+  --map-outline-4: var(--color-white);
+  --map-outline-5: var(--color-white);
 
+  /* 3. Scales */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -82,15 +133,31 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
   --text-4xl: 2.25rem;
+  --text-hero: clamp(2rem, 1.25rem + 3.5vw, 3.25rem);
   --line-height-body: 1.6;
-  --line-height-heading: 1.25;
+  --line-height-heading: 1.2;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-tight: -0.015em;
+  --tracking-eyebrow: 0.08em;
 
-  --radius-sm: 4px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-full: 62.5rem;
+  --shadow-sm: 0 1px 2px color-mix(in oklab, var(--color-neutral-950) 10%, transparent);
+  --shadow-md: 0 0.25rem 0.875rem color-mix(in oklab, var(--color-neutral-950) 14%, transparent);
+  --border-width: 1px;
+  --border-width-control: 2px;
+  --border-width-accent: 0.25rem;
+  --transition-quick: 150ms ease;
+
   --measure: 68ch;
   --content-width: 72rem;
   --size-figure-min: 12rem;
   --size-card-min: 16rem;
-  --border-width-control: 2px;
+  --size-mark: 2.25rem;
   --map-height: 32rem;
   --map-dash: 6 4;
   --size-menu-fallback-offset: 4.75rem;
