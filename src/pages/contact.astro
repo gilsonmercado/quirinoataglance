@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+
+const email = site.contact?.email;
+---
+
+<Base title="Contact">
+  <h1>Contact</h1>
+
+  <section aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Get in touch</h2>
+    {
+      email ? (
+        <p>
+          Email: <a href={`mailto:${email}`}>{email}</a>
+        </p>
+      ) : (
+        <p>Contact details have not been added yet.</p>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  section p {
+    max-width: var(--measure);
+  }
+</style>

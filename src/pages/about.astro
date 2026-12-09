@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+---
+
+<Base title="About">
+  <h1>About {site.name}</h1>
+  <p class="intro">{site.disclaimer}</p>
+
+  <section aria-labelledby="purpose-heading">
+    <h2 id="purpose-heading">What this site is for</h2>
+    <p>
+      This site shows public figures about Quirino province, each with its source. It is written for residents,
+      students and staff who want to look up a fact without searching through long reports.
+    </p>
+  </section>
+
+  <section aria-labelledby="pending-heading">
+    <h2 id="pending-heading">Data pending</h2>
+    <p>"Data pending" means we do not have a sourced figure for that item yet, so none is shown.</p>
+  </section>
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">Where to look next</h2>
+    <ul>
+      <li><a href="/sources">Sources</a>: where the figures and boundaries come from.</li>
+      <li><a href="/glossary">Glossary</a>: plain-language meanings of the terms used.</li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: var(--measure);
+  }
+  section p,
+  section ul {
+    max-width: var(--measure);
+  }
+</style>

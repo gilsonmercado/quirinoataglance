@@ -1,0 +1,3 @@
+id,name,url,licence
+used,Used Source,https://example.org/used,Used licence
+unused,Unused Source,https://example.org/unused,Unused licence

@@ -20,6 +20,8 @@ export type Observation = {
   source: string;
   licence: string;
 };
+export type GlossaryEntry = { id: string; term: string; definition: string };
+export type Document = { title: string; year: string; url: string; description: string };
 export type Dataset = {
   places: Place[];
   indicators: Indicator[];
@@ -67,6 +69,14 @@ export function loadData(dir: string = defaultDir()): Dataset {
       licence: r.licence,
     })),
   };
+}
+
+export function loadGlossary(dir: string = defaultDir()): GlossaryEntry[] {
+  return readRows(dir, "glossary.csv") as GlossaryEntry[];
+}
+
+export function loadDocuments(dir: string = defaultDir()): Document[] {
+  return readRows(dir, "documents.csv") as Document[];
 }
 
 export function series(ds: Dataset, place: string, indicator: string) {
@@ -128,6 +138,19 @@ export function validate(dir: string = defaultDir()): string[] {
     if (!CATEGORIES.includes(r.category)) errors.push(`${where}: invalid category "${r.category}"`);
     if (r.decimals !== "" && r.decimals !== undefined && !/^\d+$/.test(r.decimals)) {
       errors.push(`${where}: invalid decimals "${r.decimals}"`);
+    }
+  });
+  let glossary: GlossaryEntry[] = [];
+  try {
+    glossary = loadGlossary(dir);
+  } catch (e) {
+    errors.push(`glossary.csv: cannot load: ${(e as Error).message}`);
+  }
+  dupes("glossary.csv", glossary.map((g) => g.id));
+  const glossaryIds = new Set(glossary.map((g) => g.id));
+  readRows(dir, "indicators.csv").forEach((r, i) => {
+    if (r.glossary_id && !glossaryIds.has(r.glossary_id)) {
+      errors.push(`indicators.csv row ${i + 1}: glossary_id "${r.glossary_id}" not found in glossary.csv`);
     }
   });
   const seen = new Set<string>();

@@ -1,0 +1,3 @@
+id,category,label,unit,decimals,glossary_id
+population,social,Population,persons,0,population
+rate,economic,Test rate,%,1,growth

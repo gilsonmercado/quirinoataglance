@@ -108,3 +108,25 @@ describe("validate hardening", () => {
     expect(validate(dir).join("\n")).toMatch(/sources\.csv/);
   });
 });
+
+describe("glossary validation", () => {
+  it("fails when an indicator glossary_id is missing from glossary.csv", () => {
+    const dir = variant({
+      "indicators.csv": "id,category,label,unit,decimals,glossary_id\npopulation,social,P,,0,nope\nrate,economic,R,%,1,\n",
+      "glossary.csv": "id,term,definition\npopulation,Population,People.\n",
+    });
+    const errs = validate(dir).join("\n");
+    expect(errs).toMatch(/indicators\.csv row 1.*glossary_id "nope".*glossary\.csv/i);
+  });
+  it("passes when every glossary_id exists", () => {
+    const dir = variant({
+      "indicators.csv": "id,category,label,unit,decimals,glossary_id\npopulation,social,P,,0,pop\nrate,economic,R,%,1,\n",
+      "glossary.csv": "id,term,definition\npop,Population,People.\n",
+    });
+    expect(validate(dir)).toEqual([]);
+  });
+  it("reports duplicate glossary ids", () => {
+    const dir = variant({ "glossary.csv": "id,term,definition\na,A,x.\na,B,y.\n" });
+    expect(validate(dir).join("\n")).toMatch(/glossary\.csv row 2.*duplicate id "a"/i);
+  });
+});

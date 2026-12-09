@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { site } from "../src/config/site";
+import { loadData } from "../src/lib/data";
+
+const page = (dir: string, name: string) =>
+  new JSDOM(readFileSync(`${dir}/${name}/index.html`, "utf8")).window.document;
+const main = (d: Document) => d.querySelector("main")!.textContent ?? "";
+const NAMES = ["about", "glossary", "sources", "contact", "plans-and-reports"];
+
+describe("all reference pages", () => {
+  for (const n of NAMES) {
+    it(`${n}: one h1, labelled h2 sections, no download, never "official"`, () => {
+      const d = page("dist", n);
+      expect(d.querySelectorAll("h1")).toHaveLength(1);
+      for (const s of d.querySelectorAll("main section")) {
+        const id = s.getAttribute("aria-labelledby");
+        expect(id, n).toBeTruthy();
+        expect(s.querySelector(`h2#${id}`), n).not.toBeNull();
+      }
+      expect(d.querySelectorAll("[download]")).toHaveLength(0);
+      expect(main(d).toLowerCase()).not.toContain("official");
+    });
+  }
+});
+
+describe("About", () => {
+  const d = page("dist", "about");
+  it("says independent, uses the site disclaimer, links to Sources and Glossary", () => {
+    expect(main(d)).toContain("independent");
+    expect(main(d)).toContain(site.disclaimer);
+    expect(main(d)).toContain("Data pending");
+    expect(d.querySelector('main a[href="/sources"]')).not.toBeNull();
+    expect(d.querySelector('main a[href="/glossary"]')).not.toBeNull();
+  });
+});
+
+describe("Plans & Reports", () => {
+  it("shows the exact empty state with no documents", () => {
+    const d = page("dist", "plans-and-reports");
+    expect(main(d)).toContain("No documents published yet.");
+    expect(d.querySelectorAll("main li")).toHaveLength(0);
+  });
+  it("lists documents as real links", () => {
+    const d = page("dist-reference", "plans-and-reports");
+    expect(main(d)).not.toContain("No documents published yet.");
+    const a = d.querySelector('main a[href="https://example.org/first.pdf"]')!;
+    expect(a.textContent).toBe("First Plan");
+    expect(d.querySelector('main a[href="https://example.org/second"]')).not.toBeNull();
+    expect(main(d)).toContain("2022");
+  });
+});
+
+describe("Sources", () => {
+  it("lists every source with a link, licence and the right figure count", () => {
+    const d = page("dist-reference", "sources");
+    const used = d.querySelector("#used")!;
+    expect(used.querySelector('a[href="https://example.org/used"]')?.textContent).toBe("Used Source");
+    expect(used.textContent).toContain("Used licence");
+    expect(used.textContent).toMatch(/3 figures/);
+    const unused = d.querySelector("#unused")!;
+    expect(unused.querySelector('a[href="https://example.org/unused"]')).not.toBeNull();
+    expect(unused.textContent).toContain("Unused licence");
+    expect(unused.textContent).toContain("Not used for figures");
+    expect(unused.textContent).not.toMatch(/\d+ figures?/);
+  });
+  it("lists every id in the real sources.csv", () => {
+    const d = page("dist", "sources");
+    for (const s of loadData("data").sources) expect(d.getElementById(s.id), s.id).not.toBeNull();
+  });
+});
+
+describe("Contact", () => {
+  it("shows the exact not-added sentence and no mailto when unset", () => {
+    const d = page("dist", "contact");
+    expect(main(d)).toContain("Contact details have not been added yet.");
+    expect(d.querySelector('a[href^="mailto:"]')).toBeNull();
+  });
+});
+
+describe("Glossary", () => {
+  it("has an anchored entry for every indicator glossary_id", () => {
+    const d = page("dist", "glossary");
+    const ds = loadData("data");
+    for (const id of new Set(ds.indicators.map((i) => i.glossary_id))) {
+      expect(d.getElementById(id), id).not.toBeNull();
+    }
+  });
+  it("is alphabetical by term and built from glossary.csv", () => {
+    const d = page("dist-reference", "glossary");
+    const terms = [...d.querySelectorAll("main dt")].map((t) => t.textContent?.trim());
+    expect(terms).toEqual(["Aardvark term", "Annual growth", "Population"]);
+    expect(d.getElementById("population")!.textContent).toContain("People living in a place.");
+  });
+});
+
+describe("page CSS", () => {
+  it("uses token variables only", () => {
+    for (const n of NAMES) {
+      const src = readFileSync(`src/pages/${n}.astro`, "utf8");
+      const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "";
+      expect(css, n).not.toMatch(/minmax\(\s*[\d.]/);
+      expect(css, n).not.toMatch(/\b\d+(px|rem|em)\b/);
+      expect(css, n).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(css, n).not.toMatch(/:focus|outline/);
+    }
+  });
+});

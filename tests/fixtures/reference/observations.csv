@@ -1,0 +1,5 @@
+place,indicator,year,value,source,licence
+testprov,population,2020,300,used,Used licence
+testprov,population,2010,100,used,Used licence
+testprov,rate,2020,,used,Used licence
+testprov,rate,2021,2.5,used,Used licence

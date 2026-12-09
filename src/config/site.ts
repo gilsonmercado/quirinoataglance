@@ -1,4 +1,13 @@
-export const site = {
+type SiteConfig = {
+  name: string;
+  tagline: string;
+  disclaimer: string;
+  nav: { label: string; href: string }[];
+  // Optional: add `contact: { email: "..." }` once the owner supplies one.
+  contact?: { email?: string };
+};
+
+export const site: SiteConfig = {
   name: "Quirino at a Glance",
   tagline: "Data, maps and plans for Quirino province, in plain language.",
   disclaimer:
@@ -14,9 +23,4 @@ export const site = {
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],
-} satisfies {
-  name: string;
-  tagline: string;
-  disclaimer: string;
-  nav: { label: string; href: string }[];
 };
