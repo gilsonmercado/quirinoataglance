@@ -26,6 +26,14 @@
   --color-focus: #0b4f6c;
   --color-focus-on-dark: #ffd166;
 
+  /* Map fills: sequential light to dark (all distinguishable from --map-pending and outlined by --color-text) */
+  --map-step-1: #e3eef5;
+  --map-step-2: #b4d1e2;
+  --map-step-3: #7ba9c7;
+  --map-step-4: #3f7ea6;
+  --map-step-5: #0b4f6c;
+  --map-pending: #f3e6c8;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -54,6 +62,8 @@
   --size-figure-min: 12rem;
   --size-card-min: 16rem;
   --border-width-control: 2px;
+  --map-height: 32rem;
+  --map-dash: 6 4;
 
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
