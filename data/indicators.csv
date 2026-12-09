@@ -11,3 +11,30 @@ municipality_count,institutional,Number of municipalities,municipalities,0,munic
 age_under15_pct,social,Population aged under 15,%,1,age_under15
 age_15_64_pct,social,Population aged 15 to 64,%,1,age_15_64
 age_65plus_pct,social,Population aged 65 and over,%,1,age_65plus
+gdp_current_php,economic,Gross domestic product (current prices),PHP million,0,gdp
+gdp_growth_pct,economic,Gross domestic product growth rate,%,1,gdp_growth
+gdp_per_person_php,economic,Gross domestic product per person,PHP,0,gdp_per_person
+poverty_incidence_pct,economic,Poverty incidence among population,%,1,poverty_incidence
+lgu_income_php,economic,Local government income,PHP,0,lgu_income
+lgu_expenditure_php,economic,Local government expenditure,PHP,0,lgu_expenditure
+income_class_text,economic,Income class,text,0,income_class
+elevation_lowest_m,environmental,Lowest elevation,m,0,elevation
+elevation_average_m,environmental,Average elevation,m,0,elevation
+elevation_highest_m,environmental,Highest elevation,m,0,elevation
+rainfall_annual_mm,environmental,Annual rainfall,mm,0,rainfall
+rainy_days,environmental,Rainy days per year,days,0,rainy_day
+temperature_mean_c,environmental,Mean annual temperature,°C,1,mean_temperature
+river_count,environmental,Number of main rivers,rivers,0,river
+capital_text,institutional,Provincial capital,text,0,capital
+legislative_district_text,institutional,Legislative district,text,0,legislative_district
+governor_text,institutional,Governor,text,0,governor
+vice_governor_text,institutional,Vice governor,text,0,vice_governor
+osm_government_offices,infrastructure,Government offices,places,0,public_places
+osm_hospitals,infrastructure,Hospitals,places,0,public_places
+osm_health_centres,infrastructure,Health centres and clinics,places,0,public_places
+osm_schools,infrastructure,Schools,places,0,public_places
+osm_places_of_worship,infrastructure,Places of worship,places,0,public_places
+osm_markets,infrastructure,Markets,places,0,public_places
+osm_stations_terminals,infrastructure,Stations and terminals,places,0,public_places
+osm_parks,infrastructure,Parks,places,0,public_places
+registered_voters,other,Registered voters,voters,0,registered_voters
