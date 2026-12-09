@@ -83,8 +83,31 @@ export function loadDocuments(dir: string = defaultDir()): Document[] {
 export function series(ds: Dataset, place: string, indicator: string) {
   return ds.observations
     .filter((o) => o.place === place && o.indicator === indicator)
-    .map((o) => ({ year: o.year, value: o.value }))
+    .map((o) => ({ year: o.year, value: o.value, source: o.source, licence: o.licence }))
     .sort((a, b) => a.year - b.year);
+}
+
+export type SourceGroup = { source: string; licence: string; years: number[] };
+
+// One group per distinct (source, licence) among the years that have a value, so every year shown
+// keeps its own source. Pending years carry no source and are left out.
+export function sourceGroups(points: { year: number; value: number | null; source: string; licence: string }[]): SourceGroup[] {
+  const groups = new Map<string, SourceGroup>();
+  for (const p of [...points].sort((a, b) => a.year - b.year)) {
+    if (p.value === null) continue;
+    const key = `${p.source}|${p.licence}`;
+    const g = groups.get(key) ?? { source: p.source, licence: p.licence, years: [] };
+    g.years.push(p.year);
+    groups.set(key, g);
+  }
+  return [...groups.values()];
+}
+
+// The single province place. validate() guarantees exactly one, so a missing one is a data error.
+export function provinceOf(ds: Dataset): Place {
+  const p = ds.places.find((x) => x.type === "province");
+  if (!p) throw new Error("places.csv has no province");
+  return p;
 }
 
 export function latest(ds: Dataset, place: string, indicator: string) {
@@ -92,7 +115,7 @@ export function latest(ds: Dataset, place: string, indicator: string) {
     .filter((o) => o.place === place && o.indicator === indicator && o.value !== null)
     .sort((a, b) => b.year - a.year);
   const o = rows[0];
-  return o ? { year: o.year, value: o.value as number, source: o.source } : null;
+  return o ? { year: o.year, value: o.value as number, source: o.source, licence: o.licence } : null;
 }
 
 export function formatValue(value: number | null, indicatorId: string, ds: Dataset): string {

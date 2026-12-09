@@ -1,7 +1,8 @@
 place,indicator,year,value,source,licence
-aglipay,population,2010,1000,src1,Test licence
+aglipay,population,2010,1000,src2,Other licence
 aglipay,population,2015,1100,src1,Test licence
 aglipay,population,2020,1200,src1,Test licence
+aglipay,population,2024,,src1,Test licence
 aglipay,population_share_province,2020,12.5,src1,Test licence
 aglipay,population_growth_pa,2020,1.8,src1,Test licence
 aglipay,land_area_km2,2020,250.5,src1,Test licence

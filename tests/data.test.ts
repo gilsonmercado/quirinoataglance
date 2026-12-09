@@ -17,7 +17,7 @@ describe("data layer", () => {
   });
 
   it("latest skips a trailing empty value", () => {
-    expect(latest(ds, "testprov", "population")).toEqual({ year: 2020, value: 300, source: "src1" });
+    expect(latest(ds, "testprov", "population")).toEqual({ year: 2020, value: 300, source: "src1", licence: "Test licence" });
   });
 
   it("latest is null for unknown place or all-empty series", () => {

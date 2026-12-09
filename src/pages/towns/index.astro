@@ -31,7 +31,7 @@ const rows = towns.map((t) => ({
 const notes = towns.flatMap((t) =>
   measures.flatMap((m) => {
     const p = valueOf(t.id, m.key)?.point;
-    return p ? [{ town: t.name, label: m.label, source: p.source, year: p.year }] : [];
+    return p ? [{ town: t.name, label: m.label, source: p.source, year: p.year, licence: p.licence }] : [];
   }),
 );
 ---
@@ -70,7 +70,7 @@ const notes = towns.flatMap((t) =>
           {notes.map((n) => (
             <li>
               <span>{n.town}, {n.label}</span>
-              <SourceNote source={n.source} year={n.year} data={data} />
+              <SourceNote source={n.source} year={n.year} licence={n.licence} data={data} />
             </li>
           ))}
         </ul>

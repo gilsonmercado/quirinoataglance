@@ -20,7 +20,7 @@ const point = latest(data, place, indicator);
       <>
         <p class="value">{formatValue(point.value, indicator, data)}</p>
         <p class="year">{point.year}</p>
-        <SourceNote source={point.source} year={point.year} data={data} />
+        <SourceNote source={point.source} year={point.year} licence={point.licence} data={data} />
       </>
     ) : (
       <PendingNotice />

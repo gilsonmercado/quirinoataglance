@@ -35,7 +35,7 @@ export async function initCharts(root: ParentNode = document): Promise<void> {
             borderColor: c,
             backgroundColor: c,
             borderDash: spec.kind === "line" && i % 2 === 1 ? [6, 4] : [],
-            spanGaps: true,
+            spanGaps: false,
           };
         }),
       },

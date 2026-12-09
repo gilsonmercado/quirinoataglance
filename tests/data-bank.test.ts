@@ -64,12 +64,41 @@ describe("data bank, fixture build", () => {
     expect(doc.body.textContent).toContain("55 households");
     expect(doc.querySelectorAll(".chart")).toHaveLength(1);
     const notes = [...doc.querySelectorAll(".source-note")];
-    expect(notes).toHaveLength(2);
-    expect(notes[0].textContent).toContain("Test Source");
-    expect(notes[0].textContent).toContain("2020");
-    expect(notes[0].querySelector('a[href="https://example.org/source"]')).not.toBeNull();
+    expect(notes.some((n) => n.querySelector('a[href="https://example.org/source"]'))).toBe(true);
     // the indicator without values is a pending entry inside a category that has data
     expect(doc.querySelectorAll(".pending").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows the source of EACH year of a series, with its licence", () => {
+    const doc = page("dist-fixture", "data-bank/social");
+    const block = [...doc.querySelectorAll(".indicator")].find((b) => b.querySelector("h3")?.textContent === "Population")!;
+    const notes = [...block.querySelectorAll(".source-note")].map((n) => n.textContent!);
+    expect(notes).toHaveLength(2);
+    const test = notes.find((t) => t.includes("Test Source"))!;
+    expect(test).toContain("2010");
+    expect(test).toContain("2020");
+    expect(test).not.toContain("2015");
+    expect(test).toContain("Test licence");
+    const other = notes.find((t) => t.includes("Other Source"))!;
+    expect(other).toContain("2015");
+    expect(other).toContain("Other licence");
+    expect(block.querySelector('a[href="https://example.org/other"]')).not.toBeNull();
+  });
+
+  it("shows the source and licence of a single-year indicator", () => {
+    const doc = page("dist-fixture", "data-bank/social");
+    const block = [...doc.querySelectorAll(".indicator")].find((b) => b.querySelector("h3")?.textContent === "Households")!;
+    const note = block.querySelector(".source-note")!;
+    expect(note.textContent).toContain("Test Source");
+    expect(note.textContent).toContain("2020");
+    expect(note.textContent).toContain("Test licence");
+  });
+
+  it("lists every indicator name on an all-pending category page, so the card count is true", () => {
+    const doc = page("dist-fixture", "data-bank/infrastructure");
+    const names = [...doc.querySelectorAll("main .indicator-names li")].map((li) => li.textContent!.trim());
+    expect(names).toEqual(["Schools: Data pending", "Hospitals: Data pending"]);
+    expect(doc.querySelectorAll(".pending")).toHaveLength(1);
   });
 
   it("never renders a source note or number for a text-unit indicator with a stray numeric row", () => {

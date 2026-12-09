@@ -81,6 +81,50 @@ describe("town pages, real build", () => {
   });
 });
 
+describe("town pages, fixture build: per-year sources", () => {
+  const section = (doc: Document, heading: string) =>
+    [...doc.querySelectorAll("main section")].find((s) => s.querySelector("h2")?.textContent!.startsWith(heading))!;
+
+  it("shows the source of EACH year in the census history, not only the latest", () => {
+    const doc = page("dist-towns", "towns/aglipay");
+    const notes = [...section(doc, "Census history").querySelectorAll(".source-note")].map((n) => n.textContent!);
+    const other = notes.find((t) => t.includes("Other Source"))!;
+    expect(other).toContain("2010");
+    expect(other).toContain("Other licence");
+    expect(other).not.toContain("2020");
+    const test = notes.find((t) => t.includes("Test Source"))!;
+    expect(test).toContain("2015");
+    expect(test).toContain("2020");
+    expect(test).toContain("Test licence");
+    expect(test).not.toContain("2010");
+    expect(notes.join(" ")).not.toContain("2024");
+    expect(section(doc, "Census history").querySelector('a[href="https://example.org/other"]')).not.toBeNull();
+  });
+
+  it("shows the source under the share-of-province table", () => {
+    const doc = page("dist-towns", "towns/aglipay");
+    const note = section(doc, "Share of").querySelector(".source-note")!;
+    expect(note.textContent).toContain("Test Source");
+    expect(note.textContent).toContain("2020");
+  });
+
+  it("keeps a pending year in the table and on the chart axis as a gap", () => {
+    const doc = page("dist-towns", "towns/aglipay");
+    const hist = section(doc, "Census history");
+    expect(hist.querySelector("table")!.textContent).toContain("2024");
+    expect(hist.querySelector("table")!.textContent).toContain("Data pending");
+    const spec = JSON.parse(hist.querySelector("[data-chart]")!.getAttribute("data-chart")!);
+    expect(spec.labels).toEqual(["2010", "2015", "2020", "2024"]);
+    expect(spec.datasets[0].data).toEqual([1000, 1100, 1200, null]);
+  });
+
+  it("chart script does not join over missing years", () => {
+    const src = readFileSync("src/scripts/chart.ts", "utf8");
+    expect(src).toContain("spanGaps: false");
+    expect(src).not.toContain("spanGaps: true");
+  });
+});
+
 describe("town pages, fixture build", () => {
   it("renders values with source and year", () => {
     const doc = page("dist-towns", "towns/aglipay");
@@ -129,6 +173,7 @@ describe("town pages, fixture build", () => {
     expect(maddela.textContent).toContain("Other Source");
     expect(maddela.textContent).toContain("2015");
     expect(maddela.textContent).not.toContain("Test Source");
+    expect(maddela.textContent).toContain("Licence: Other licence");
     expect(forTown("Saguday")).toHaveLength(0);
   });
 

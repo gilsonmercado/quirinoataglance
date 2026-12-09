@@ -4,7 +4,7 @@ import ChartWithTable from "../../components/ChartWithTable.astro";
 import DataTable from "../../components/DataTable.astro";
 import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
-import { CATEGORIES, formatValue, latest, loadData, series } from "../../lib/data";
+import { CATEGORIES, formatValue, latest, loadData, provinceOf, series } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
 
 export function getStaticPaths() {
@@ -14,7 +14,7 @@ export function getStaticPaths() {
 const { category } = Astro.params;
 const info = categoryInfo[category as string];
 const data = loadData();
-const place = (data.places.find((p) => p.type === "province") ?? data.places[0])?.id ?? "";
+const place = provinceOf(data).id;
 
 // Indicators with unit "text" have no observation model yet, so they are always pending.
 const items = data.indicators
@@ -39,7 +39,14 @@ const anyData = items.some((i) => i.kind !== "pending");
     <h2 id="indicators-heading">Indicators</h2>
     {
       !anyData ? (
-        <PendingNotice />
+        <>
+          <PendingNotice />
+          <ul class="indicator-names">
+            {items.map((item) => (
+              <li>{item.ind.label}: Data pending</li>
+            ))}
+          </ul>
+        </>
       ) : (
         items.map((item) => (
           <div class="indicator">
@@ -63,9 +70,15 @@ const anyData = items.some((i) => i.kind !== "pending");
                   ]}
                   rows={[{ year: item.latest.year, value: formatValue(item.latest.value, item.ind.id, data) }]}
                 />
+                <SourceNote
+                  source={item.latest.source}
+                  year={item.latest.year}
+                  licence={item.latest.licence}
+                  data={data}
+                />
               </>
             )}
-            {item.kind !== "pending" && item.latest && <SourceNote source={item.latest.source} year={item.latest.year} data={data} />}
+
           </div>
         ))
       )
@@ -83,6 +96,10 @@ const anyData = items.some((i) => i.kind !== "pending");
   }
   .indicator {
     margin-bottom: var(--space-8);
+  }
+  .indicator-names {
+    margin: var(--space-4) 0 0;
+    padding-left: var(--space-5);
   }
   .indicator h3 {
     margin: 0 0 var(--space-3);

@@ -1,7 +1,8 @@
 ---
-import { formatValue, loadData, series, type Dataset } from "../lib/data";
+import { formatValue, loadData, series, sourceGroups, type Dataset } from "../lib/data";
 import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
+import SourceNote from "./SourceNote.astro";
 
 interface Props {
   title: string;
@@ -29,13 +30,15 @@ const rows = years.map((y) => ({
   ...Object.fromEntries(all.map((s) => [s.id, formatValue(valueAt(s, y), s.id, data)])),
 }));
 
-// Chart only plots years where at least one series has a real value; null points are skipped.
-const plotYears = years.filter((y) => all.some((s) => valueAt(s, y) !== null));
+// Every year in the table is on the chart axis. A pending year stays as a gap (null), never joined over.
+const hasValues = all.some((s) => s.points.some((p) => p.value !== null));
 const spec = {
   kind,
-  labels: plotYears.map(String),
-  datasets: all.map((s) => ({ label: s.label, data: plotYears.map((y) => valueAt(s, y)) })),
+  labels: years.map(String),
+  datasets: all.map((s) => ({ label: s.label, data: years.map((y) => valueAt(s, y)) })),
 };
+// Each year with a value shows its own source, grouped so a shared source is named once with its years.
+const notes = all.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.label, ...g })));
 ---
 
 <section class="chart-with-table">
@@ -45,12 +48,22 @@ const spec = {
       <PendingNotice />
     ) : (
       <>
-        {plotYears.length > 0 && (
+        {hasValues && (
           <div class="chart" data-chart={JSON.stringify(spec)} hidden>
             <canvas role="img" aria-label={`${title}. The same figures are in the table below.`} />
           </div>
         )}
         <DataTable caption={title} columns={columns} rows={rows} />
+        {notes.length > 0 && (
+          <ul class="sources">
+            {notes.map((n) => (
+              <li>
+                {all.length > 1 && <span>{n.label}</span>}
+                <SourceNote source={n.source} year={n.years.join(", ")} licence={n.licence} data={data} />
+              </li>
+            ))}
+          </ul>
+        )}
       </>
     )
   }
@@ -69,6 +82,15 @@ const spec = {
     margin: 0 0 var(--space-3);
     font-size: var(--text-xl);
     line-height: var(--line-height-heading);
+  }
+  .sources {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+  .sources span {
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
   .chart {
     position: relative;
