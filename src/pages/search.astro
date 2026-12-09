@@ -1,0 +1,108 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+
+const fallbackLinks = [
+  { href: "/data-bank", title: "Data Bank" },
+  { href: "/towns", title: "Towns" },
+  { href: "/atlas", title: "Atlas" },
+];
+---
+
+<Base title="Search" description={`Search ${site.name} for a topic, town or figure.`}>
+  <h1>Search</h1>
+  <p class="intro" data-pagefind-ignore>Find a topic, town or figure across the site.</p>
+
+  <section aria-labelledby="search-form-heading" data-pagefind-ignore>
+    <h2 id="search-form-heading">Search the site</h2>
+    <form action="/search" method="get" role="search">
+      <label for="site-search">Search for a topic, town or figure</label>
+      <div class="search-row">
+        <input id="site-search" type="search" name="q" />
+        <button type="submit">Search</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="results-heading" data-pagefind-ignore>
+    <h2 id="results-heading">Results</h2>
+    <p id="search-status" role="status" aria-live="polite"></p>
+    <ul id="search-results" class="entries"></ul>
+    <div id="search-fallback" class="search-fallback">
+      <p>Search needs JavaScript.</p>
+      <p>You can still browse the site:</p>
+      <ul class="entries">
+        {
+          fallbackLinks.map((l) => (
+            <li>
+              <h3><a href={l.href}>{l.title}</a></h3>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initSearch } from "../scripts/search";
+  document.getElementById("search-fallback")!.hidden = true;
+  initSearch();
+</script>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+  }
+  form label {
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+  .search-row {
+    display: flex;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width-control) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  button {
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border: var(--border-width-control) solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
+  }
+  .entries :global(li) {
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+  }
+  .entries :global(h3) {
+    margin: 0 0 var(--space-2);
+  }
+  .entries :global(p) {
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .search-fallback p {
+    max-width: var(--measure);
+  }
+</style>

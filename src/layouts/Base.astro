@@ -24,7 +24,7 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <SiteHeader />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" data-pagefind-body>
       <slot />
     </main>
     <SiteFooter />
