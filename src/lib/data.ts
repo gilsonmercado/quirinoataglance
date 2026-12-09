@@ -29,10 +29,17 @@ export type Dataset = {
 
 const DEFAULT_DIR = "data";
 const PENDING = "Data pending";
+const NUMBER_RE = /^-?\d+(\.\d+)?$/;
+const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
+const PLACE_TYPES = ["province", "municipality"];
 
 function readRows(dir: string, file: string): Record<string, string>[] {
   const text = readFileSync(join(dir, file), "utf8");
-  return parse(text, { columns: true, skip_empty_lines: true, trim: true, bom: true });
+  try {
+    return parse(text, { columns: true, skip_empty_lines: true, trim: true, bom: true });
+  } catch (e) {
+    throw new Error(`${file}: ${(e as Error).message}`);
+  }
 }
 
 // Empty or non-numeric text is null, never 0 or NaN.
@@ -102,15 +109,37 @@ export function validate(dir: string = DEFAULT_DIR): string[] {
   const places = new Set(ds.places.map((p) => p.id));
   const indicators = new Set(ds.indicators.map((i) => i.id));
   const sources = new Set(ds.sources.map((s) => s.id));
+  const dupes = (file: string, ids: string[]) => {
+    const s = new Set<string>();
+    ids.forEach((id, i) => {
+      if (s.has(id)) errors.push(`${file} row ${i + 1}: duplicate id "${id}"`);
+      s.add(id);
+    });
+  };
+  dupes("places.csv", ds.places.map((p) => p.id));
+  dupes("indicators.csv", ds.indicators.map((x) => x.id));
+  dupes("sources.csv", ds.sources.map((x) => x.id));
+  ds.places.forEach((p, i) => {
+    if (!PLACE_TYPES.includes(p.type)) errors.push(`places.csv row ${i + 1}: invalid type "${p.type}"`);
+  });
+  readRows(dir, "indicators.csv").forEach((r, i) => {
+    const where = `indicators.csv row ${i + 1}`;
+    if (!CATEGORIES.includes(r.category)) errors.push(`${where}: invalid category "${r.category}"`);
+    if (r.decimals !== "" && r.decimals !== undefined && !/^\d+$/.test(r.decimals)) {
+      errors.push(`${where}: invalid decimals "${r.decimals}"`);
+    }
+  });
   const seen = new Set<string>();
   raw.forEach((r, i) => {
     const where = `observations.csv row ${i + 1}`;
     if (!places.has(r.place)) errors.push(`${where}: unknown place "${r.place}"`);
     if (!indicators.has(r.indicator)) errors.push(`${where}: unknown indicator "${r.indicator}"`);
-    if (!sources.has(r.source)) errors.push(`${where}: unknown source "${r.source}"`);
+    if (r.source !== "" && !sources.has(r.source)) errors.push(`${where}: unknown source "${r.source}"`);
     if (!/^\d{4}$/.test(r.year)) errors.push(`${where}: invalid year "${r.year}"`);
-    if (r.value !== "" && toNumber(r.value) === null) {
-      errors.push(`${where}: non-numeric value "${r.value}"`);
+    if (r.value !== "") {
+      if (!NUMBER_RE.test(r.value)) errors.push(`${where}: non-numeric value "${r.value}"`);
+      if (!r.source) errors.push(`${where}: value present but source is empty`);
+      if (!r.licence) errors.push(`${where}: value present but licence is empty`);
     }
     const key = `${r.place}|${r.indicator}|${r.year}`;
     if (seen.has(key)) {
