@@ -7,50 +7,69 @@ const isCurrent = (href: string) =>
 ---
 
 <header class="site-header">
-  <div class="bar">
+  <div class="header-inner">
     <a class="brand" href="/">{site.name}</a>
-    <button
-      class="menu-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="site-nav"
-    >
-      Menu
-    </button>
+    <nav class="site-nav" aria-label="Main">
+      <button
+        class="menu-button"
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="toggle"
+        aria-controls="site-menu"
+        hidden>Menu</button
+      >
+      <ul id="site-menu" class="site-menu">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </div>
-  <nav id="site-nav" class="site-nav" aria-label="Main">
-    <ul>
-      {
-        site.nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 </header>
 
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
-  const nav = document.getElementById("site-nav");
-  if (toggle && nav) {
-    nav.dataset.js = "true";
-    const setOpen = (open: boolean) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      nav.classList.toggle("open", open);
-    };
-    toggle.addEventListener("click", () =>
-      setOpen(toggle.getAttribute("aria-expanded") !== "true"),
-    );
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        setOpen(false);
-        toggle.focus();
+  /*
+   * Without script (or without native popover support) the links stay a plain inline list that wraps,
+   * so the menu is always reachable. With it, the list becomes a popover only when the inline row
+   * (brand plus every link) does not fit; there is no fixed breakpoint, so a longer menu, a
+   * translation or larger text moves the point by itself.
+   */
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const inner = header?.querySelector<HTMLElement>(".header-inner");
+  const menu = document.getElementById("site-menu");
+  const button = header?.querySelector<HTMLButtonElement>(".menu-button");
+  if (header && inner && menu && button && Object.hasOwn(HTMLElement.prototype, "popover")) {
+    header.dataset.js = "true";
+    button.hidden = false;
+    let wide = true;
+    let lastWidth = 0;
+    const layout = () => {
+      const width = header.clientWidth;
+      const grew = width > lastWidth;
+      lastWidth = width;
+      // While collapsed, remeasure only when the header has grown; measuring on every shrink would thrash.
+      if (!wide && !grew) return;
+      const wasOpen = menu.matches(":popover-open");
+      header.classList.add("is-wide");
+      menu.removeAttribute("popover");
+      wide = inner.scrollWidth <= inner.clientWidth;
+      header.classList.toggle("is-wide", wide);
+      if (!wide) {
+        menu.setAttribute("popover", "auto");
+        // Removing the attribute closed an open menu; keep it open if it is still collapsed.
+        if (wasOpen) menu.showPopover();
       }
-    });
+    };
+    const observer = new ResizeObserver(layout);
+    observer.observe(header);
+    observer.observe(menu);
+    layout();
   }
 </script>
 
@@ -59,14 +78,23 @@ const isCurrent = (href: string) =>
     background: var(--color-primary);
     color: var(--color-on-primary);
   }
-  .bar {
+  .header-inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    max-width: var(--content-width);
-    margin: 0 auto;
+    gap: var(--space-2) var(--space-4);
+    max-inline-size: var(--content-width);
+    margin-inline: auto;
     padding: var(--space-3) var(--space-4);
+  }
+  /* Keep the row's natural width measurable once script manages the layout. */
+  .site-header[data-js] .header-inner {
+    flex-wrap: nowrap;
+  }
+  .site-header[data-js] .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .brand {
     color: var(--color-on-primary);
@@ -74,8 +102,10 @@ const isCurrent = (href: string) =>
     font-size: var(--text-lg);
     text-decoration: none;
   }
-  .menu-toggle {
+  .menu-button {
+    anchor-name: --menu-button;
     font: inherit;
+    min-block-size: 1.5rem;
     padding: var(--space-2) var(--space-4);
     color: var(--color-on-primary);
     background: transparent;
@@ -83,48 +113,57 @@ const isCurrent = (href: string) =>
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
+  .menu-button[hidden],
+  .site-header.is-wide .menu-button {
+    display: none;
+  }
   .site-header :focus-visible {
     outline-color: var(--color-focus-on-dark);
   }
-  .site-nav ul {
+  .site-menu {
     list-style: none;
     margin: 0;
-    padding: 0 var(--space-4) var(--space-3);
-    max-width: var(--content-width);
-    margin-inline: auto;
+    padding: 0;
   }
-  .site-nav a {
+  /* Inline list: shown at once without script, and when the row fits. */
+  .site-menu:not([popover]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .site-header[data-js] .site-menu:not([popover]) {
+    flex-wrap: nowrap;
+  }
+  .site-menu a {
     display: block;
-    padding: var(--space-3) var(--space-2);
+    padding: var(--space-2) var(--space-3);
     color: var(--color-on-primary);
     text-decoration: none;
   }
-  .site-nav a:hover,
-  .site-nav a[aria-current="page"] {
+  .site-menu a:hover,
+  .site-menu a[aria-current="page"] {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
-  /* Menu is collapsed only when JavaScript can reopen it. */
-  .site-nav[data-js="true"]:not(.open) {
-    display: none;
-  }
-  @media (min-width: 56rem) {
-    .bar {
-      padding-bottom: 0;
-    }
-    .menu-toggle {
-      display: none;
-    }
-    .site-nav[data-js="true"]:not(.open) {
-      display: block;
-    }
-    .site-nav ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-1);
-    }
-    .site-nav a {
-      padding: var(--space-2) var(--space-3);
-    }
+  /* Collapsed: a native popover below the menu button. */
+  .site-menu[popover] {
+    position: fixed;
+    inset: auto;
+    /* Browsers without anchor() keep this offset (roughly the header height). */
+    inset-block-start: var(--size-menu-fallback-offset);
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--space-4);
+    inline-size: min(80dvw, var(--size-menu-max));
+    max-inline-size: calc(100dvw - 2 * var(--space-4));
+    block-size: fit-content;
+    max-block-size: calc(100dvh - var(--size-menu-fallback-offset) - var(--space-4));
+    margin-block-start: var(--space-2);
+    padding: var(--space-2);
+    overflow: auto;
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border: var(--border-width-control) solid var(--color-on-primary);
+    border-radius: var(--radius-sm);
   }
 </style>
