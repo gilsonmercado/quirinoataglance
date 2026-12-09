@@ -31,12 +31,12 @@ describe("search page (built dist/search/index.html)", () => {
   });
 
   it("has a no-JS fallback sentence and real links", () => {
-    const fb = doc.querySelector("noscript")?.textContent ?? doc.querySelector(".search-fallback")?.textContent ?? "";
-    expect(html).toContain("Search needs JavaScript.");
+    const fb = doc.querySelector("#search-fallback")!;
+    expect(fb.textContent).toContain("Search is not available right now.");
     for (const href of ["/data-bank", "/towns", "/atlas"]) {
       expect(doc.querySelector(`main a[href="${href}"]`), href).not.toBeNull();
     }
-    expect(fb).toBeDefined();
+    expect(fb.querySelectorAll("a")).toHaveLength(3);
     expect(doc.querySelectorAll("[download]")).toHaveLength(0);
   });
 
@@ -79,6 +79,22 @@ describe("result rendering", () => {
       excerpt: "People in <mark>Town</mark> X &amp; nearby",
     });
     expect(item).toEqual({ url: "/towns/x/", title: "Town X", excerpt: "People in Town X & nearby" });
+  });
+
+  it("parses excerpts inertly: no elements created, no handlers run", () => {
+    (globalThis as any).__pwned = false;
+    const nasty = [
+      '<img src=x onerror="globalThis.__pwned=true">hi',
+      "<script>globalThis.__pwned=true</script>text",
+    ];
+    for (const excerpt of nasty) {
+      const item = toResultItem({ url: "/a/", meta: { title: "<b>T</b>" }, excerpt });
+      expect(item.excerpt).not.toContain("<");
+      const ul = document.createElement("ul");
+      renderResults(ul, [item]);
+      expect(ul.querySelectorAll("img,script,b")).toHaveLength(0);
+    }
+    expect((globalThis as any).__pwned).toBe(false);
   });
 
   it("handles a result with no excerpt and no title", () => {

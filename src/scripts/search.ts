@@ -12,9 +12,9 @@ export interface ResultItem {
 
 // Pagefind excerpts carry <mark> tags and HTML entities; keep plain text only.
 function plainText(html: string): string {
-  const box = document.createElement("div");
-  box.innerHTML = html;
-  return (box.textContent ?? "").trim();
+  // DOMParser documents are inert: no scripts run and no resources load.
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  return (parsed.body.textContent ?? "").trim();
 }
 
 export function toResultItem(data: PagefindResultData): ResultItem {
