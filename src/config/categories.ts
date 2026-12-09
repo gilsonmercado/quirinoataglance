@@ -18,7 +18,7 @@ export const categoryInfo: Record<string, { title: string; text: string }> = {
   },
   institutional: {
     title: "Government",
-    text: "How the province is divided and who holds local office.",
+    text: "How many municipalities and barangays the province is divided into.",
   },
   other: {
     title: "Other figures",

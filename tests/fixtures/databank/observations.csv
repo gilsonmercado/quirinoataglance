@@ -7,3 +7,4 @@ testprov,rainfall_annual_mm,2018,2100,src1,Test licence
 testprov,rainfall_annual_mm,2019,2200,src1,Test licence
 testprov,rate,2020,,src1,Test licence
 testprov,osm_schools,2024,,src1,Test licence
+testprov,governor_text,2020,7,src1,Test licence

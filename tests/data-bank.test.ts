@@ -72,6 +72,16 @@ describe("data bank, fixture build", () => {
     expect(doc.querySelectorAll(".pending").length).toBeGreaterThanOrEqual(1);
   });
 
+  it("never renders a source note or number for a text-unit indicator with a stray numeric row", () => {
+    const doc = page("dist-fixture", "data-bank/social");
+    const h3 = [...doc.querySelectorAll("h3")].find((h) => h.textContent === "Governor")!;
+    const block = h3.closest(".indicator")!;
+    expect(block.querySelector(".pending")?.textContent).toBe("Data pending");
+    expect(block.querySelector(".source-note")).toBeNull();
+    expect(block.querySelector("table")).toBeNull();
+    expect(block.textContent).not.toMatch(/\d/);
+  });
+
   it("shows one pending notice for an all-empty category, none per indicator", () => {
     const doc = page("dist-fixture", "data-bank/infrastructure");
     expect(doc.querySelectorAll(".pending")).toHaveLength(1);
@@ -95,7 +105,7 @@ describe("data bank, fixture build", () => {
   it("index counts indicators from the data", () => {
     const doc = page("dist-fixture", "data-bank");
     const li = doc.querySelector('a[href="/data-bank/social"]')!.closest("li")!;
-    expect(li.textContent).toContain("3 indicators");
+    expect(li.textContent).toContain("4 indicators");
     const other = doc.querySelector('a[href="/data-bank/other"]')!.closest("li")!;
     expect(other.textContent).toContain("0 indicators");
   });
