@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -27,6 +27,7 @@ const PORTAL = "https://openstat.psa.gov.ph/";
 const SRC_2024 = "psa-openstat-popcen-2024";
 const SRC_COUNTS = "psa-openstat-counts-2024";
 const SRC_LAND = "psa-openstat-land-density-2024";
+const SRC_LANDAREA = "psa-openstat-land-area";
 const SRC_GROWTH = "psa-openstat-growth-2024";
 const SRC_HHSIZE = "psa-openstat-household-size-2024";
 const SRC_URBAN = "psa-openstat-urban-2024";
@@ -60,7 +61,13 @@ const sources: Row[] = [
   },
   {
     id: SRC_LAND,
-    name: "PSA OpenSTAT, Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024. Land area is as given in PSA 2024 census tables (masterlist year not stated in the API); density as published for each census year",
+    name: "PSA OpenSTAT, Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024. Population density as published for each census year (land area has its own source row)",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_LANDAREA,
+    name: LAND_AREA_SOURCE_NAME,
     url: PORTAL,
     licence: LICENCE,
   },
@@ -196,7 +203,7 @@ async function main() {
   add(pid, "households", 2024, prov24.values[HH], SRC_2024);
   add(pid, "barangay_count", 2024, kids.barangays.length, SRC_COUNTS);
   add(pid, "municipality_count", 2024, kids.towns.length, SRC_COUNTS);
-  add(pid, "land_area_km2", 2024, num(land.prov, LAND_COL), SRC_LAND);
+  add(pid, "land_area_km2", LAND_AREA_YEAR, num(land.prov, LAND_COL), SRC_LANDAREA);
   for (const y of [2015, 2020, 2024]) add(pid, "density_per_km2", y, num(land.prov, densCol(y)), SRC_LAND);
   add(pid, "population_growth_pa", 2015, num(growth, "Population Growth (2010 - 2015)"), SRC_GROWTH);
   add(pid, "population_growth_pa", 2020, num(growth, "Population Growth (2015 - 2020)"), SRC_GROWTH);
@@ -208,7 +215,7 @@ async function main() {
     add(id, "population", 2024, t.values[POP], SRC_2024);
     add(id, "households", 2024, t.values[HH], SRC_2024);
     const lt = land.towns.find((x) => x.name === t.name)!;
-    add(id, "land_area_km2", 2024, num(lt, LAND_COL), SRC_LAND);
+    add(id, "land_area_km2", LAND_AREA_YEAR, num(lt, LAND_COL), SRC_LANDAREA);
     for (const y of [2015, 2020, 2024]) add(id, "density_per_km2", y, num(lt, densCol(y)), SRC_LAND);
     add(id, "urban_population_pct", 2024, num(urban.towns.find((x) => x.name === t.name)!, "Percent Urban"), SRC_URBAN);
   }

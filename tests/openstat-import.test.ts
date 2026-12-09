@@ -141,3 +141,30 @@ describe("checkSum", () => {
     expect(() => checkSum("Land Area", bad, kids)).toThrow(/Land Area: town sum 10.5 != province 10.6/);
   });
 });
+
+import { LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME } from "../scripts/openstat-parse";
+import { readFileSync } from "node:fs";
+import { parse as parseCsv } from "csv-parse/sync";
+
+describe("land area year and source", () => {
+  it("is dated 2019, the DENR LMB masterlist year, not the 2024 census year", () => {
+    expect(LAND_AREA_YEAR).toBe(2019);
+  });
+  it("credits the DENR Land Management Bureau 2019 masterlist and the OpenSTAT table", () => {
+    expect(LAND_AREA_SOURCE_NAME).toMatch(/Land Management Bureau/);
+    expect(LAND_AREA_SOURCE_NAME).toMatch(/2019 Masterlist of Land Areas/);
+    expect(LAND_AREA_SOURCE_NAME).toMatch(/2015, 2020, and 2024/);
+    expect(LAND_AREA_SOURCE_NAME).not.toMatch(/not stated/);
+  });
+  it("imported data has land area only under 2019 and the land-area source", () => {
+    const rows = parseCsv(readFileSync("data/observations.csv", "utf8"), { columns: true }) as Record<string, string>[];
+    const land = rows.filter((r) => r.indicator === "land_area_km2");
+    expect(land.length).toBe(7);
+    for (const r of land) {
+      expect(r.year).toBe("2019");
+      expect(r.source).toBe("psa-openstat-land-area");
+    }
+    const srcs = parseCsv(readFileSync("data/sources.csv", "utf8"), { columns: true }) as Record<string, string>[];
+    expect(srcs.some((s) => /masterlist year not stated/i.test(s.name))).toBe(false);
+  });
+});

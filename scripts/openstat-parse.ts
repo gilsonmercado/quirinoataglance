@@ -103,3 +103,9 @@ const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
 export function toCsv(cols: string[], rows: Row[]): string {
   return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c] ?? "")).join(","))].join("\n") + "\n";
 }
+
+// Land area is not a 2024 figure. The table's own source note (in the json-stat2 response) credits the
+// DENR Land Management Bureau, 2019 Masterlist of Land Areas of Cities and Municipalities.
+export const LAND_AREA_YEAR = 2019;
+export const LAND_AREA_SOURCE_NAME =
+  'Land area per Land Management Bureau, Department of Environment and Natural Resources, 2019 Masterlist of Land Areas of Cities and Municipalities, as published in PSA OpenSTAT table "Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024"';

@@ -95,7 +95,7 @@ What it covers (all as published, nothing calculated):
 - Population of the province for 2000, 2010, 2015, 2020 and 2024, and of the six towns for 2024.
 - Households of the province for 2020 and 2024, and of the six towns for 2024.
 - Number of barangays and municipalities, counted from the rows the 2024 table lists under Quirino (132 and 6). They have their own source row, `psa-openstat-counts-2024`, which says they are counted by this site.
-- Land area (2024) for the province and the six towns, and population density (2015, 2020, 2024) for the same, as published. PSA's API does not state the masterlist year of the land area; it is stored under 2024 and the source name says so.
+- Land area (2019) for the province and the six towns, and population density (2015, 2020, 2024) for the same, as published. Land area comes from the DENR Land Management Bureau 2019 Masterlist of Land Areas (named in the table's source note), so it is stored under 2019 with its own source row, `psa-openstat-land-area`; density stays on the 2024 table source.
 - Average annual population growth rate for the province only, for the period ending in 2015 (2010-2015), 2020 (2015-2020) and 2024 (2020-2024). Towns stay pending: PSA publishes no town growth in these tables.
 - Average household size (2024), province only.
 - Urban population as a percent of total population (2024), as published, for the province and the six towns (new indicator `urban_population_pct`).
