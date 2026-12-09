@@ -53,7 +53,7 @@ Run these in the terminal, in order:
 
 Optional, before a big publish: `npm run test:launch` checks for dead links, accessibility problems, heavy pages and leftover placeholder text. `npm test` runs the full set of project tests.
 
-To see what is still empty, run `npm run report:pending`. It lists every figure the site shows that has no value yet, by category and by place, and prints a count. The province is listed for every indicator (the Data Bank pages show them all). A town is listed only for the indicators on the town pages: population, growth, share of province, land area and density. Other indicators for a town would not appear anywhere, so they are not asked for.
+To see what is still empty, run `npm run report:pending`. It lists every figure the site shows that has no value yet, by category and by place, and prints a count. The province is listed for every indicator (the Data Bank pages show them all). A town is listed only for the indicators on the town pages: population, growth, share of province, land area and density. Other indicators for a town would not appear anywhere, so they are not asked for. (The town urban shares are imported and stored, but no town page shows them yet, so they are not counted as pending or filled.)
 
 ## 4. Publish
 
@@ -88,22 +88,27 @@ This only affects this project folder. If you leave the placeholder, every chang
 
 ## Importing figures from PSA OpenSTAT
 
-`npm run import:openstat` fetches three PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`) and never touches rows you entered by hand. Then run `npm run check:data` and `npm run build`.
+`npm run import:openstat` fetches eight PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`) and never touches rows you entered by hand. Then run `npm run check:data` and `npm run build`.
 
 What it covers (all as published, nothing calculated):
 
 - Population of the province for 2000, 2010, 2015, 2020 and 2024, and of the six towns for 2024.
 - Households of the province for 2020 and 2024, and of the six towns for 2024.
-- Number of barangays and municipalities, counted from the rows the 2024 table lists under Quirino (132 and 6).
+- Number of barangays and municipalities, counted from the rows the 2024 table lists under Quirino (132 and 6). They have their own source row, `psa-openstat-counts-2024`, which says they are counted by this site.
+- Land area (2024) for the province and the six towns, and population density (2015, 2020, 2024) for the same, as published. PSA's API does not state the masterlist year of the land area; it is stored under 2024 and the source name says so.
+- Average annual population growth rate for the province only, for the period ending in 2015 (2010-2015), 2020 (2015-2020) and 2024 (2020-2024). Towns stay pending: PSA publishes no town growth in these tables.
+- Average household size (2024), province only.
+- Urban population as a percent of total population (2024), as published, for the province and the six towns (new indicator `urban_population_pct`).
+- Not imported: age groups. PSA's age table gives head counts only, no percentages, and the site never calculates shares, so `age_under15_pct`, `age_15_64_pct` and `age_65plus_pct` stay pending.
 - PSGC codes for the province and the six towns.
 
-It stops with an error, and writes nothing, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (it prints both numbers). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
+It stops with an error, and writes nothing, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (population, households and land area; it prints both numbers), if a table lists different towns, or if a table's population differs from the figure already imported. Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
 
-**Licence concern:** the OpenSTAT portal states no licence. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
+**Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each source name gives the table title. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
 
 ## What is still missing
 
-Population, households and the counts above are in. Still empty (`npm run report:pending` gives the exact list): land area, density, average growth rate, share of province, household size, age groups, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size and urban share (above) are in. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age groups, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 
