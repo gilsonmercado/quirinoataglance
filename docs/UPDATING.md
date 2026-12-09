@@ -26,14 +26,14 @@ One row for each place, each indicator and each year. Columns:
 | `year` | Four digits, such as `2020` |
 | `value` | A plain number, no commas, no units, no `%` sign. Leave it **empty** if the figure is not known: the site then shows "Data pending" |
 | `source` | The source id from `sources.csv` |
-| `licence` | How the source says the data may be reused. **Required** when there is a value |
+| `licence` | How the source says the data may be reused. **Required** when there is a value. It is shown next to the source under each figure |
 
 Rules:
 
 - Never put the same place, indicator and year on two rows.
-- Enter rates exactly as the source published them (for example `1.25` for 1.25%). Do not calculate your own.
+- Enter every figure, including rates and density, exactly as the source published it (for example `1.25` for 1.25%). The site never calculates a figure. If you work one out yourself, such as a density from population and area, it is a separate figure: give it its own indicator row and its own source row describing how it was calculated.
 - Never type `0` for "unknown". Leave it empty.
-- A row with a value needs both a source and a licence.
+- A row with a value needs both a source and a licence. Every year shown in a table or chart gets its own source line, so enter the right source on each row.
 
 ### Other files
 
@@ -47,13 +47,13 @@ Rules:
 
 Run these in the terminal, in order:
 
-1. `npm run check:data` checks the files for mistakes. It prints "Data OK" or tells you the file and row to fix. Fix every message before going on.
-2. `npm run build` builds the site into the `dist` folder.
+1. `npm run check:data` checks the files for mistakes: an unknown source id, a missing source or licence, a number written like `12,345`, an empty `decimals`, not exactly one province, or a web address that does not start with `http://` or `https://`. It prints "Data OK" or tells you the file and row to fix. Fix every message before going on.
+2. `npm run build` runs the same check first, and stops if it finds a mistake. Otherwise it builds the site into the `dist` folder.
 3. `npm run preview` shows the built site on your own computer. Open the address it prints (usually http://localhost:4321) and look at a few pages.
 
 Optional, before a big publish: `npm run test:launch` checks for dead links, accessibility problems, heavy pages and leftover placeholder text. `npm test` runs the full set of project tests.
 
-To see what is still empty, run `npm run report:pending`. It lists every figure with no value, by category and by town, and prints a count.
+To see what is still empty, run `npm run report:pending`. It lists every figure the site shows that has no value yet, by category and by place, and prints a count. The province is listed for every indicator (the Data Bank pages show them all). A town is listed only for the indicators on the town pages: population, growth, share of province, land area and density. Other indicators for a town would not appear anywhere, so they are not asked for.
 
 ## 4. Publish
 
@@ -95,7 +95,7 @@ Each row names the indicator ids in `data/indicators.csv` that the figures belon
 | What is needed | Indicator ids | Where it comes from |
 | --- | --- | --- |
 | Population, households, household size, growth rate, share of province, age groups | `population`, `households`, `persons_per_household`, `population_growth_pa`, `population_share_province`, `age_under15_pct`, `age_15_64_pct`, `age_65plus_pct` | PSA census tables |
-| Land area and density | `land_area_km2`, `density_per_km2` | PSA (land area); density follows from population and area |
+| Land area and density | `land_area_km2`, `density_per_km2` | PSA, as published (land area and density are both entered as published, never calculated here) |
 | Number of barangays and municipalities (and the PSGC codes in `places.csv`) | `barangay_count`, `municipality_count` | PSGC, published by PSA |
 | Economic output and poverty | `gdp_current_php`, `gdp_growth_pct`, `gdp_per_person_php`, `poverty_incidence_pct` | PSA |
 | Local government income and spending, income class | `lgu_income_php`, `lgu_expenditure_php`, `income_class_text` | BLGF |
@@ -112,5 +112,5 @@ The town boundaries on the Atlas are already in place (geoBoundaries, 2020). Whe
 ## If something goes wrong
 
 - `npm run check:data` shows a row number: open the named file and look at that row (the row after the header is row 1).
-- `npm run build` fails with a data message: run the data check first.
+- `npm run build` fails with a data message: it stopped at the data check. Fix the file and row it names, then build again.
 - Need to undo a change: you can restore the file from the project history, or ask whoever set the project up.
