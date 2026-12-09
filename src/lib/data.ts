@@ -32,6 +32,7 @@ export type Dataset = {
 // Tests point this at a fixture directory with QUIRINO_DATA_DIR.
 const defaultDir = () => process.env.QUIRINO_DATA_DIR || "data";
 const PENDING = "Data pending";
+const HTTP_RE = /^https?:\/\/\S+$/i;
 const NUMBER_RE = /^-?\d+(\.\d+)?$/;
 export const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
 const PLACE_TYPES = ["province", "municipality"];
@@ -133,10 +134,22 @@ export function validate(dir: string = defaultDir()): string[] {
   ds.places.forEach((p, i) => {
     if (!PLACE_TYPES.includes(p.type)) errors.push(`places.csv row ${i + 1}: invalid type "${p.type}"`);
   });
+  const provinces = ds.places.filter((p) => p.type === "province").length;
+  if (provinces !== 1) errors.push(`places.csv: exactly one province is required, found ${provinces}`);
+  ds.sources.forEach((s, i) => {
+    if (!HTTP_RE.test(s.url ?? "")) errors.push(`sources.csv row ${i + 1}: url must start with http:// or https://`);
+  });
+  try {
+    loadDocuments(dir).forEach((d, i) => {
+      if (!HTTP_RE.test(d.url ?? "")) errors.push(`documents.csv row ${i + 1}: url must start with http:// or https://`);
+    });
+  } catch (e) {
+    errors.push(`documents.csv: cannot load: ${(e as Error).message}`);
+  }
   readRows(dir, "indicators.csv").forEach((r, i) => {
     const where = `indicators.csv row ${i + 1}`;
     if (!CATEGORIES.includes(r.category)) errors.push(`${where}: invalid category "${r.category}"`);
-    if (r.decimals !== "" && r.decimals !== undefined && !/^\d+$/.test(r.decimals)) {
+    if (!/^\d+$/.test(r.decimals ?? "")) {
       errors.push(`${where}: invalid decimals "${r.decimals}"`);
     }
   });

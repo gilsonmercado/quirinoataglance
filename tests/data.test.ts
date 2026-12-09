@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { formatValue, latest, loadData, series, validate } from "../src/lib/data";
@@ -128,5 +128,45 @@ describe("glossary validation", () => {
   it("reports duplicate glossary ids", () => {
     const dir = variant({ "glossary.csv": "id,term,definition\na,A,x.\na,B,y.\n" });
     expect(validate(dir).join("\n")).toMatch(/glossary\.csv row 2.*duplicate id "a"/i);
+  });
+});
+
+describe("validate: rules the build depends on", () => {
+  it("rejects an empty decimals value", () => {
+    const dir = variant({ "indicators.csv": "id,category,label,unit,decimals,glossary_id\npopulation,social,P,,,\nrate,economic,R,%,1,\n" });
+    expect(validate(dir).join("\n")).toMatch(/indicators\.csv row 1.*decimals/i);
+  });
+  it("requires exactly one province", () => {
+    const none = variant({ "places.csv": "id,name,type,psgc\ntesttown,T,municipality,\n" });
+    expect(validate(none).join("\n")).toMatch(/places\.csv.*exactly one province.*found 0/i);
+    const two = variant({ "places.csv": "id,name,type,psgc\na,A,province,\nb,B,province,\n" });
+    expect(validate(two).join("\n")).toMatch(/places\.csv.*exactly one province.*found 2/i);
+  });
+  it("requires an http(s) url in sources.csv", () => {
+    for (const bad of ["", "example.org", "ftp://x.org", "javascript:alert(1)"]) {
+      const dir = variant({ "sources.csv": `id,name,url,licence\nsrc1,A,"${bad}",L\n` });
+      expect(validate(dir).join("\n"), bad).toMatch(/sources\.csv row 1.*url/i);
+    }
+    const ok = variant({ "sources.csv": "id,name,url,licence\nsrc1,A,http://a.org,L\n" });
+    expect(validate(ok)).toEqual([]);
+  });
+  it("requires an http(s) url in documents.csv", () => {
+    const dir = variant({ "documents.csv": "title,year,url,description\nPlan,2020,plan.pdf,x\nOk,2021,https://a.org/p.pdf,y\n" });
+    const errs = validate(dir).join("\n");
+    expect(errs).toMatch(/documents\.csv row 1.*url/i);
+    expect(errs).not.toMatch(/documents\.csv row 2/i);
+  });
+  it("still rejects unknown source, empty source on a value and 12,345", () => {
+    const dir = variant({
+      "observations.csv": `${OBS}testprov,population,2020,5,nope,L\ntestprov,population,2021,5,,L\ntestprov,population,2022,"12,345",src1,L\n`,
+    });
+    const errs = validate(dir).join("\n");
+    expect(errs).toMatch(/row 1.*unknown source/i);
+    expect(errs).toMatch(/row 2.*source is empty/i);
+    expect(errs).toMatch(/row 3.*non-numeric/i);
+  });
+  it("makes npm run build run the data check first", () => {
+    const build = JSON.parse(readFileSync("package.json", "utf8")).scripts.build as string;
+    expect(build.startsWith("npm run check:data && ")).toBe(true);
   });
 });
