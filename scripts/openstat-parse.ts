@@ -1,0 +1,78 @@
+// Pure helpers for the OpenSTAT import: no network, no file access.
+import { parse } from "csv-parse/sync";
+
+export type TableRow = { label: string; name: string; dots: number; values: Record<string, number> };
+
+// PXWeb csv: first column is the geographic label (indentation by leading dots), the rest are numbers.
+export function parseTable(csv: string): TableRow[] {
+  const recs: string[][] = parse(csv, { bom: true, skip_empty_lines: true });
+  const [header, ...body] = recs;
+  if (!header || header.length < 2) throw new Error("table has no header");
+  return body.map((r, i) => {
+    if (r.length !== header.length) throw new Error(`row ${i + 2}: expected ${header.length} columns, found ${r.length}`);
+    const label = r[0];
+    const m = /^(\.*)(.*)$/.exec(label)!;
+    const values: Record<string, number> = {};
+    header.slice(1).forEach((h, j) => {
+      const text = r[j + 1].trim();
+      if (!/^\d+$/.test(text)) throw new Error(`row ${i + 2} "${label}", column "${h}": "${text}" is not an integer`);
+      values[h] = Number(text);
+    });
+    return { label, name: m[2].trim(), dots: m[1].length, values };
+  });
+}
+
+// Index of the single row with this name at exactly this depth.
+export function findOnce(rows: TableRow[], name: string, dots: number): number {
+  const hits = rows.flatMap((r, i) => (r.name === name && r.dots === dots ? [i] : []));
+  if (hits.length !== 1) throw new Error(`expected "${name}" at depth ${dots} exactly once, found ${hits.length}`);
+  return hits[0];
+}
+
+// Rows listed under the province at `idx`, up to the next row at the same or a shallower depth.
+export function childrenOf(rows: TableRow[], idx: number) {
+  const depth = rows[idx].dots;
+  const kids: TableRow[] = [];
+  for (let i = idx + 1; i < rows.length && rows[i].dots > depth; i++) kids.push(rows[i]);
+  return {
+    towns: kids.filter((k) => k.dots === depth + 2),
+    barangays: kids.filter((k) => k.dots === depth + 4),
+  };
+}
+
+export const POP = "Total Population";
+export const HH = "Number of Households";
+
+export function checkTownSum(province: TableRow, towns: TableRow[]) {
+  for (const col of [POP, HH]) {
+    const sum = towns.reduce((s, t) => s + t.values[col], 0);
+    if (sum !== province.values[col]) {
+      throw new Error(`${col}: town sum ${sum} != province ${province.values[col]}`);
+    }
+  }
+}
+
+// json-stat2 category index: codes in row order. Labels must line up with the csv rows, or we stop.
+export function codeIndex(js: any, labels: string[]): string[] {
+  const cat = js?.dimension?.["Geographic Location"]?.category;
+  const codes: string[] = Array.isArray(cat?.index) ? cat.index : Object.keys(cat?.index ?? {});
+  if (codes.length !== labels.length) throw new Error(`code list (${codes.length}) does not match csv rows (${labels.length})`);
+  codes.forEach((c, i) => {
+    if (cat.label?.[c] !== labels[i]) {
+      throw new Error(`code ${c} label "${cat.label?.[c]}" does not match csv row "${labels[i]}"`);
+    }
+  });
+  return codes;
+}
+
+export type Row = Record<string, string>;
+
+// Drop previously imported rows (by source id) and append the fresh ones.
+export function mergeRows(existing: Row[], fresh: Row[], ownSources: Set<string>): Row[] {
+  return [...existing.filter((r) => !ownSources.has(r.source)), ...fresh];
+}
+
+const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+export function toCsv(cols: string[], rows: Row[]): string {
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c] ?? "")).join(","))].join("\n") + "\n";
+}

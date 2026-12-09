@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "check:data": "tsx scripts/check-data.ts",
+    "import:openstat": "tsx scripts/import-openstat.ts",
     "test:launch": "npm run build && vitest run --config vitest.launch.config.ts",
     "report:pending": "tsx scripts/report-pending.ts",
     "typecheck": "tsc --noEmit"
