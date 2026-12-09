@@ -1,3 +1,5 @@
+import { PENDING } from "./sortable-table";
+
 export type Step = { min: number; max: number };
 
 type Measure = { key: string; label: string; decimals: number; unit: string };
@@ -5,7 +7,10 @@ type TownSpec = { id: string; name: string; values: Record<string, { value: numb
 type AtlasSpec = { geoUrl: string; measures: Measure[]; towns: TownSpec[] };
 
 const PALETTE = ["--map-step-1", "--map-step-2", "--map-step-3", "--map-step-4", "--map-step-5"];
-const PENDING = "Data pending";
+const OUTLINES = ["--map-outline-1", "--map-outline-2", "--map-outline-3", "--map-outline-4", "--map-outline-5"];
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const paletteIndex = (index: number, count: number) =>
+  count <= 1 ? 0 : Math.round((index * (PALETTE.length - 1)) / (count - 1));
 const STEP_COUNT = PALETTE.length;
 
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -32,12 +37,10 @@ export function stepIndex(value: number | null | undefined, steps: Step[]): numb
   return i;
 }
 
-const paletteColour = (index: number, count: number) => {
-  const css = getComputedStyle(document.documentElement);
-  const at = count <= 1 ? 0 : Math.round((index * (PALETTE.length - 1)) / (count - 1));
-  return css.getPropertyValue(PALETTE[at]).trim();
-};
-const pendingColour = () => getComputedStyle(document.documentElement).getPropertyValue("--map-pending").trim();
+const paletteColour = (index: number, count: number) => token(PALETTE[paletteIndex(index, count)]);
+const outlineColour = (index: number, count: number) => token(OUTLINES[paletteIndex(index, count)]);
+const pendingColour = () => token("--map-pending");
+const pendingOutline = () => token("--color-text");
 
 const fmt = (n: number, decimals: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -74,7 +77,8 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
 
   mapEl.hidden = false;
   controls.hidden = false;
-  // No tile layer: polygons only. Zoom and attribution controls are off; the credit is on the page.
+  legend.hidden = false;
+  // No tile layer: polygons only. The attribution control is off; the credit is on the page.
   const map = L.map(mapEl, { zoomControl: true, attributionControl: false, scrollWheelZoom: false });
   const layers: { layer: import("leaflet").Path; town: TownSpec | undefined; name: string }[] = [];
   const group = L.geoJSON(geo, {
@@ -96,7 +100,11 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
       const v = town?.values[measure.key] ?? null;
       const i = stepIndex(v?.value ?? null, steps);
       const label = `${name}: ${v ? v.text : PENDING}`;
-      layer.setStyle({ fillColor: i < 0 ? pendingColour() : paletteColour(i, steps.length) });
+      layer.setStyle(
+        i < 0
+          ? { fillColor: pendingColour(), color: pendingOutline() }
+          : { fillColor: paletteColour(i, steps.length), color: outlineColour(i, steps.length) },
+      );
       layer.unbindTooltip();
       layer.bindTooltip(label, { sticky: true });
       const el = layer.getElement();
@@ -107,16 +115,17 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
       }
     }
     legend.replaceChildren(
-      ...steps.map((s, i) => item(paletteColour(i, steps.length), `${fmt(s.min, measure.decimals)} to ${fmt(s.max, measure.decimals)}${measure.unit ? ` ${measure.unit}` : ""}`)),
-      item(pendingColour(), PENDING, true),
+      ...steps.map((s, i) => item(paletteColour(i, steps.length), outlineColour(i, steps.length), `${fmt(s.min, measure.decimals)} to ${fmt(s.max, measure.decimals)}${measure.unit ? ` ${measure.unit}` : ""}`)),
+      item(pendingColour(), pendingOutline(), PENDING, true),
     );
     status.textContent = `Map coloured by ${measure.label}.`;
   };
-  const item = (colour: string, text: string, pending = false) => {
+  const item = (colour: string, outline: string, text: string, pending = false) => {
     const li = document.createElement("li");
     const sw = document.createElement("span");
     sw.className = pending ? "swatch atlas-pending" : "swatch";
     sw.style.backgroundColor = colour;
+    sw.style.borderColor = outline;
     sw.setAttribute("aria-hidden", "true");
     li.append(sw, document.createTextNode(text));
     return li;

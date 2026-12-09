@@ -72,6 +72,7 @@ describe("boundary file", () => {
     const csv = readFileSync("data/sources.csv", "utf8");
     expect(csv).toContain("geoBoundaries");
     expect(csv).toContain("CC BY 3.0 IGO");
+    expect(csv).toMatch(/geoBoundaries[^\n]*\(2020\)/);
   });
 });
 
@@ -110,10 +111,13 @@ for (const [label, root] of [
       expect(text).toContain("geoBoundaries");
       expect(text).toContain("CC BY 3.0 IGO");
       expect(doc.querySelector('main a[href*="geoboundaries.org"]')).not.toBeNull();
+      expect(doc.querySelector(".credit")!.textContent).toContain("2020");
+      expect(doc.querySelector(".credit")!.textContent).toContain("19 January 2023");
     });
     it("has a map-error note hidden by default, hidden controls, and no download", () => {
       expect(doc.getElementById("atlas-error")!.hasAttribute("hidden")).toBe(true);
       expect(doc.getElementById("atlas-controls")!.hasAttribute("hidden")).toBe(true);
+      expect(doc.getElementById("atlas-legend")!.hasAttribute("hidden")).toBe(true);
       expect(doc.querySelectorAll("[download]")).toHaveLength(0);
     });
     it("loads the map script and no tile layer or external tiles", () => {
@@ -138,11 +142,28 @@ describe("atlas page values", () => {
   });
   it("page copy has no digits", () => {
     const doc = page("dist");
-    for (const p of doc.querySelectorAll("main p:not(.source-note):not(.credit)")) expect(p.textContent).not.toMatch(/\d/);
+    for (const p of doc.querySelectorAll("main p:not(.source-note)")) {
+      // Only the licence name and the boundary dates in the credit may contain digits.
+      const text = p.classList.contains("credit")
+        ? p.textContent!.replace("CC BY 3.0 IGO", "").replace("boundary year 2020", "").replace("19 January 2023", "")
+        : p.textContent!;
+      expect(text).not.toMatch(/\d/);
+    }
   });
 });
 
 describe("page CSS and script", () => {
+  it("adds no page-level focus rule or section margin override, and hidden elements stay hidden", () => {
+    const src = readFileSync("src/pages/atlas.astro", "utf8");
+    const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)![1];
+    expect(css).not.toMatch(/:focus/);
+    expect(css).not.toMatch(/(^|\n)\s*section\s*\{/);
+    expect(css).toMatch(/\.legend\[hidden\]/);
+    expect(css).toMatch(/\.controls\[hidden\]/);
+  });
+  it("reuses the shared PENDING constant", () => {
+    expect(readFileSync("src/scripts/atlas-map.ts", "utf8")).not.toMatch(/const PENDING/);
+  });
   it("uses token variables only", () => {
     for (const f of ["src/pages/atlas.astro", "src/scripts/atlas-map.ts"]) {
       const src = readFileSync(f, "utf8");

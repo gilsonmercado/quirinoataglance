@@ -69,7 +69,7 @@ const spec = {
       <p id="atlas-status" class="status" role="status"></p>
     </div>
     <div id="atlas-map" class="map" hidden></div>
-    <ul id="atlas-legend" class="legend" aria-label="Map legend"></ul>
+    <ul id="atlas-legend" class="legend" aria-label="Map legend" hidden></ul>
   </section>
 
   <section aria-labelledby="table-heading">
@@ -102,7 +102,7 @@ const spec = {
     <p>The boundaries on the map are a guide, not legal boundaries.</p>
     <p class="credit">
       Boundaries: <a href="https://www.geoboundaries.org/api/current/gbOpen/PHL/ADM3/">geoBoundaries</a>, Philippines
-      municipal level, built from National Mapping and Resource Information Authority, Philippine Statistics Authority and
+      municipal level, boundary year 2020, source data last updated 19 January 2023, built from National Mapping and Resource Information Authority, Philippine Statistics Authority and
       OCHA Philippines data. Licence: CC BY 3.0 IGO. The geometry is simplified for this site.
     </p>
   </section>
@@ -118,9 +118,6 @@ const spec = {
     font-size: var(--text-lg);
     color: var(--color-text-muted);
     max-width: var(--measure);
-  }
-  section {
-    margin-bottom: var(--space-8);
   }
   .controls {
     display: flex;
@@ -140,9 +137,9 @@ const spec = {
     background: var(--color-bg);
     color: var(--color-text);
   }
-  select:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
+  .controls[hidden],
+  .legend[hidden] {
+    display: none;
   }
   .status,
   .error {
@@ -172,7 +169,7 @@ const spec = {
     display: inline-block;
     width: var(--space-6);
     height: var(--space-4);
-    border: var(--border-width-control) solid var(--color-text);
+    border: var(--border-width-control) solid;
   }
   .notes {
     list-style: none;
@@ -187,12 +184,7 @@ const spec = {
   .credit a {
     color: var(--color-link);
   }
-  .credit a:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-  }
   :global(.atlas-polygon) {
-    stroke: var(--color-text);
     stroke-width: var(--border-width-control);
     fill-opacity: 1;
   }
