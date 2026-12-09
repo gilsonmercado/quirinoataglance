@@ -35,6 +35,7 @@ person can update them in a spreadsheet:
 | `sources.csv` | where each figure came from |
 | `documents.csv` | plans and reports |
 | `glossary.csv` | plain-language terms |
+| `last-checked.txt` | one date (YYYY-MM-DD): the day the figures were last checked |
 
 An empty value is shown as "Data pending". Rates are stored as published and
 never calculated here.
@@ -78,6 +79,15 @@ add a figure, how to re-run the import, and what is still missing.
 - Municipal boundary shapes: geoBoundaries gbOpen PHL ADM3 (2020),
   CC BY 3.0 IGO.
 - Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Sources
+  page.
+- Licences for this project: the code is MIT ([LICENSE](LICENSE)). The
+  site's own text and compiled tables are CC BY 4.0
+  ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)). The figures themselves belong
+  to their sources (PSA, DENR, geoBoundaries and others) and keep their own
+  terms. No licence is stated on the OpenSTAT portal, so check PSA's terms
+  before reuse.
+- `data/last-checked.txt` holds the date the figures were last checked
+  against their sources. The site shows it in the footer and on the Sources
   page.
 
 ## Design and plan
