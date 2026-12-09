@@ -1,1 +1,22 @@
 place,indicator,year,value,source,licence
+quirino,population,2000,148575,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
+quirino,population,2010,176786,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
+quirino,population,2015,188991,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
+quirino,population,2020,203828,psa-openstat-census-2020,No licence stated by PSA; attributed to PSA
+quirino,households,2020,49546,psa-openstat-census-2020,No licence stated by PSA; attributed to PSA
+quirino,population,2024,210841,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+quirino,households,2024,53373,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+quirino,barangay_count,2024,132,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+quirino,municipality_count,2024,6,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+aglipay,population,2024,31596,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+aglipay,households,2024,8038,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+cabarroguis,population,2024,34720,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+cabarroguis,households,2024,8541,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+diffun,population,2024,58254,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+diffun,households,2024,15339,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+maddela,population,2024,41867,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+maddela,households,2024,10414,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+saguday,population,2024,17863,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+saguday,households,2024,4546,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+nagtipunan,population,2024,26541,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
+nagtipunan,households,2024,6495,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA

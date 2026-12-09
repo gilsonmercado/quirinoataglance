@@ -51,7 +51,15 @@ async function post(table: string, format: "csv" | "json-stat2"): Promise<string
     body: JSON.stringify({ query: [], response: { format } }),
   });
   if (!res.ok) throw new Error(`${table} (${format}): HTTP ${res.status}`);
-  return (await res.text()).replace(/^﻿/, "");
+  // PXWeb csv is served as Windows-1252 (a lone 0xF1 for "ñ"): try UTF-8 strictly, else windows-1252.
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    text = new TextDecoder("windows-1252").decode(bytes);
+  }
+  return text.replace(/^﻿/, "");
 }
 
 const readCsv = (file: string): Row[] =>

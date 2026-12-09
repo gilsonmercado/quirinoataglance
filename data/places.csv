@@ -1,8 +1,8 @@
 id,name,type,psgc
-quirino,Quirino,province,
-aglipay,Aglipay,municipality,
-cabarroguis,Cabarroguis,municipality,
-diffun,Diffun,municipality,
-maddela,Maddela,municipality,
-nagtipunan,Nagtipunan,municipality,
-saguday,Saguday,municipality,
+quirino,Quirino,province,0205700000
+aglipay,Aglipay,municipality,0205701000
+cabarroguis,Cabarroguis,municipality,0205702000
+diffun,Diffun,municipality,0205703000
+maddela,Maddela,municipality,0205704000
+nagtipunan,Nagtipunan,municipality,0205706000
+saguday,Saguday,municipality,0205705000
