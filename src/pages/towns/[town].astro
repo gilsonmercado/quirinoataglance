@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import KeyFigure from "../../components/KeyFigure.astro";
 import ChartWithTable from "../../components/ChartWithTable.astro";
 import { loadData } from "../../lib/data";
+import { TOWN } from "../../config/shown";
 
 export function getStaticPaths() {
   return loadData()
@@ -23,14 +24,14 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
     <div class="figures">
-      <KeyFigure label="People living here" place={town as string} indicator="population" data={data} />
-      <KeyFigure label="Average growth per year" place={town as string} indicator="population_growth_pa" data={data} />
+      <KeyFigure label="People living here" place={town as string} indicator={TOWN.population} data={data} />
+      <KeyFigure label="Average growth per year" place={town as string} indicator={TOWN.growth} data={data} />
     </div>
   </section>
 
   <section aria-labelledby="history-heading">
     <h2 id="history-heading">Census history</h2>
-    <ChartWithTable title="Population" kind="line" place={town as string} indicators={["population"]} data={data} />
+    <ChartWithTable title="Population" kind="line" place={town as string} indicators={[TOWN.population]} data={data} />
   </section>
 
   <section aria-labelledby="share-heading">
@@ -39,7 +40,7 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
       title="Share of provincial population"
       kind="line"
       place={town as string}
-      indicators={["population_share_province"]}
+      indicators={[TOWN.share]}
       data={data}
     />
   </section>
@@ -47,8 +48,8 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
   <section aria-labelledby="land-heading">
     <h2 id="land-heading">Land and density</h2>
     <div class="figures">
-      <KeyFigure label="Land area" place={town as string} indicator="land_area_km2" data={data} />
-      <KeyFigure label="People per square kilometre" place={town as string} indicator="density_per_km2" data={data} />
+      <KeyFigure label="Land area" place={town as string} indicator={TOWN.area} data={data} />
+      <KeyFigure label="People per square kilometre" place={town as string} indicator={TOWN.density} data={data} />
     </div>
   </section>
 

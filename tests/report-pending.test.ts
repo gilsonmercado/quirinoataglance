@@ -1,27 +1,57 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { formatReport, pendingReport } from "../scripts/report-pending";
-import { loadData } from "../src/lib/data";
+import { loadData, type Indicator } from "../src/lib/data";
+import { shownPairs } from "../src/lib/shown";
+import { ATLAS_MEASURES, HOME_FIGURES, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
 
 describe("report:pending", () => {
   const ds = loadData("tests/fixtures/towns");
+  const extra: Indicator = { id: "barangay_count", category: "institutional", label: "Barangays", unit: "", decimals: 0, glossary_id: "" };
+  const wide = { ...ds, indicators: [...ds.indicators, extra] };
 
-  it("counts every place and indicator pair, and subtracts those with a value", () => {
-    const r = pendingReport(ds);
-    expect(r.total).toBe(ds.places.length * ds.indicators.length);
-    const filled = new Set(ds.observations.filter((o) => o.value !== null).map((o) => `${o.place}|${o.indicator}`));
-    expect(r.pending).toBe(r.total - filled.size);
-    expect(filled.size).toBeGreaterThan(0);
+  it("counts only pairs a page shows: province for every indicator, towns for the town page indicators", () => {
+    const r = pendingReport(wide);
+    const towns = wide.places.filter((p) => p.type === "municipality").length;
+    expect(r.total).toBe(wide.indicators.length + towns * TOWN_INDICATORS.length);
+    expect(r.total).toBeLessThan(wide.places.length * wide.indicators.length);
+    expect(shownPairs(wide)).toHaveLength(r.total);
   });
 
-  it("treats an empty value as pending and never lists a filled pair", () => {
-    const first = ds.observations.find((o) => o.value !== null)!;
-    const label = ds.indicators.find((i) => i.id === first.indicator)!.label;
-    const place = ds.places.find((p) => p.id === first.place)!.name;
-    const r = pendingReport(ds);
-    const cat = ds.indicators.find((i) => i.id === first.indicator)!.category;
+  it("never lists a town for an indicator no town page shows", () => {
+    const r = pendingReport({ ...wide, observations: [] });
+    const labels = [...(r.byCategory.get("institutional")?.entries() ?? [])];
+    expect(labels).toEqual([["Quirino", ["Barangays"]]]);
+  });
+
+  it("subtracts pairs that have a value and treats an empty value as pending", () => {
+    const r = pendingReport(wide);
+    const filled = new Set(wide.observations.filter((o) => o.value !== null).map((o) => `${o.place}|${o.indicator}`));
+    expect(filled.size).toBeGreaterThan(0);
+    expect(r.pending).toBe(r.total - filled.size);
+    const first = wide.observations.find((o) => o.value !== null)!;
+    const label = wide.indicators.find((i) => i.id === first.indicator)!.label;
+    const place = wide.places.find((p) => p.id === first.place)!.name;
+    const cat = wide.indicators.find((i) => i.id === first.indicator)!.category;
     expect(r.byCategory.get(cat)!.get(place) ?? []).not.toContain(label);
-    const empty = pendingReport({ ...ds, observations: [] });
+    const empty = pendingReport({ ...wide, observations: [] });
     expect(empty.pending).toBe(empty.total);
     expect(formatReport(empty)).toContain(`TOTAL: ${empty.total} of ${empty.total}`);
+  });
+});
+
+describe("shown-pairs rule stays in step with the pages", () => {
+  it("homepage, Atlas and Towns table figures are all covered by the rule", () => {
+    for (const m of ATLAS_MEASURES) expect(TOWN_INDICATORS).toContain(m.indicator);
+    for (const id of TOWN_TABLE_INDICATORS) expect(TOWN_INDICATORS).toContain(id);
+    // homepage figures are province figures, and the province shows every indicator
+    expect(HOME_FIGURES.length).toBeGreaterThan(0);
+  });
+  it("pages take their indicator ids from the shared config, not their own literals", () => {
+    for (const f of ["src/pages/towns/[town].astro", "src/pages/towns/index.astro", "src/pages/atlas.astro", "src/pages/index.astro"]) {
+      const src = readFileSync(f, "utf8");
+      expect(src, f).toContain("config/shown");
+      expect(src, f).not.toMatch(/indicator[s]?=\{?\[?"/);
+    }
   });
 });

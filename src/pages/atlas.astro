@@ -3,16 +3,11 @@ import Base from "../layouts/Base.astro";
 import DataTable from "../components/DataTable.astro";
 import SourceNote from "../components/SourceNote.astro";
 import { formatValue, latest, loadData } from "../lib/data";
+import { ATLAS_MEASURES as measures } from "../config/shown";
 
 const data = loadData();
 const towns = data.places.filter((p) => p.type === "municipality");
 
-// Option values are the colour-by choices; each maps to one indicator.
-const measures = [
-  { key: "population", indicator: "population", label: "Population" },
-  { key: "density", indicator: "density_per_km2", label: "Population density" },
-  { key: "growth", indicator: "population_growth_pa", label: "Growth per year" },
-];
 
 const pointOf = (town: string, indicator: string) => {
   const ind = data.indicators.find((i) => i.id === indicator);

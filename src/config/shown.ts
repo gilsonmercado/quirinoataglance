@@ -1,0 +1,31 @@
+// Which indicators each page shows. Pages and the pending report both read from here,
+// so the report never asks for a figure the site would not display.
+
+// The indicators on every town page (key figures and charts).
+export const TOWN = {
+  population: "population",
+  growth: "population_growth_pa",
+  share: "population_share_province",
+  area: "land_area_km2",
+  density: "density_per_km2",
+} as const;
+export const TOWN_INDICATORS: string[] = Object.values(TOWN);
+
+// Columns of the Towns index table (a subset of the town page figures).
+export const TOWN_TABLE_INDICATORS: string[] = [TOWN.population, TOWN.share, TOWN.growth, TOWN.area];
+
+// The Atlas colour-by choices; each maps to one town indicator.
+export const ATLAS_MEASURES = [
+  { key: "population", indicator: TOWN.population, label: "Population" },
+  { key: "density", indicator: TOWN.density, label: "Population density" },
+  { key: "growth", indicator: TOWN.growth, label: "Growth per year" },
+];
+
+// Homepage key figures, always for the province.
+export const HOME_FIGURES = [
+  { label: "People living in Quirino", indicator: "population" },
+  { label: "Municipalities", indicator: "municipality_count" },
+  { label: "Barangays", indicator: "barangay_count" },
+  { label: "Land area", indicator: "land_area_km2" },
+  { label: "People per square kilometre", indicator: "density_per_km2" },
+];

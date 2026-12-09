@@ -2,14 +2,11 @@
 import Base from "../layouts/Base.astro";
 import KeyFigure from "../components/KeyFigure.astro";
 import { site } from "../config/site";
+import { HOME_FIGURES } from "../config/shown";
+import { loadData, provinceOf } from "../lib/data";
 
-const figures = [
-  { label: "People living in Quirino", indicator: "population" },
-  { label: "Municipalities", indicator: "municipality_count" },
-  { label: "Barangays", indicator: "barangay_count" },
-  { label: "Land area", indicator: "land_area_km2" },
-  { label: "People per square kilometre", indicator: "density_per_km2" },
-];
+const data = loadData();
+const province = provinceOf(data).id;
 
 const entries = [
   {
@@ -37,7 +34,7 @@ const entries = [
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
     <div class="figures">
-      {figures.map((f) => <KeyFigure label={f.label} place="quirino" indicator={f.indicator} />)}
+      {HOME_FIGURES.map((f) => <KeyFigure label={f.label} place={province} indicator={f.indicator} data={data} />)}
     </div>
   </section>
 

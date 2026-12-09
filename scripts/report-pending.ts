@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { CATEGORIES, loadData, type Dataset } from "../src/lib/data";
+import { shownPairs } from "../src/lib/shown";
 
 export type PendingReport = {
   total: number;
@@ -9,23 +10,23 @@ export type PendingReport = {
   counts: Map<string, { pending: number; total: number }>;
 };
 
-// An indicator is pending for a place when it has no observation with a value.
+// A shown place and indicator pair is pending when it has no observation with a value.
+// "Shown" comes from the same rule the pages use (src/lib/shown.ts).
 export function pendingReport(ds: Dataset): PendingReport {
   const have = new Set(ds.observations.filter((o) => o.value !== null).map((o) => `${o.place}|${o.indicator}`));
+  const pairs = shownPairs(ds);
   const report: PendingReport = { total: 0, pending: 0, byCategory: new Map(), counts: new Map() };
   const categories = [...CATEGORIES, ...ds.indicators.map((i) => i.category).filter((c) => !CATEGORIES.includes(c))];
   for (const category of new Set(categories)) {
-    const indicators = ds.indicators.filter((i) => i.category === category);
-    if (indicators.length === 0) continue;
+    const inCategory = pairs.filter((p) => p.indicator.category === category);
+    if (inCategory.length === 0) continue;
     const places = new Map<string, string[]>();
-    const count = { pending: 0, total: 0 };
-    for (const place of ds.places) {
-      const missing = indicators
-        .filter((i) => !have.has(`${place.id}|${i.id}`))
-        .map((i) => (i.unit === "text" ? `${i.label} (text fact)` : i.label));
-      count.total += indicators.length;
-      count.pending += missing.length;
-      if (missing.length > 0) places.set(place.name, missing);
+    const count = { pending: 0, total: inCategory.length };
+    for (const { place, indicator } of inCategory) {
+      if (have.has(`${place.id}|${indicator.id}`)) continue;
+      count.pending += 1;
+      const label = indicator.unit === "text" ? `${indicator.label} (text fact)` : indicator.label;
+      places.set(place.name, [...(places.get(place.name) ?? []), label]);
     }
     report.byCategory.set(category, places);
     report.counts.set(category, count);
@@ -36,7 +37,7 @@ export function pendingReport(ds: Dataset): PendingReport {
 }
 
 export function formatReport(r: PendingReport): string {
-  const lines: string[] = ["Data pending: indicators with no value", ""];
+  const lines: string[] = ["Data pending: figures the site shows that have no value", ""];
   for (const [category, places] of r.byCategory) {
     const c = r.counts.get(category)!;
     lines.push(`== ${category} (${c.pending} of ${c.total} pending) ==`);

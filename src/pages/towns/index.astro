@@ -3,16 +3,18 @@ import Base from "../../layouts/Base.astro";
 import DataTable from "../../components/DataTable.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { formatValue, latest, loadData } from "../../lib/data";
+import { TOWN, TOWN_TABLE_INDICATORS } from "../../config/shown";
 
 const data = loadData();
 const towns = data.places.filter((p) => p.type === "municipality");
 
-const measures = [
-  { key: "population", label: "Population" },
-  { key: "population_share_province", label: "Share of province" },
-  { key: "population_growth_pa", label: "Growth per year" },
-  { key: "land_area_km2", label: "Land area" },
-];
+const LABELS: Record<string, string> = {
+  [TOWN.population]: "Population",
+  [TOWN.share]: "Share of province",
+  [TOWN.growth]: "Growth per year",
+  [TOWN.area]: "Land area",
+};
+const measures = TOWN_TABLE_INDICATORS.map((id) => ({ key: id, label: LABELS[id] ?? id }));
 
 // Indicators with unit "text" have no observation model yet, so they are always pending.
 const valueOf = (town: string, indicator: string) => {
