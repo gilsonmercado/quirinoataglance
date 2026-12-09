@@ -18,7 +18,7 @@ const measures = [
 const valueOf = (town: string, indicator: string) => {
   const ind = data.indicators.find((i) => i.id === indicator);
   const point = ind && ind.unit !== "text" ? latest(data, town, indicator) : null;
-  return point ? { text: formatValue(point.value, indicator, data), point } : null;
+  return point ? { text: `${formatValue(point.value, indicator, data)} (${point.year})`, point } : null;
 };
 
 const rows = towns.map((t) => ({
@@ -27,15 +27,13 @@ const rows = towns.map((t) => ({
   ...Object.fromEntries(measures.map((m) => [m.key, valueOf(t.id, m.key)?.text ?? null])),
 }));
 
-// One source note per distinct source and year behind each column.
-const notes = measures.flatMap((m) => {
-  const seen = new Map<string, { source: string; year: number }>();
-  towns.forEach((t) => {
+// One source note per figure, so each value shows its own source and year.
+const notes = towns.flatMap((t) =>
+  measures.flatMap((m) => {
     const p = valueOf(t.id, m.key)?.point;
-    if (p) seen.set(`${p.source}|${p.year}`, { source: p.source, year: p.year });
-  });
-  return [...seen.values()].map((n) => ({ label: m.label, ...n }));
-});
+    return p ? [{ town: t.name, label: m.label, source: p.source, year: p.year }] : [];
+  }),
+);
 ---
 
 <Base title="Towns" description="Facts for each municipality of the province, in one place.">
@@ -44,8 +42,14 @@ const notes = measures.flatMap((m) => {
 
   <section aria-labelledby="list-heading">
     <h2 id="list-heading">Municipalities</h2>
-    <ul class="town-list">
-      {towns.map((t) => <li><a href={`/towns/${t.id}`}>{t.name}</a></li>)}
+    <ul class="entries">
+      {
+        towns.map((t) => (
+          <li>
+            <h3><a href={`/towns/${t.id}`}>{t.name}</a></h3>
+          </li>
+        ))
+      }
     </ul>
   </section>
 
@@ -65,7 +69,7 @@ const notes = measures.flatMap((m) => {
         <ul class="notes">
           {notes.map((n) => (
             <li>
-              <span>{n.label}</span>
+              <span>{n.town}, {n.label}</span>
               <SourceNote source={n.source} year={n.year} data={data} />
             </li>
           ))}
@@ -81,7 +85,7 @@ const notes = measures.flatMap((m) => {
     color: var(--color-text-muted);
     max-width: var(--measure);
   }
-  .town-list {
+  .entries {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -89,11 +93,13 @@ const notes = measures.flatMap((m) => {
     gap: var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
   }
-  .town-list li {
+  .entries li {
     background: var(--color-surface);
     border-radius: var(--radius-sm);
     padding: var(--space-4);
-    font-size: var(--text-lg);
+  }
+  .entries h3 {
+    margin: 0;
   }
   .notes {
     list-style: none;

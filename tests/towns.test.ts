@@ -60,12 +60,24 @@ for (const [label, root] of [
   });
 }
 
-describe("town pages, real build with empty observations", () => {
-  it("shows pending states and no table on a town page", () => {
-    const doc = page("dist", "towns/aglipay");
-    expect(doc.querySelectorAll(".pending").length).toBeGreaterThanOrEqual(4);
-    expect(doc.querySelectorAll("main table")).toHaveLength(0);
-    expect(doc.querySelectorAll(".source-note")).toHaveLength(0);
+describe("town pages, real build", () => {
+  it("every key figure is either a value with source and year or pending", () => {
+    for (const slug of SLUGS) {
+      const doc = page("dist", `towns/${slug}`);
+      const figs = [...doc.querySelectorAll(".key-figure")];
+      expect(figs.length, slug).toBeGreaterThan(0);
+      for (const f of figs) {
+        const ok = f.querySelector(".pending") !== null || f.querySelector(".source-note") !== null;
+        expect(ok, slug).toBe(true);
+      }
+    }
+  });
+
+  it("every index value cell is a value with a year or Data pending", () => {
+    const doc = page("dist", "towns");
+    for (const td of doc.querySelectorAll("tbody td")) {
+      expect(td.textContent!.trim()).toMatch(/^(Data pending|.+ \(\d{4}\))$/);
+    }
   });
 });
 
@@ -97,10 +109,33 @@ describe("town pages, fixture build", () => {
     const doc = page("dist-towns", "towns");
     const rows = [...doc.querySelectorAll("table tbody tr")];
     const aglipay = rows[0].textContent!;
-    expect(aglipay).toContain("1,200 persons");
-    expect(aglipay).toContain("250.50 km²");
+    expect(aglipay).toContain("1,200 persons (2020)");
+    expect(aglipay).toContain("250.50 km² (2020)");
     expect(rows[5].textContent).toContain("Data pending");
-    expect(doc.querySelector(".source-note")?.textContent).toContain("Test Source");
+  });
+
+  it("ties each value to its own year and source when towns differ", () => {
+    const doc = page("dist-towns", "towns");
+    const rows = [...doc.querySelectorAll("table tbody tr")];
+    expect(rows[0].textContent).toContain("(2020)");
+    expect(rows[3].textContent).toContain("3,400 persons (2015)");
+    expect(rows[3].textContent).not.toContain("2020");
+    const notes = [...doc.querySelectorAll(".notes li")];
+    const forTown = (name: string) => notes.filter((li) => li.textContent!.includes(name));
+    const aglipay = forTown("Aglipay, Population")[0];
+    expect(aglipay.textContent).toContain("Test Source");
+    expect(aglipay.textContent).toContain("2020");
+    const maddela = forTown("Maddela, Population")[0];
+    expect(maddela.textContent).toContain("Other Source");
+    expect(maddela.textContent).toContain("2015");
+    expect(maddela.textContent).not.toContain("Test Source");
+    expect(forTown("Saguday")).toHaveLength(0);
+  });
+
+  it("numeric sort still ranks values with a year and keeps pending last", async () => {
+    const { sortRows } = await import("../src/scripts/sortable-table");
+    expect(sortRows(["1,200 persons (2020)", "Data pending", "3,400 persons (2015)"], true, "desc")).toEqual([2, 0, 1]);
+    expect(sortRows(["1,200 persons (2020)", "Data pending", "3,400 persons (2015)"], true, "asc")).toEqual([0, 2, 1]);
   });
 });
 
