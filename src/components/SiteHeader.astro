@@ -1,5 +1,6 @@
 ---
 import { site } from "../config/site";
+import LogoMark from "./LogoMark.astro";
 
 const current = Astro.url.pathname;
 const isCurrent = (href: string) =>
@@ -8,7 +9,10 @@ const isCurrent = (href: string) =>
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/">{site.name}</a>
+    <a class="brand" href="/">
+      <LogoMark />
+      <span>{site.name}</span>
+    </a>
     <nav class="site-nav" aria-label="Main">
       <button
         class="menu-button"
@@ -75,8 +79,10 @@ const isCurrent = (href: string) =>
 
 <style>
   .site-header {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-block-end: var(--border-width) solid var(--color-border);
+    box-shadow: var(--shadow-sm);
   }
   .header-inner {
     display: flex;
@@ -97,28 +103,34 @@ const isCurrent = (href: string) =>
     white-space: nowrap;
   }
   .brand {
-    color: var(--color-on-primary);
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-brand-strong);
+    font-weight: var(--weight-bold);
     font-size: var(--text-lg);
+    letter-spacing: var(--tracking-tight);
     text-decoration: none;
   }
   .menu-button {
     anchor-name: --menu-button;
     font: inherit;
+    font-weight: var(--weight-semibold);
     min-block-size: 1.5rem;
     padding: var(--space-2) var(--space-4);
-    color: var(--color-on-primary);
-    background: transparent;
-    border: var(--border-width-control) solid var(--color-on-primary);
-    border-radius: var(--radius-sm);
+    color: var(--color-brand);
+    background: var(--color-bg);
+    border: var(--border-width-control) solid var(--color-brand);
+    border-radius: var(--radius-md);
     cursor: pointer;
+  }
+  .menu-button:hover {
+    color: var(--color-on-brand);
+    background: var(--color-brand);
   }
   .menu-button[hidden],
   .site-header.is-wide .menu-button {
     display: none;
-  }
-  .site-header :focus-visible {
-    outline-color: var(--color-focus-on-dark);
   }
   .site-menu {
     list-style: none;
@@ -138,13 +150,23 @@ const isCurrent = (href: string) =>
   .site-menu a {
     display: block;
     padding: var(--space-2) var(--space-3);
-    color: var(--color-on-primary);
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
     text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition-quick);
   }
-  .site-menu a:hover,
+  .site-menu a:hover {
+    background: var(--color-surface-sunken);
+  }
+  /* The current page: brand colour and an accent underline, so it is not shown by colour alone. */
   .site-menu a[aria-current="page"] {
+    color: var(--color-brand);
+    font-weight: var(--weight-bold);
     text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--border-width-accent);
+    text-underline-offset: var(--space-2);
   }
   /* Collapsed: a native popover below the menu button. */
   .site-menu[popover] {
@@ -161,9 +183,15 @@ const isCurrent = (href: string) =>
     margin-block-start: var(--space-2);
     padding: var(--space-2);
     overflow: auto;
-    color: var(--color-on-primary);
-    background: var(--color-primary);
-    border: var(--border-width-control) solid var(--color-on-primary);
-    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu a {
+      transition: none;
+    }
   }
 </style>

@@ -1,10 +1,11 @@
 ---
 import { site } from "../config/site";
+import LogoMark from "./LogoMark.astro";
 ---
 
 <footer class="site-footer">
   <div class="inner">
-    <p class="name">{site.name}</p>
+    <p class="name"><LogoMark /><span>{site.name}</span></p>
     <p class="disclaimer">{site.disclaimer}</p>
   </div>
 </footer>
@@ -14,6 +15,7 @@ import { site } from "../config/site";
     background: var(--color-dark);
     color: var(--color-on-dark);
     margin-top: var(--space-12);
+    border-block-start: var(--border-width-accent) solid var(--color-accent);
   }
   .inner {
     max-width: var(--content-width);
@@ -21,8 +23,12 @@ import { site } from "../config/site";
     padding: var(--space-8) var(--space-4);
   }
   .name {
-    margin: 0 0 var(--space-2);
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-lg);
   }
   .disclaimer {
     margin: 0;
