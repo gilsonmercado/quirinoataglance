@@ -1,29 +1,39 @@
 ---
-import { loadData, type Dataset } from "../lib/data";
+import { loadData, shortLicence, type Dataset } from "../lib/data";
 
 interface Props {
   source: string;
   year: number | string;
   licence?: string;
   data?: Dataset;
+  // Cards: short name linked to the source's entry on the Sources page, short licence. Tables and
+  // charts keep the full citation.
+  compact?: boolean;
 }
-const { source, year, licence, data = loadData() } = Astro.props;
+const { source, year, licence, data = loadData(), compact = false } = Astro.props;
 const src = data.sources.find((s) => s.id === source);
 const lic = licence || src?.licence;
 ---
 
 {
   src && (
-    <p class="source-note">
-      Source:{" "}
-      {src.url ? (
-        <a href={src.url}>{src.name}</a>
-      ) : (
-        src.name
-      )}
-      , {year}
-      {lic ? `. Licence: ${lic}` : ""}
-    </p>
+    compact ? (
+      <p class="source-note compact">
+        Source: <a href={`/sources#${src.id}`}>{src.short_name || src.name}</a> · {year}
+        {lic ? <span class="licence">Licence: {shortLicence(lic)}</span> : ""}
+      </p>
+    ) : (
+      <p class="source-note">
+        Source:{" "}
+        {src.url ? (
+          <a href={src.url}>{src.name}</a>
+        ) : (
+          src.name
+        )}
+        , {year}
+        {lic ? `. Licence: ${lic}` : ""}
+      </p>
+    )
   )
 }
 
@@ -32,6 +42,9 @@ const lic = licence || src?.licence;
     margin: 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+  }
+  .licence {
+    display: block;
   }
   a {
     color: var(--color-link);

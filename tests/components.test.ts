@@ -41,6 +41,49 @@ describe("KeyFigure", () => {
   });
 });
 
+describe("KeyFigure compact card", () => {
+  const NONE = "No licence stated by PSA; attributed to PSA";
+  const withShort = {
+    ...full,
+    indicators: full.indicators.map((i) => (i.id === "population" ? { ...i, unit: "persons" } : i)),
+    sources: full.sources.map((s) => ({ ...s, short_name: "Short Src", licence: NONE })),
+    observations: full.observations.map((o) => ({ ...o, licence: NONE })),
+  };
+  const props = { label: "People living in Quirino", place: "testprov", indicator: "population", data: withShort };
+  it("shows the short source, year and a link to the Sources page anchor, not the full name", async () => {
+    const html = await render(KeyFigure, props);
+    expect(html).toContain("Short Src");
+    expect(html).not.toContain("Test Source");
+    expect(html).toMatch(/<a[^>]+href="\/sources\/?#src1"/);
+    expect(html).toContain("2020");
+  });
+  it("keeps the licence, in short form", async () => {
+    const html = await render(KeyFigure, props);
+    expect(html).toContain("Licence: none stated by PSA");
+    expect(html).not.toContain("attributed to PSA");
+  });
+  it("falls back to the full name when there is no short name", async () => {
+    const html = await render(KeyFigure, { ...props, data: { ...withShort, sources: full.sources } });
+    expect(html).toContain("Test Source");
+  });
+  it("puts the unit in a small unit element, outside the big number, unless the label says it", async () => {
+    const html = await render(KeyFigure, { ...props, label: "Count" });
+    expect(html).toMatch(/<span class="unit"[^>]*>persons<\/span>/);
+    expect(html).toMatch(/<p class="value"[^>]*>300 <span/);
+    for (const label of ["Total persons counted", "People living in Quirino"]) {
+      expect(await render(KeyFigure, { ...props, label }), label).not.toContain('class="unit"');
+    }
+  });
+  it("keeps the percent sign with the number and adds no unit element", async () => {
+    const html = await render(KeyFigure, { label: "Rate", place: "testprov", indicator: "rate", data: withShort });
+    expect(html).not.toContain('class="unit"');
+  });
+  it("chart and data bank source notes keep the full name", async () => {
+    const html = await render(SourceNote, { source: "src1", year: 2020, data: withShort });
+    expect(html).toContain("Test Source");
+  });
+});
+
 describe("DataTable", () => {
   const columns = [
     { key: "year", label: "Year" },

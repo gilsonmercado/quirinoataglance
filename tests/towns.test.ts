@@ -138,7 +138,9 @@ describe("town pages, fixture build", () => {
     const note = doc.querySelector(".source-note")!;
     expect(note.textContent).toContain("Test Source");
     expect(note.textContent).toContain("2020");
-    expect(note.querySelector('a[href="https://example.org/source"]')).not.toBeNull();
+    // The card links to its entry on the Sources page; the chart and table notes keep the full citation link.
+    expect(note.querySelector('a[href="/sources#src1"]')).not.toBeNull();
+    expect(doc.querySelector('.source-note:not(.compact) a[href="https://example.org/source"]')).not.toBeNull();
   });
 
   it("a town with no rows still builds and shows pending", () => {
