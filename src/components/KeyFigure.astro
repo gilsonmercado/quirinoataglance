@@ -1,0 +1,54 @@
+---
+import { formatValue, latest, loadData, type Dataset } from "../lib/data";
+import SourceNote from "./SourceNote.astro";
+import PendingNotice from "./PendingNotice.astro";
+
+interface Props {
+  label: string;
+  place: string;
+  indicator: string;
+  data?: Dataset;
+}
+const { label, place, indicator, data = loadData() } = Astro.props;
+const point = latest(data, place, indicator);
+---
+
+<div class="key-figure">
+  <p class="label">{label}</p>
+  {
+    point ? (
+      <>
+        <p class="value">{formatValue(point.value, indicator, data)}</p>
+        <p class="year">{point.year}</p>
+        <SourceNote source={point.source} year={point.year} data={data} />
+      </>
+    ) : (
+      <PendingNotice />
+    )
+  }
+</div>
+
+<style>
+  .key-figure {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+  }
+  .label {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .value {
+    margin: 0;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    line-height: var(--line-height-heading);
+  }
+  .year {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import { loadData, type Dataset } from "../lib/data";
+
+interface Props {
+  source: string;
+  year: number;
+  licence?: string;
+  data?: Dataset;
+}
+const { source, year, licence, data = loadData() } = Astro.props;
+const src = data.sources.find((s) => s.id === source);
+const lic = licence || src?.licence;
+---
+
+{
+  src && (
+    <p class="source-note">
+      Source:{" "}
+      {src.url ? (
+        <a href={src.url}>{src.name}</a>
+      ) : (
+        src.name
+      )}
+      , {year}
+      {lic ? `. Licence: ${lic}` : ""}
+    </p>
+  )
+}
+
+<style>
+  .source-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  a {
+    color: var(--color-link);
+  }
+  a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+</style>

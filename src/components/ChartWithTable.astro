@@ -1,0 +1,79 @@
+---
+import { formatValue, loadData, series, type Dataset } from "../lib/data";
+import DataTable from "./DataTable.astro";
+import PendingNotice from "./PendingNotice.astro";
+
+interface Props {
+  title: string;
+  kind: "line" | "bar";
+  place: string;
+  indicators: string[];
+  data?: Dataset;
+}
+const { title, kind, place, indicators, data = loadData() } = Astro.props;
+
+const all = indicators.map((id) => ({
+  id,
+  label: data.indicators.find((i) => i.id === id)?.label ?? id,
+  points: series(data, place, id),
+}));
+const years = [...new Set(all.flatMap((s) => s.points.map((p) => p.year)))].sort((a, b) => a - b);
+const valueAt = (s: (typeof all)[number], y: number) => s.points.find((p) => p.year === y)?.value ?? null;
+
+const columns = [
+  { key: "year", label: "Year" },
+  ...all.map((s) => ({ key: s.id, label: s.label, numeric: true })),
+];
+const rows = years.map((y) => ({
+  year: y,
+  ...Object.fromEntries(all.map((s) => [s.id, formatValue(valueAt(s, y), s.id, data)])),
+}));
+
+// Chart only plots years where at least one series has a real value; null points are skipped.
+const plotYears = years.filter((y) => all.some((s) => valueAt(s, y) !== null));
+const spec = {
+  kind,
+  labels: plotYears.map(String),
+  datasets: all.map((s) => ({ label: s.label, data: plotYears.map((y) => valueAt(s, y)) })),
+};
+---
+
+<section class="chart-with-table">
+  <h3>{title}</h3>
+  {
+    years.length === 0 ? (
+      <PendingNotice />
+    ) : (
+      <>
+        {plotYears.length > 0 && (
+          <div class="chart" data-chart={JSON.stringify(spec)} hidden>
+            <canvas role="img" aria-label={`${title}. The same figures are in the table below.`} />
+          </div>
+        )}
+        <DataTable caption={title} columns={columns} rows={rows} />
+      </>
+    )
+  }
+</section>
+
+<script>
+  import { initCharts } from "../scripts/chart";
+  initCharts();
+</script>
+
+<style>
+  .chart-with-table {
+    margin: 0 0 var(--space-8);
+  }
+  h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xl);
+    line-height: var(--line-height-heading);
+  }
+  .chart {
+    position: relative;
+    height: calc(var(--space-16) * 5);
+    max-width: 100%;
+    margin-bottom: var(--space-4);
+  }
+</style>

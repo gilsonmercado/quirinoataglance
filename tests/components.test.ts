@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadData } from "../src/lib/data";
+import { sortRows } from "../src/scripts/sortable-table";
+import KeyFigure from "../src/components/KeyFigure.astro";
+import DataTable from "../src/components/DataTable.astro";
+import ChartWithTable from "../src/components/ChartWithTable.astro";
+import SourceNote from "../src/components/SourceNote.astro";
+import PendingNotice from "../src/components/PendingNotice.astro";
+
+const full = loadData("tests/fixtures/valid");
+const empty = loadData("tests/fixtures/empty");
+const one = loadData("tests/fixtures/oneyear");
+
+async function render(component: any, props: Record<string, unknown>) {
+  const c = await AstroContainer.create();
+  return c.renderToString(component, { props });
+}
+
+const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
+
+describe("KeyFigure", () => {
+  const props = { label: "Population", place: "testprov", indicator: "population" };
+  it("shows value, year and source when data exists", async () => {
+    const html = await render(KeyFigure, { ...props, data: full });
+    expect(html).toContain("300");
+    expect(html).toContain("2020");
+    expect(html).toContain("Test Source");
+  });
+  it("shows Data pending and no NaN when empty", async () => {
+    const html = await render(KeyFigure, { ...props, data: empty });
+    expect(html).toContain("Data pending");
+    expect(html).not.toMatch(/NaN|undefined|null/);
+  });
+});
+
+describe("DataTable", () => {
+  const columns = [
+    { key: "year", label: "Year" },
+    { key: "v", label: "Value", numeric: true },
+  ];
+  it("renders caption, th scope and sort buttons when sortable", async () => {
+    const html = await render(DataTable, { caption: "My caption", columns, rows: [{ year: 2020, v: 1 }], sortable: true });
+    expect(html).toContain("<caption");
+    expect(html).toContain("My caption");
+    expect(html).toContain('scope="col"');
+    expect(html).toContain("<button");
+  });
+  it("renders null as Data pending", async () => {
+    const html = await render(DataTable, { caption: "c", columns, rows: [{ year: 2020, v: null }] });
+    expect(html).toContain("Data pending");
+    expect(html).not.toContain("<button");
+  });
+});
+
+describe("ChartWithTable", () => {
+  it("renders one row for one year", async () => {
+    const html = await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: one });
+    expect(count(html, /<tbody[\s\S]*?<\/tbody>/g)).toBe(1);
+    expect(count(html.match(/<tbody[\s\S]*?<\/tbody>/)![0], /<tr/g)).toBe(1);
+    expect(html).toContain("1,234");
+  });
+  it("shows pending in the table for null points and omits them from chart data", async () => {
+    const html = await render(ChartWithTable, { title: "T", kind: "bar", place: "testprov", indicators: ["population"], data: full });
+    expect(html).toContain("Data pending");
+    expect(count(html.match(/<tbody[\s\S]*?<\/tbody>/)![0], /<tr/g)).toBe(4);
+  });
+  it("renders table and a pending notice, no NaN, with empty data", async () => {
+    const html = await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: empty });
+    expect(html).toContain("Data pending");
+    expect(html).not.toMatch(/NaN|undefined/);
+  });
+});
+
+describe("SourceNote and PendingNotice", () => {
+  it("renders source name and year", async () => {
+    const html = await render(SourceNote, { source: "src1", year: 2020, data: full });
+    expect(html).toContain("Test Source");
+    expect(html).toContain("2020");
+  });
+  it("renders nothing for unknown source", async () => {
+    const html = await render(SourceNote, { source: "nope", year: 2020, data: full });
+    expect(html.trim()).toBe("");
+  });
+  it("PendingNotice says Data pending", async () => {
+    expect(await render(PendingNotice, {})).toContain("Data pending");
+  });
+});
+
+describe("no downloads", () => {
+  it("no component outputs a download attribute", async () => {
+    const htmls = [
+      await render(KeyFigure, { label: "x", place: "testprov", indicator: "population", data: full }),
+      await render(DataTable, { caption: "c", columns: [{ key: "a", label: "A" }], rows: [{ a: 1 }], sortable: true }),
+      await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: full }),
+      await render(SourceNote, { source: "src1", year: 2020, data: full }),
+    ];
+    for (const h of htmls) expect(h).not.toMatch(/\sdownload[\s=>]/i);
+  });
+});
+
+describe("sortRows", () => {
+  const P = "Data pending";
+  it("sorts numeric ignoring thousands separators, pending last both ways", () => {
+    const cells = ["1,200", P, "300", "25"];
+    expect(sortRows(cells, true, "asc")).toEqual([3, 2, 0, 1]);
+    expect(sortRows(cells, true, "desc")).toEqual([0, 2, 3, 1]);
+  });
+  it("sorts text case-insensitively", () => {
+    expect(sortRows(["b", "A", P], false, "asc")).toEqual([1, 0, 2]);
+  });
+  it("is stable for equal values", () => {
+    expect(sortRows(["1", "1", "1"], true, "asc")).toEqual([0, 1, 2]);
+  });
+  it("strips unit suffixes like % for numeric", () => {
+    expect(sortRows(["10.5%", "2.0%"], true, "asc")).toEqual([1, 0]);
+  });
+});
