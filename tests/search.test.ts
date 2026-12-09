@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
@@ -71,6 +71,17 @@ describe("search page (built dist/search/index.html)", () => {
   });
 });
 
+describe("search script source guard", () => {
+  it("never uses HTML-string sinks or dynamic code", () => {
+    const src = readFileSync("src/scripts/search.ts", "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    for (const bad of [/innerHTML/, /outerHTML/, /insertAdjacentHTML/, /document\.write/, /\beval\(/, /new Function/]) {
+      expect(src, String(bad)).not.toMatch(bad);
+    }
+  });
+});
+
 describe("result rendering", () => {
   it("turns a Pagefind result into title, url and plain excerpt", () => {
     const item = toResultItem({
@@ -95,6 +106,21 @@ describe("result rendering", () => {
       expect(ul.querySelectorAll("img,script,b")).toHaveLength(0);
     }
     expect((globalThis as any).__pwned).toBe(false);
+  });
+
+  it("excerpt parsing goes through DOMParser and yields exact plain text", () => {
+    delete (window as any).__pwned;
+    const spy = vi.spyOn(DOMParser.prototype, "parseFromString");
+    const input = '<img src=x onerror="window.__pwned=true">hi<script>window.__pwned=true</script> there';
+    const expected =
+      new DOMParser().parseFromString(input, "text/html").body.textContent!.trim();
+    spy.mockClear();
+    const item = toResultItem({ url: "/a/", meta: { title: "T" }, excerpt: input });
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+    expect(item.excerpt).toBe(expected);
+    expect(item.excerpt).toBe("hiwindow.__pwned=true there");
+    expect((window as any).__pwned).toBeUndefined();
   });
 
   it("handles a result with no excerpt and no title", () => {
