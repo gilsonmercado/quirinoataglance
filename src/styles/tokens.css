@@ -10,6 +10,7 @@
  *   --color-on-dark on --color-dark ....... 14.8:1
  *   --color-on-dark-muted on --color-dark . 10.3:1
  *   --color-focus on --color-bg ........... 8.9:1 (non-text needs 3:1)
+ *   --color-border on --color-bg .......... 4.4:1 (non-text needs 3:1; below the 4.5:1 text ratio, so never used for text)
  * Map fills (atlas). Neighbouring steps are weak by colour alone, so the legend,
  * the per-polygon names and the table carry the values:
  *   --map-step-1 on --map-step-2 .......... 1.4:1

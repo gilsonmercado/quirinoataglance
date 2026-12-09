@@ -1,0 +1,67 @@
+import { existsSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+import { builtPages, readHtml, urlOf } from "./helpers";
+
+const FORBIDDEN: [string, RegExp][] = [
+  ["Lorem", /lorem/i],
+  ["Your Website", /your website/i],
+  ["example.com", /example\.com/i],
+  ["TODO", /\bTODO\b/],
+  ["TBD", /\bTBD\b/],
+  // The site is independent: "official" must not appear (whole word, any case).
+  ["official", /\bofficial\b/i],
+];
+
+export function findPlaceholders(html: string): string[] {
+  const doc = new JSDOM(html).window.document;
+  const found = FORBIDDEN.filter(([, re]) => re.test(html)).map(([name]) => name);
+  if (doc.querySelector("[download]")) found.push("download attribute");
+  return found;
+}
+
+export function missingMeta(html: string): string[] {
+  const doc = new JSDOM(html).window.document;
+  const missing: string[] = [];
+  if (!doc.title.trim()) missing.push("title");
+  if (!(doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "").trim()) {
+    missing.push("description");
+  }
+  return missing;
+}
+
+describe("placeholders and metadata", () => {
+  const pages = builtPages();
+
+  it("no page contains placeholder text, the word 'official', or a download attribute", () => {
+    const problems = pages
+      .map((p) => ({ url: urlOf(p), found: findPlaceholders(readHtml(p)) }))
+      .filter((r) => r.found.length > 0);
+    expect(problems).toEqual([]);
+  });
+
+  it("every page has a non-empty title and meta description", () => {
+    const problems = pages
+      .map((p) => ({ url: urlOf(p), missing: missingMeta(readHtml(p)) }))
+      .filter((r) => r.missing.length > 0);
+    expect(problems).toEqual([]);
+  });
+
+  it("every page links the favicon, and the file exists", () => {
+    for (const p of pages) {
+      expect(new JSDOM(readHtml(p)).window.document.querySelector('link[rel="icon"]')?.getAttribute("href")).toBe("/favicon.svg");
+    }
+    expect(existsSync("dist/favicon.svg")).toBe(true);
+  });
+
+  it("can fail: flags each forbidden thing and missing metadata", () => {
+    const bad =
+      "<html><head><title> </title></head><body>Lorem ipsum, Your Website, a@example.com, todo? TODO TBD " +
+      'The Official site <a download href="/x">x</a></body></html>';
+    expect(findPlaceholders(bad).sort()).toEqual(
+      ["Lorem", "Your Website", "example.com", "TODO", "TBD", "official", "download attribute"].sort(),
+    );
+    expect(missingMeta(bad)).toEqual(["title", "description"]);
+    expect(findPlaceholders("<p>Officials and unofficial</p>")).toEqual([]);
+  });
+});

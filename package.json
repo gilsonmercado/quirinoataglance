@@ -8,7 +8,10 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "test": "vitest run",
-    "check:data": "tsx scripts/check-data.ts"
+    "check:data": "tsx scripts/check-data.ts",
+    "test:launch": "npm run build && vitest run --config vitest.launch.config.ts",
+    "report:pending": "tsx scripts/report-pending.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "astro": "^7.4.14",
@@ -17,12 +20,19 @@
     "leaflet": "^1.9.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/jsdom": "^30.0.0",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.0.1",
     "pagefind": "^1.6.0",
+    "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
   }
 }
