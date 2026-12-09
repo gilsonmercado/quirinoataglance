@@ -153,6 +153,40 @@ export function shortLicence(licence: string): string {
   return m ? `none stated by ${m[1]}` : licence;
 }
 
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// Today as YYYY-MM-DD in local time. The importer writes it and the build compares against it.
+export function todayIso(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+// null when fine, otherwise the problem in words (the caller names the file).
+export function lastCheckedProblem(text: string, today: string = todayIso()): string | null {
+  const t = text.trim();
+  const m = ISO_DATE_RE.exec(t);
+  if (!m) return `must hold one date written YYYY-MM-DD, found "${t}"`;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+    return `"${t}" is not a real calendar date`;
+  }
+  if (t > today) return `"${t}" is in the future (today is ${today})`;
+  return null;
+}
+
+export function loadLastChecked(dir: string = defaultDir()): string {
+  return readFileSync(join(dir, "last-checked.txt"), "utf8").trim();
+}
+
+// "2026-12-09" -> "9 December 2026"
+export function formatLongDate(iso: string): string {
+  const m = ISO_DATE_RE.exec(iso);
+  if (!m) throw new Error(`not an ISO date: ${iso}`);
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
+}
+
 export function validate(dir: string = defaultDir()): string[] {
   const errors: string[] = [];
   let ds: Dataset;
@@ -234,5 +268,11 @@ export function validate(dir: string = defaultDir()): string[] {
     }
     seen.add(key);
   });
+  try {
+    const problem = lastCheckedProblem(readFileSync(join(dir, "last-checked.txt"), "utf8"));
+    if (problem) errors.push(`last-checked.txt: ${problem}`);
+  } catch {
+    errors.push("last-checked.txt: file is missing (it holds the date the figures were last checked, YYYY-MM-DD)");
+  }
   return errors;
 }

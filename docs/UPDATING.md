@@ -43,6 +43,13 @@ Rules:
 - `documents.csv`: the Plans & Reports page (`title`, `year`, `url`, `description`). **To add a document:** add one row with a link to where the document is published. The site links to it; it does not copy it.
 - `glossary.csv`: plain-language definitions (`id`, `term`, `definition`). **To add a glossary term:** add a row. If it explains an indicator, put the same `id` in that indicator's `glossary_id` column in `indicators.csv`.
 
+### last-checked.txt (the "last checked" date)
+
+`data/last-checked.txt` holds one date written YYYY-MM-DD, such as `2026-12-09`. The site shows it as "Figures last checked on 9 December 2026" in the footer of every page and on the Sources page. `npm run check:data` (and so the build) fails if the file is missing, is not written YYYY-MM-DD, is not a real calendar date, or is in the future.
+
+- `npm run import:openstat` updates it by itself to today's date after a successful import.
+- After you check or edit figures by hand, **update it by hand**. It means the last day you compared the figures with their sources, so do not change it unless you really did that.
+
 ## 3. Check, build, preview
 
 Run these in the terminal, in order:
@@ -88,7 +95,7 @@ This only affects this project folder. If you leave the placeholder, every chang
 
 ## Importing figures from PSA OpenSTAT
 
-`npm run import:openstat` fetches eight PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`) and never touches rows you entered by hand. Then run `npm run check:data` and `npm run build`.
+`npm run import:openstat` fetches eight PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`) and never touches rows you entered by hand. It also sets `data/last-checked.txt` to today's date, but only after everything else was written. It also sets `data/last-checked.txt` to today's date, but only after everything else was written. Then run `npm run check:data` and `npm run build`.
 
 What it covers (all as published, nothing calculated):
 

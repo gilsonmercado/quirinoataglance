@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   parseTable,
   findOnce,
@@ -12,6 +15,7 @@ import {
   checkSum,
   mergeSources,
   SHORT_NAMES,
+  writeLastChecked,
 } from "../scripts/openstat-parse";
 
 const T2024 = `"Geographic Location","Total Population","Household Population","Number of Households"
@@ -196,5 +200,22 @@ describe("short source names", () => {
   it("data/sources.csv has a short name on every row", () => {
     const srcs = parseCsv(readFileSync("data/sources.csv", "utf8"), { columns: true }) as Record<string, string>[];
     for (const s of srcs) expect(s.short_name, s.id).toBeTruthy();
+  });
+});
+
+describe("writeLastChecked", () => {
+  it("writes the given ISO date with a newline, and is idempotent within a day", () => {
+    const dir = mkdtempSync(join(tmpdir(), "qag-lc-"));
+    writeLastChecked(dir, "2026-12-09");
+    expect(readFileSync(join(dir, "last-checked.txt"), "utf8")).toBe("2026-12-09\n");
+    writeLastChecked(dir, "2026-12-09");
+    expect(readFileSync(join(dir, "last-checked.txt"), "utf8")).toBe("2026-12-09\n");
+    writeLastChecked(dir, "2026-12-10");
+    expect(readFileSync(join(dir, "last-checked.txt"), "utf8")).toBe("2026-12-10\n");
+  });
+  it("the importer calls it after the data files are written", () => {
+    const src = readFileSync("scripts/import-openstat.ts", "utf8");
+    expect(src).toMatch(/writeLastChecked\(/);
+    expect(src.indexOf("writeLastChecked(")).toBeGreaterThan(src.indexOf('"data/places.csv"'));
   });
 });

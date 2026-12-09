@@ -70,3 +70,34 @@ describe("homepage (built dist/index.html)", () => {
     expect(css).not.toMatch(/\b2px\b/);
   });
 });
+
+describe("licence, last-checked date and about notes (built pages)", () => {
+  const page = (f: string) => new JSDOM(readFileSync(f, "utf8")).window.document;
+  const text = (d: Document) => d.body.textContent!.replace(/\s+/g, " ");
+  const iso = readFileSync("data/last-checked.txt", "utf8").trim();
+  const [y, m, d] = iso.split("-").map(Number);
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const phrase = `Figures last checked on ${d} ${months[m - 1]} ${y}`;
+
+  it("shows the last-checked date in the footer of every page and on Sources", () => {
+    for (const f of ["dist/index.html", "dist/about/index.html", "dist/sources/index.html", "dist/contact/index.html"]) {
+      expect(page(f).querySelector("footer")!.textContent, f).toContain(phrase);
+    }
+    expect(page("dist/sources/index.html").querySelector("main")!.textContent).toContain(phrase);
+  });
+  it("Sources explains how the content may be used, without claiming a PSA licence", () => {
+    const t = text(page("dist/sources/index.html"));
+    expect(t).toContain("Using this site's content");
+    expect(t).toContain("CC BY 4.0");
+    expect(t).toContain("no licence is stated on the OpenSTAT portal");
+    expect(t).toContain("Software credits");
+  });
+  it("About has the plain-language notes and links to the licence info", () => {
+    const d = page("dist/about/index.html");
+    const t = text(d);
+    expect(t).toMatch(/English only/i);
+    expect(t).toMatch(/no analytics, cookies or tracking/i);
+    expect(t).toMatch(/one person/i);
+    expect(d.querySelector('main a[href="/sources#content-use"]')).not.toBeNull();
+  });
+});

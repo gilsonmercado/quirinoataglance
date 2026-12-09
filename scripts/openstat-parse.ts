@@ -1,4 +1,6 @@
-// Pure helpers for the OpenSTAT import: no network, no file access.
+// Helpers for the OpenSTAT import: no network. File access is limited to writeLastChecked.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 
 export type TableRow = { label: string; name: string; dots: number; values: Record<string, number> };
@@ -130,3 +132,8 @@ export function toCsv(cols: string[], rows: Row[]): string {
 export const LAND_AREA_YEAR = 2019;
 export const LAND_AREA_SOURCE_NAME =
   'Land area per Land Management Bureau, Department of Environment and Natural Resources, 2019 Masterlist of Land Areas of Cities and Municipalities, as published in PSA OpenSTAT table "Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024"';
+
+// The importer's last step: record the day the figures were fetched. Same text on a re-run the same day.
+export function writeLastChecked(dir: string, isoDate: string): void {
+  writeFileSync(join(dir, "last-checked.txt"), `${isoDate}\n`);
+}

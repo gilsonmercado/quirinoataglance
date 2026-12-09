@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatParts, formatValue, labelSaysUnit, latest, loadData, series, shortLicence, validate } from "../src/lib/data";
+import { formatLongDate, formatParts, todayIso, formatValue, labelSaysUnit, latest, loadData, series, shortLicence, validate } from "../src/lib/data";
 
 const valid = "tests/fixtures/valid";
 const invalid = "tests/fixtures/invalid";
@@ -182,6 +182,29 @@ describe("validate: rules the build depends on", () => {
     expect(errs).toMatch(/row 1.*unknown source/i);
     expect(errs).toMatch(/row 2.*source is empty/i);
     expect(errs).toMatch(/row 3.*non-numeric/i);
+  });
+  it("requires a valid last-checked date that is not in the future", () => {
+    const check = (text: string | null) => {
+      const dir = variant({});
+      if (text === null) rmSync(join(dir, "last-checked.txt"));
+      else writeFileSync(join(dir, "last-checked.txt"), text);
+      return validate(dir).join("\n");
+    };
+    expect(check(null)).toMatch(/last-checked\.txt/);
+    expect(check("")).toMatch(/last-checked\.txt.*YYYY-MM-DD/);
+    expect(check("9 December 2026")).toMatch(/last-checked\.txt.*YYYY-MM-DD/);
+    expect(check("2026-02-30")).toMatch(/last-checked\.txt.*real/i);
+    expect(check("2026-13-01")).toMatch(/last-checked\.txt.*real/i);
+    expect(check("9999-01-01")).toMatch(/last-checked\.txt.*future/i);
+    expect(check("2026-12-09\n")).toBe("");
+    expect(check(todayIso())).toBe("");
+  });
+  it("formats a date as D Month YYYY in English", () => {
+    expect(formatLongDate("2026-12-09")).toBe("9 December 2026");
+    expect(formatLongDate("2027-01-31")).toBe("31 January 2027");
+  });
+  it("the real data folder has a valid last-checked file", () => {
+    expect(validate("data")).toEqual([]);
   });
   it("makes npm run build run the data check first", () => {
     const build = JSON.parse(readFileSync("package.json", "utf8")).scripts.build as string;

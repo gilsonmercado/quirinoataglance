@@ -2,8 +2,9 @@
 // Values come from the csv format only; json-stat2 is used for the PSGC code index and nothing else.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
+import { todayIso } from "../src/lib/data";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, writeLastChecked, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -230,6 +231,8 @@ async function main() {
 
   const placeCols = ["id", "name", "type", "psgc"];
   writeFileSync("data/places.csv", toCsv(placeCols, places.map((p) => ({ ...p, psgc: psgc.get(p.id) ?? p.psgc }))));
+
+  writeLastChecked("data", todayIso());
 
   console.log(`Wrote ${obs.length} observations, ${sources.length} sources, ${psgc.size} PSGC codes.`);
   console.log(`Barangays listed under ${PROVINCE}: ${kids.barangays.length}; municipalities: ${kids.towns.length}`);

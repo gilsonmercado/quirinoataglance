@@ -1,12 +1,16 @@
 ---
 import { site } from "../config/site";
 import LogoMark from "./LogoMark.astro";
+import { formatLongDate, loadLastChecked } from "../lib/data";
+
+const lastChecked = formatLongDate(loadLastChecked());
 ---
 
 <footer class="site-footer">
   <div class="inner">
     <p class="name"><LogoMark /><span>{site.name}</span></p>
     <p class="disclaimer">{site.disclaimer}</p>
+    <p class="checked">Figures last checked on {lastChecked}</p>
   </div>
 </footer>
 
@@ -33,6 +37,11 @@ import LogoMark from "./LogoMark.astro";
   .disclaimer {
     margin: 0;
     max-width: var(--measure);
+    font-size: var(--text-sm);
+    color: var(--color-on-dark-muted);
+  }
+  .checked {
+    margin: var(--space-2) 0 0;
     font-size: var(--text-sm);
     color: var(--color-on-dark-muted);
   }
