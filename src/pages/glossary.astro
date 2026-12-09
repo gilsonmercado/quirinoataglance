@@ -36,6 +36,9 @@ const entries = loadGlossary().sort((a, b) => a.term.localeCompare(b.term, "en")
   .entry + .entry {
     margin-top: var(--space-4);
   }
+  .entry dt {
+    font-weight: bold;
+  }
   dd {
     margin: var(--space-1) 0 0;
   }

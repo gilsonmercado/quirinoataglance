@@ -123,3 +123,10 @@ describe("page style patterns", () => {
     }
   });
 });
+
+describe("glossary term weight", () => {
+  it("style block gives dt a font weight", () => {
+    const css = readFileSync("src/pages/glossary.astro", "utf8").match(/<style[^>]*>([\s\S]*?)<\/style>/)![1];
+    expect(css).toMatch(/\.entry dt\s*\{[^}]*font-weight:\s*(bold|\d{3}|var\()/);
+  });
+});
