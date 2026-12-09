@@ -3,6 +3,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import DataTable from "../src/components/DataTable.astro";
+import { site } from "../src/config/site";
+import { buildNav, flatLinks } from "../src/lib/nav";
+import { loadData } from "../src/lib/data";
 
 const src = (p: string) => readFileSync(p, "utf8");
 const dom = (file: string) => new JSDOM(readFileSync(file, "utf8")).window.document;
@@ -106,13 +109,66 @@ describe("navbar", () => {
     expect(list.hasAttribute("popover")).toBe(false);
     expect(btn.nextElementSibling).toBe(list);
     expect(nav.querySelector('[role="menu"],[role="menubar"],[role="menuitem"],[aria-haspopup]')).toBeNull();
-    expect(nav.querySelectorAll("a")).toHaveLength(9);
+  });
+  const expected = [...flatLinks(buildNav(site.nav, loadData())).map((l) => l.href), site.searchHref, site.cta.href];
+  it("every menu link is in the built header of every page checked", () => {
+    for (const f of ["dist/index.html", "dist/data-bank/index.html", "dist/towns/aglipay/index.html", "dist/search/index.html", "dist/about/index.html"]) {
+      const hrefs = [...dom(f).querySelectorAll("nav a")].map((a) => a.getAttribute("href"));
+      expect(hrefs, f).toEqual(expected);
+    }
+  });
+  it("without script every group link is in the HTML and visible: details are open, nothing is hidden", () => {
+    const nav = home.querySelector("nav")!;
+    const groups = [...nav.querySelectorAll("details")];
+    expect(groups.map((g) => g.querySelector("summary")?.textContent?.trim())).toEqual(["About", "Data", "Towns"]);
+    for (const g of groups) {
+      expect(g.hasAttribute("open")).toBe(true);
+      expect(g.querySelectorAll("a").length).toBeGreaterThanOrEqual(2);
+    }
+    const hidden = [...nav.querySelectorAll("[hidden]")];
+    expect(hidden).toHaveLength(1); // only the script-revealed Menu button
+    expect(hidden[0].classList.contains("menu-button")).toBe(true);
+  });
+  it("marks the group trigger when a child is the current page, and only that group", () => {
+    const town = dom("dist/towns/aglipay/index.html").querySelector("nav")!;
+    const marked = [...town.querySelectorAll("summary[aria-current]")];
+    expect(marked.map((m) => m.textContent?.trim())).toEqual(["Towns"]);
+    expect(marked[0].getAttribute("aria-current")).toBe("true");
+    const cur = [...town.querySelectorAll("a[aria-current]")];
+    expect(cur.map((a) => a.getAttribute("href"))).toEqual(["/towns/aglipay"]);
+    expect(cur[0].getAttribute("aria-current")).toBe("page");
+    expect(home.querySelector("nav summary[aria-current]")).toBeNull();
+  });
+  it("a category page marks Data and exactly its own link", () => {
+    const nav = dom("dist/data-bank/economic/index.html").querySelector("nav")!;
+    expect([...nav.querySelectorAll("a[aria-current]")].map((a) => a.getAttribute("href"))).toEqual(["/data-bank/economic"]);
+    expect(nav.querySelector("summary[aria-current]")?.textContent?.trim()).toBe("Data");
+  });
+  it("the Data Bank call to action is a brand button link and the search link is plain", () => {
+    const cta = home.querySelector('nav a[href="/data-bank"].btn-cta')!;
+    expect(cta.textContent?.trim()).toBe("Data Bank");
+    const search = home.querySelector('nav a[href="/search"]')!;
+    expect(search.classList.contains("btn-cta")).toBe(false);
+    expect(search.textContent?.trim()).toBe("Search");
   });
   it("script uses setAttribute for popover and has no manual Escape handling", () => {
     const s = src("src/components/SiteHeader.astro");
     expect(s).toMatch(/setAttribute\(\s*"popover"/);
     expect(s).not.toMatch(/\.popover\s*=/);
+    // The collapsed menu closes natively; Escape handling lives in nav-groups.ts, for the dropdowns only.
     expect(s).not.toMatch(/Escape/);
     expect(s).toMatch(/ResizeObserver/);
+  });
+  it("dropdown script handles Escape, outside click and focus leaving, and never touches the popover", () => {
+    const s = src("src/scripts/nav-groups.ts");
+    expect(s).toMatch(/Escape/);
+    expect(s).toMatch(/focusout/);
+    expect(s).toMatch(/pointerdown/);
+    expect(s).not.toMatch(/popover/i);
+  });
+  it("header and logomark use tokens only", () => {
+    for (const f of ["src/components/SiteHeader.astro", "src/components/LogoMark.astro"]) {
+      expect(src(f), f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    }
   });
 });

@@ -1,8 +1,13 @@
+import type { NavSpec } from "../lib/nav";
+
 type SiteConfig = {
   name: string;
   tagline: string;
   disclaimer: string;
-  nav: { label: string; href: string }[];
+  // Structure only: the Data and Towns lists are composed at build from categories.ts and places.csv (see src/lib/nav.ts).
+  nav: NavSpec[];
+  cta: { label: string; href: string };
+  searchHref: string;
   // Optional: add `contact: { email: "..." }` once the owner supplies one.
   contact?: { email?: string };
 };
@@ -14,13 +19,20 @@ export const site: SiteConfig = {
     "Quirino at a Glance is an independent project. It is not run by, or affiliated with, any government office. Figures are compiled from public sources listed on the Sources page.",
   nav: [
     { label: "Home", href: "/" },
-    { label: "Data Bank", href: "/data-bank" },
+    {
+      label: "About",
+      items: [
+        { label: "About the project", href: "/about" },
+        { label: "Sources", href: "/sources" },
+        { label: "Glossary", href: "/glossary" },
+      ],
+    },
+    { label: "Data", items: "categories" },
     { label: "Atlas", href: "/atlas" },
-    { label: "Towns", href: "/towns" },
+    { label: "Towns", items: "towns" },
     { label: "Plans & Reports", href: "/plans-and-reports" },
-    { label: "Glossary", href: "/glossary" },
-    { label: "Sources", href: "/sources" },
-    { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],
+  cta: { label: "Data Bank", href: "/data-bank" },
+  searchHref: "/search",
 };

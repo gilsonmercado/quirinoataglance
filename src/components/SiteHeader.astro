@@ -1,10 +1,15 @@
 ---
 import { site } from "../config/site";
+import { buildNav, type NavLink } from "../lib/nav";
+import { loadData } from "../lib/data";
 import LogoMark from "./LogoMark.astro";
 
-const current = Astro.url.pathname;
-const isCurrent = (href: string) =>
-  href === "/" ? current === "/" : current === href || current.startsWith(`${href}/`);
+const nav = buildNav(site.nav, loadData());
+const path = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
+const current = path(Astro.url.pathname);
+// A plain link is current on its own page and below it; a group's links only on exactly their page.
+const isCurrent = (href: string) => (href === "/" ? current === "/" : current === href || current.startsWith(`${href}/`));
+const isExact = (link: NavLink) => current === link.href;
 ---
 
 <header class="site-header">
@@ -24,14 +29,38 @@ const isCurrent = (href: string) =>
       >
       <ul id="site-menu" class="site-menu">
         {
-          site.nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
+          nav.map((item) =>
+            "items" in item ? (
+              <li>
+                {/* Open in the HTML so every link shows without script; the script closes them for the dropdown row. */}
+                <details open>
+                  <summary aria-current={item.items.some(isExact) ? "true" : undefined}>{item.label}</summary>
+                  <ul>
+                    {item.items.map((link) => (
+                      <li>
+                        <a href={link.href} aria-current={isExact(link) ? "page" : undefined}>
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
+        <li>
+          <a href={site.searchHref} aria-current={isCurrent(site.searchHref) ? "page" : undefined}>Search</a>
+        </li>
+        <li>
+          <a class="btn-cta" href={site.cta.href}>{site.cta.label}</a>
+        </li>
       </ul>
     </nav>
   </div>
@@ -44,6 +73,8 @@ const isCurrent = (href: string) =>
    * (brand plus every link) does not fit; there is no fixed breakpoint, so a longer menu, a
    * translation or larger text moves the point by itself.
    */
+  import { initNavGroups } from "../scripts/nav-groups";
+
   const header = document.querySelector<HTMLElement>(".site-header");
   const inner = header?.querySelector<HTMLElement>(".header-inner");
   const menu = document.getElementById("site-menu");
@@ -52,6 +83,7 @@ const isCurrent = (href: string) =>
     header.dataset.js = "true";
     button.hidden = false;
     let wide = true;
+    const setGroups = initNavGroups(header);
     let lastWidth = 0;
     const layout = () => {
       const width = header.clientWidth;
@@ -60,10 +92,13 @@ const isCurrent = (href: string) =>
       // While collapsed, remeasure only when the header has grown; measuring on every shrink would thrash.
       if (!wide && !grew) return;
       const wasOpen = menu.matches(":popover-open");
+      setGroups(false); // an open dropdown must not count towards the width
       header.classList.add("is-wide");
       menu.removeAttribute("popover");
       wide = inner.scrollWidth <= inner.clientWidth;
       header.classList.toggle("is-wide", wide);
+      // Dropdowns in the inline row; open nested lists inside the collapsed menu.
+      setGroups(!wide);
       if (!wide) {
         menu.setAttribute("popover", "auto");
         // Removing the attribute closed an open menu; keep it open if it is still collapsed.
@@ -77,14 +112,14 @@ const isCurrent = (href: string) =>
   }
 </script>
 
-<style>
+<style is:global>
   .site-header {
     background: var(--color-bg);
     color: var(--color-text);
     border-block-end: var(--border-width) solid var(--color-border);
     box-shadow: var(--shadow-sm);
   }
-  .header-inner {
+  .site-header .header-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -102,7 +137,7 @@ const isCurrent = (href: string) =>
     flex-shrink: 0;
     white-space: nowrap;
   }
-  .brand {
+  .site-header .brand {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -112,7 +147,7 @@ const isCurrent = (href: string) =>
     letter-spacing: var(--tracking-tight);
     text-decoration: none;
   }
-  .menu-button {
+  .site-header .menu-button {
     anchor-name: --menu-button;
     font: inherit;
     font-weight: var(--weight-semibold);
@@ -124,21 +159,22 @@ const isCurrent = (href: string) =>
     border-radius: var(--radius-md);
     cursor: pointer;
   }
-  .menu-button:hover {
+  .site-header .menu-button:hover {
     color: var(--color-on-brand);
     background: var(--color-brand);
   }
-  .menu-button[hidden],
+  .site-header .menu-button[hidden],
   .site-header.is-wide .menu-button {
     display: none;
   }
-  .site-menu {
+  .site-header .site-menu,
+  .site-header details > ul {
     list-style: none;
     margin: 0;
     padding: 0;
   }
   /* Inline list: shown at once without script, and when the row fits. */
-  .site-menu:not([popover]) {
+  .site-header .site-menu:not([popover]) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -147,7 +183,8 @@ const isCurrent = (href: string) =>
   .site-header[data-js] .site-menu:not([popover]) {
     flex-wrap: nowrap;
   }
-  .site-menu a {
+  .site-header .site-menu a,
+  .site-header .site-menu summary {
     display: block;
     padding: var(--space-2) var(--space-3);
     color: var(--color-text);
@@ -156,11 +193,39 @@ const isCurrent = (href: string) =>
     border-radius: var(--radius-md);
     transition: background-color var(--transition-quick);
   }
-  .site-menu a:hover {
+  .site-header .site-menu a:hover,
+  .site-header .site-menu summary:hover {
     background: var(--color-surface-sunken);
   }
-  /* The current page: brand colour and an accent underline, so it is not shown by colour alone. */
-  .site-menu a[aria-current="page"] {
+  /* Group trigger: a native summary with a small chevron that turns when the group is open. */
+  .site-header .site-menu summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+  }
+  .site-header .site-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .site-header .site-menu summary::after {
+    content: "";
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border-inline-end: var(--border-width-control) solid currentColor;
+    border-block-end: var(--border-width-control) solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+  }
+  .site-header details[open] > summary::after {
+    transform: translateY(0.1em) rotate(225deg);
+  }
+  /* Without script the groups are plain lists under their name. */
+  .site-header details > ul {
+    padding-inline-start: var(--space-3);
+  }
+  /* The current page: brand colour and an accent underline, so it is not shown by colour alone.
+     A group whose child is the current page carries the same mark on its trigger. */
+  .site-header .site-menu a[aria-current="page"],
+  .site-header .site-menu summary[aria-current="true"] {
     color: var(--color-brand);
     font-weight: var(--weight-bold);
     text-decoration: underline;
@@ -168,8 +233,40 @@ const isCurrent = (href: string) =>
     text-decoration-thickness: var(--border-width-accent);
     text-underline-offset: var(--space-2);
   }
+  /* Data Bank button: the brand button look. */
+  .site-header .site-menu a.btn-cta {
+    min-block-size: 2.75rem;
+    display: flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-5);
+    color: var(--on-brand);
+    background: var(--brand-strong);
+    border: var(--border-width-control) solid var(--brand-strong);
+    font-weight: var(--weight-semibold);
+  }
+  .site-header .site-menu a.btn-cta:hover {
+    color: var(--on-brand);
+    background: var(--color-brand-hover);
+    border-color: var(--color-brand-hover);
+  }
+  /* Inline row with script: groups become dropdowns under their trigger. */
+  .site-header.is-wide details {
+    position: relative;
+  }
+  .site-header.is-wide details > ul {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 10;
+    min-inline-size: 12rem;
+    padding: var(--space-2);
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
   /* Collapsed: a native popover below the menu button. */
-  .site-menu[popover] {
+  .site-header .site-menu[popover] {
     position: fixed;
     inset: auto;
     /* Browsers without anchor() keep this offset (roughly the header height). */
@@ -190,7 +287,8 @@ const isCurrent = (href: string) =>
     box-shadow: var(--shadow-md);
   }
   @media (prefers-reduced-motion: reduce) {
-    .site-menu a {
+    .site-header .site-menu a,
+    .site-header .site-menu summary {
       transition: none;
     }
   }
