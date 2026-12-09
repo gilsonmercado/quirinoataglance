@@ -51,6 +51,9 @@
   --radius-sm: 4px;
   --measure: 68ch;
   --content-width: 72rem;
+  --size-figure-min: 12rem;
+  --size-card-min: 16rem;
+  --border-width-control: 2px;
 
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;

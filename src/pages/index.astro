@@ -15,17 +15,17 @@ const entries = [
   {
     href: "/data-bank",
     title: "Data Bank",
-    text: "Look up figures on people, services and the economy, and see where each one comes from.",
+    text: "Browse figures and charts on people, land and climate, the economy, government and public places, each with its source.",
   },
   {
     href: "/atlas",
     title: "Atlas",
-    text: "Explore maps of the province to see how places, roads and land are laid out.",
+    text: "See a map of the municipalities and colour it by population, density or growth.",
   },
   {
     href: "/towns",
     title: "Towns",
-    text: "Find the facts for each of the six municipalities in one place.",
+    text: "Find the facts for each municipality in one place.",
   },
 ];
 ---
@@ -35,7 +35,7 @@ const entries = [
   <p class="tagline">{site.tagline}</p>
 
   <section aria-labelledby="figures-heading">
-    <h2 id="figures-heading">Quirino at a glance</h2>
+    <h2 id="figures-heading">Key figures</h2>
     <div class="figures">
       {figures.map((f) => <KeyFigure label={f.label} place="quirino" indicator={f.indicator} />)}
     </div>
@@ -83,7 +83,7 @@ const entries = [
   .figures {
     display: grid;
     gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-figure-min), 1fr));
   }
   form label {
     display: block;
@@ -101,7 +101,7 @@ const entries = [
     font: inherit;
     color: var(--color-text);
     background: var(--color-bg);
-    border: 2px solid var(--color-border);
+    border: var(--border-width-control) solid var(--color-border);
     border-radius: var(--radius-sm);
   }
   button {
@@ -109,7 +109,7 @@ const entries = [
     font: inherit;
     color: var(--color-on-primary);
     background: var(--color-primary);
-    border: 2px solid var(--color-primary);
+    border: var(--border-width-control) solid var(--color-primary);
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
@@ -119,7 +119,7 @@ const entries = [
     padding: 0;
     display: grid;
     gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--size-card-min), 1fr));
   }
   .entries li {
     background: var(--color-surface);

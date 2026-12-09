@@ -56,4 +56,17 @@ describe("homepage (built dist/index.html)", () => {
     expect(doc.body.textContent).toContain(site.tagline);
     expect(doc.querySelectorAll("[download]")).toHaveLength(0);
   });
+
+  it("has neutral h2 and no digit in the Towns sentence", () => {
+    expect(doc.querySelector("h2")?.textContent).toBe("Key figures");
+    const towns = doc.querySelector('main a[href="/towns"]')!.closest("li")!;
+    expect(towns.querySelector("p")?.textContent).not.toMatch(/\d/);
+  });
+
+  it("page CSS uses token variables only (no literal minmax widths or 2px)", () => {
+    const src = readFileSync("src/pages/index.astro", "utf8");
+    const css = src.match(/<style>([\s\S]*?)<\/style>/)![1];
+    expect(css).not.toMatch(/minmax\(\s*[\d.]/);
+    expect(css).not.toMatch(/\b2px\b/);
+  });
 });
