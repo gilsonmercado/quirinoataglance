@@ -30,6 +30,19 @@ export const HOME_FIGURES = [
   { label: "People per square kilometre", indicator: "density_per_km2" },
 ];
 
+// What the Economy page (/data-bank/economic) shows, always for the province: these series, every industry
+// (ids that start with the prefix) and the local government indicators, which are still pending.
+export const ECONOMY = {
+  gdp: "gdp_current_php",
+  perPerson: "gdp_per_person_php",
+  growth: "gdp_growth_pct",
+  poverty: "poverty_incidence_pct",
+  palay: "palay_production_t",
+  corn: "corn_production_t",
+} as const;
+export const ECONOMY_INDUSTRY_PREFIX = "gdp_industry_";
+export const ECONOMY_LOCAL_GOVERNMENT = ["lgu_income_php", "lgu_expenditure_php", "income_class_text"];
+
 // Indicators that stay defined in data/indicators.csv but are not shown on any page and are not counted as
 // missing: PSA publishes age head counts only, and the site never computes shares, so the pages show the
 // counts (age_*_count) instead. Remove an id here if PSA starts publishing that percentage.
@@ -47,7 +60,7 @@ export type TileSpec = {
 export const HOME_TILES: TileSpec[] = [
   { title: "People", href: "/data-bank/social", tone: "people", figures: [{ indicator: "population", noun: "people" }] },
   { title: "Land & Maps", href: "/atlas", tone: "land", figures: [{ indicator: "land_area_km2" }] },
-  { title: "Economy", href: "/data-bank/economic", tone: "economy" },
+  { title: "Economy", href: "/data-bank/economic", tone: "economy", figures: [{ indicator: "gdp_current_php" }] },
   {
     title: "Towns & Barangays",
     href: "/towns",

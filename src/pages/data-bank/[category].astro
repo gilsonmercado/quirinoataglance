@@ -5,9 +5,10 @@ import ChartWithTable from "../../components/ChartWithTable.astro";
 import DataTable from "../../components/DataTable.astro";
 import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
+import EconomySections from "../../components/EconomySections.astro";
 import { CATEGORIES, formatValue, latest, loadData, provinceOf, series } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
-import { ON_HOLD_INDICATORS } from "../../config/shown";
+import { ECONOMY, ECONOMY_INDUSTRY_PREFIX, ON_HOLD_INDICATORS } from "../../config/shown";
 
 export function getStaticPaths() {
   return CATEGORIES.map((category) => ({ params: { category } }));
@@ -31,60 +32,71 @@ const items = data.indicators
     };
   });
 const anyData = items.some((i) => i.kind !== "pending");
+// The Economy page has its own layout once it has a figure to put in it; until then it lists names like the rest.
+const economyIds: string[] = Object.values(ECONOMY);
+const economy =
+  category === "economic" &&
+  items.some((i) => i.kind !== "pending" && (economyIds.includes(i.ind.id) || i.ind.id.startsWith(ECONOMY_INDUSTRY_PREFIX)));
 ---
 
 <Base title={info.title} description={info.text}>
   <PageBanner title={info.title} lede={info.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
 
-  <section aria-labelledby="indicators-heading">
-    <h2 id="indicators-heading">Indicators</h2>
-    {
-      !anyData ? (
-        <>
-          <PendingNotice />
-          <ul class="indicator-names">
-            {items.map((item) => (
-              <li>{item.ind.label}: Data pending</li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        items.map((item) => (
-          <div class="indicator">
-            {item.kind === "pending" && (
-              <>
-                <h3>{item.ind.label}</h3>
-                <PendingNotice />
-              </>
-            )}
-            {item.kind === "series" && (
-              <ChartWithTable title={item.ind.label} kind="line" place={place} indicators={[item.ind.id]} data={data} />
-            )}
-            {item.kind === "single" && item.latest && (
-              <>
-                <h3>{item.ind.label}</h3>
-                <DataTable
-                  caption={item.ind.label}
-                  columns={[
-                    { key: "year", label: "Year" },
-                    { key: "value", label: "Value", numeric: true },
-                  ]}
-                  rows={[{ year: item.latest.year, value: formatValue(item.latest.value, item.ind.id, data) }]}
-                />
-                <SourceNote
-                  source={item.latest.source}
-                  year={item.latest.year}
-                  licence={item.latest.licence}
-                  data={data}
-                />
-              </>
-            )}
+  {
+    economy ? (
+      <EconomySections data={data} />
+    ) : (
+      <section aria-labelledby="indicators-heading">
+        <h2 id="indicators-heading">Indicators</h2>
+        {
+          !anyData ? (
+            <>
+              <PendingNotice />
+              <ul class="indicator-names">
+                {items.map((item) => (
+                  <li>{item.ind.label}: Data pending</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            items.map((item) => (
+              <div class="indicator">
+                {item.kind === "pending" && (
+                  <>
+                    <h3>{item.ind.label}</h3>
+                    <PendingNotice />
+                  </>
+                )}
+                {item.kind === "series" && (
+                  <ChartWithTable title={item.ind.label} kind="line" place={place} indicators={[item.ind.id]} data={data} />
+                )}
+                {item.kind === "single" && item.latest && (
+                  <>
+                    <h3>{item.ind.label}</h3>
+                    <DataTable
+                      caption={item.ind.label}
+                      columns={[
+                        { key: "year", label: "Year" },
+                        { key: "value", label: "Value", numeric: true },
+                      ]}
+                      rows={[{ year: item.latest.year, value: formatValue(item.latest.value, item.ind.id, data) }]}
+                    />
+                    <SourceNote
+                      source={item.latest.source}
+                      year={item.latest.year}
+                      licence={item.latest.licence}
+                      data={data}
+                    />
+                  </>
+                )}
 
-          </div>
-        ))
-      )
-    }
-  </section>
+              </div>
+            ))
+          )
+        }
+      </section>
+    )
+  }
 </Base>
 
 <style>

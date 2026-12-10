@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
-import { loadData } from "../src/lib/data";
+import { formatValue, latest, loadData, provinceOf } from "../src/lib/data";
 
 const doc = new JSDOM(readFileSync("dist/index.html", "utf8")).window.document;
 
@@ -91,7 +91,6 @@ describe("homepage (built dist/index.html)", () => {
       expect(t.querySelectorAll("a")).toHaveLength(0);
       expect(t.textContent).not.toMatch(/official/i);
     }
-    expect(tiles[2].querySelector(".tile-figure")).toBeNull();
   });
 });
 
@@ -109,7 +108,7 @@ describe("homepage with fixture data (dist-fixture, no images.csv rows)", () => 
   it("tile figures show a value with source and year, or the pending notice", () => {
     expect(fx.querySelectorAll(".tile-band a.tile")).toHaveLength(4);
     const figs = [...fx.querySelectorAll(".tile-band .tile-figure")];
-    expect(figs).toHaveLength(3);
+    expect(figs).toHaveLength(4);
     for (const f of figs) {
       if (f.querySelector(".pending")) continue;
       expect(f.querySelector(".tile-value")?.textContent?.trim()).toBeTruthy();
@@ -119,6 +118,18 @@ describe("homepage with fixture data (dist-fixture, no images.csv rows)", () => 
 });
 
 describe("homepage tile figures with real data", () => {
+  it("shows the size of the economy on the Economy tile, with source, year and licence", () => {
+    const data = loadData("data");
+    const point = latest(data, provinceOf(data).id, "gdp_current_php")!;
+    const fig = doc.querySelector('.tile-band a.tile[href="/data-bank/economic"] .tile-figure')!;
+    expect(fig).not.toBeNull();
+    expect(fig.querySelector(".tile-value")?.textContent).toBe(formatValue(point.value, "gdp_current_php", data));
+    const note = fig.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ");
+    expect(note).toContain(data.sources.find((s) => s.id === point.source)!.short_name);
+    expect(note).toContain(String(point.year));
+    expect(note).toContain("Licence: none stated by PSA");
+  });
+
   it("shows the towns tile as '<n> towns · <n> barangays' with source, year and licence when data exists", () => {
     const t = doc.querySelector('.tile-band a.tile[href="/towns"]')!;
     const fig = t.querySelector(".tile-figure")!;

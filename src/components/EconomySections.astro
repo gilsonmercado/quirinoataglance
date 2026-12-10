@@ -1,0 +1,125 @@
+---
+// The body of the Economy page (/data-bank/economic). Which indicators it shows is set in config/shown.ts.
+import KeyFigure from "./KeyFigure.astro";
+import ChartWithTable from "./ChartWithTable.astro";
+import DataTable from "./DataTable.astro";
+import PendingNotice from "./PendingNotice.astro";
+import SourceNote from "./SourceNote.astro";
+import { ECONOMY, ECONOMY_INDUSTRY_PREFIX, ECONOMY_LOCAL_GOVERNMENT } from "../config/shown";
+import { formatParts, latest, loadData, provinceOf, series, type Dataset } from "../lib/data";
+
+interface Props {
+  data?: Dataset;
+}
+const { data = loadData() } = Astro.props;
+const place = provinceOf(data).id;
+
+// The industry table shows one year: the newest that any industry has. Largest first, pending last.
+const industries = data.indicators
+  .filter((i) => i.id.startsWith(ECONOMY_INDUSTRY_PREFIX))
+  .map((ind) => ({ ind, points: series(data, place, ind.id).filter((p) => p.value !== null) }));
+const industryYear = Math.max(...industries.flatMap((i) => i.points.map((p) => p.year)));
+const industryRows = industries
+  .map(({ ind, points }) => ({ ind, point: points.find((p) => p.year === industryYear) }))
+  .sort((a, b) => (b.point?.value ?? -Infinity) - (a.point?.value ?? -Infinity));
+const industrySource = industryRows[0]?.point;
+
+const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.find((i) => i.id === id)).filter(
+  (i) => i !== undefined,
+);
+---
+
+<section aria-labelledby="figures-heading">
+  <h2 id="figures-heading">Key figures</h2>
+  <div class="figures">
+    <KeyFigure label="Size of the economy" place={place} indicator={ECONOMY.gdp} data={data} />
+    <KeyFigure label="Per person" place={place} indicator={ECONOMY.perPerson} data={data} />
+    <KeyFigure label="Growth in a year" place={place} indicator={ECONOMY.growth} data={data} />
+    <KeyFigure label="People below the poverty line" place={place} indicator={ECONOMY.poverty} data={data} />
+  </div>
+</section>
+
+<section aria-labelledby="size-heading">
+  <h2 id="size-heading">Size of the economy</h2>
+  <p>Everything produced in Quirino in a year (gross domestic product), in the money of that year.</p>
+  <ChartWithTable title="Gross domestic product by year" kind="line" place={place} indicators={[ECONOMY.gdp]} data={data} />
+</section>
+
+<section aria-labelledby="growth-heading">
+  <h2 id="growth-heading">Growth</h2>
+  <p>How much more was produced than the year before, after removing price rises.</p>
+  <ChartWithTable title="Change from the year before" kind="bar" place={place} indicators={[ECONOMY.growth]} data={data} />
+</section>
+
+<section aria-labelledby="per-person-heading">
+  <h2 id="per-person-heading">Per person</h2>
+  <ChartWithTable
+    title="Gross domestic product per person, by year"
+    kind="line"
+    place={place}
+    indicators={[ECONOMY.perPerson]}
+    data={data}
+  />
+</section>
+
+<section aria-labelledby="industries-heading" class="industries">
+  <h2 id="industries-heading">Where the money comes from</h2>
+  {
+    industrySource ? (
+      <>
+        <DataTable
+          caption={`Value added by each industry in ${industryYear}, in the money of that year`}
+          columns={[
+            { key: "industry", label: "Industry" },
+            { key: "value", label: "PHP million", numeric: true },
+          ]}
+          rows={industryRows.map(({ ind, point }) => ({
+            industry: ind.label,
+            value: point ? formatParts(point.value, ind.id, data).number : null,
+          }))}
+          sortable
+        />
+        <SourceNote source={industrySource.source} year={industryYear} licence={industrySource.licence} data={data} />
+      </>
+    ) : (
+      <PendingNotice />
+    )
+  }
+</section>
+
+<section aria-labelledby="poverty-heading">
+  <h2 id="poverty-heading">Poverty</h2>
+  <p>The share of people whose income is too low to cover basic food and other needs.</p>
+  <ChartWithTable title="Share of people below the poverty line" kind="bar" place={place} indicators={[ECONOMY.poverty]} data={data} />
+  {
+    latest(data, place, ECONOMY.poverty) && (
+      <p>PSA advises caution with Quirino's poverty estimates because they come from a small survey sample.</p>
+    )
+  }
+</section>
+
+<section aria-labelledby="farming-heading">
+  <h2 id="farming-heading">Farming</h2>
+  <ChartWithTable title="Rice (palay) harvest" kind="line" place={place} indicators={[ECONOMY.palay]} data={data} />
+  <ChartWithTable title="Corn harvest" kind="line" place={place} indicators={[ECONOMY.corn]} data={data} />
+</section>
+
+<section aria-labelledby="local-government-heading">
+  <h2 id="local-government-heading">Local government money</h2>
+  {
+    localGovernment.map((ind) => (
+      <>
+        <h3>{ind.label}</h3>
+        <PendingNotice />
+      </>
+    ))
+  }
+</section>
+
+{/* Inline, so only this page carries it: a scoped style would be added to every category page.
+    Industry names are long; they wrap, so the values stay on screen on a phone. */}
+<style is:inline>
+  .industries .table-block tbody th {
+    white-space: normal;
+  }
+</style>
