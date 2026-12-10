@@ -351,3 +351,94 @@ describe("2007 census in the repository", () => {
     expect(y.url).toBe("https://openstat.psa.gov.ph/");
   });
 });
+
+// ---- barangays ----
+import { barangaysByTown, checkBarangays } from "../scripts/openstat-parse";
+
+// Both towns have a "San Antonio"; the other province's barangay must not leak in.
+const BRGY = `"Geographic Location","Total Population","Household Population","Number of Households"
+"....Quirino",100,98,30
+"......Aglipay",60,59,18
+"........San Antonio",25,25,8
+"........San Leonardo (Pob.)",35,34,10
+"......Cabarroguis",40,39,12
+"........San Antonio",15,15,5
+"........Zamora",25,24,7
+"....Isabela",5,5,2
+"......Alicia",5,5,2
+"........Zamora",5,5,2
+`;
+
+describe("barangaysByTown", () => {
+  it("puts each barangay under the town row above it, even when two towns share a name", () => {
+    const rows = parseTable(BRGY);
+    const groups = barangaysByTown(rows, findOnce(rows, "Quirino", 4));
+    expect(groups.map((g) => [g.town.name, g.barangays.map((b) => [b.name, b.values["Total Population"]])])).toEqual([
+      ["Aglipay", [["San Antonio", 25], ["San Leonardo (Pob.)", 35]]],
+      ["Cabarroguis", [["San Antonio", 15], ["Zamora", 25]]],
+    ]);
+  });
+  it("throws on a barangay row with no town above it", () => {
+    const rows = parseTable(`"G","Total Population"\n"....Quirino",1\n"........Zamora",1\n`);
+    expect(() => barangaysByTown(rows, 0)).toThrow(/Zamora.*no town/);
+  });
+});
+
+describe("checkBarangays", () => {
+  const groups = (csv = BRGY) => {
+    const rows = parseTable(csv);
+    return barangaysByTown(rows, findOnce(rows, "Quirino", 4));
+  };
+  it("passes when the count and both sums are right", () => {
+    expect(() => checkBarangays(groups(), 4)).not.toThrow();
+  });
+  it("throws on a wrong total, naming each town's count", () => {
+    expect(() => checkBarangays(groups(), 132)).toThrow(/found 4.*expected 132.*Aglipay 2.*Cabarroguis 2/);
+  });
+  it("throws when a town's population is off by one", () => {
+    const g = groups(BRGY.replace('"........Zamora",25,24,7', '"........Zamora",26,24,7'));
+    expect(() => checkBarangays(g, 4)).toThrow(/Cabarroguis.*Total Population.*41.*40/);
+  });
+  it("throws when a town's households are off by one", () => {
+    const g = groups(BRGY.replace('"........San Antonio",25,25,8', '"........San Antonio",25,25,7'));
+    expect(() => checkBarangays(g, 4)).toThrow(/Aglipay.*Number of Households.*17.*18/);
+  });
+  it("throws when two barangays in one town make the same URL part", () => {
+    const g = groups(BRGY.replace('"........Zamora",25,24,7', '"........San  Antonio.",25,24,7'));
+    expect(() => checkBarangays(g, 4)).toThrow(/Cabarroguis.*san-antonio/);
+  });
+});
+
+describe("barangays in the repository", () => {
+  const read = (f: string) => parseCsv(readFileSync(`data/${f}`, "utf8"), { columns: true }) as Record<string, string>[];
+  it("has all 132, with the published count per town", () => {
+    const counts: Record<string, number> = {};
+    for (const p of read("places.csv").filter((p) => p.type === "barangay")) counts[p.parent] = (counts[p.parent] ?? 0) + 1;
+    expect(counts).toEqual({ aglipay: 25, cabarroguis: 17, diffun: 33, maddela: 32, nagtipunan: 16, saguday: 9 });
+  });
+  it("gives each barangay a PSGC code inside its town's code", () => {
+    const places = read("places.csv");
+    for (const p of places.filter((p) => p.type === "barangay")) {
+      const town = places.find((t) => t.id === p.parent)!;
+      expect(p.psgc, p.id).toMatch(/^\d{10}$/);
+      expect(p.psgc.slice(0, 7), p.id).toBe(town.psgc.slice(0, 7));
+    }
+  });
+  it("has 2024 population and households for each, adding up to the town", () => {
+    const places = read("places.csv");
+    const obs = read("observations.csv");
+    for (const town of places.filter((p) => p.type === "municipality")) {
+      for (const ind of ["population", "households"]) {
+        const of = (id: string) => obs.filter((o) => o.place === id && o.indicator === ind && o.year === "2024");
+        let sum = 0;
+        for (const b of places.filter((p) => p.parent === town.id)) {
+          const r = of(b.id);
+          expect(r, `${b.id} ${ind}`).toHaveLength(1);
+          expect(r[0].source).toBe("psa-openstat-popcen-2024");
+          sum += Number(r[0].value);
+        }
+        expect(sum, `${town.id} ${ind}`).toBe(Number(of(town.id)[0].value));
+      }
+    }
+  });
+});

@@ -3,14 +3,16 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
+import { slugify } from "../src/lib/barangays";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
 const LICENCE = "No licence stated by PSA; attributed to PSA";
 const PROVINCE = "Quirino";
 const DELAY_MS = 1500;
+const BARANGAY_COUNT = 132;
 
 const T2024 = "PO_2024/0021A6DTPH1.px";
 const T2020 = "PO_2020/0011A6DPHH0.px";
@@ -165,6 +167,12 @@ async function main() {
   const known = towns.map((t) => t.name).sort().join(", ");
   if (listed !== known) throw new Error(`towns in table (${listed}) differ from places.csv (${known})`);
 
+  const groups = barangaysByTown(rows24, pIdx);
+  checkBarangays(groups, BARANGAY_COUNT);
+  for (const g of groups) {
+    console.log(`${g.town.name}: ${g.barangays.length} barangays, population ${g.barangays.reduce((s, b) => s + b.values[POP], 0)} (town ${g.town.values[POP]}), households ${g.barangays.reduce((s, b) => s + b.values[HH], 0)} (town ${g.town.values[HH]})`);
+  }
+
   // PSGC codes from the metadata, never from values
   const codes = codeIndex(JSON.parse(await post(T2024, "json-stat2")), labels24);
   const psgc = new Map<string, string>();
@@ -173,7 +181,21 @@ async function main() {
     const i = rows24.indexOf(t);
     psgc.set(placeByName.get(t.name)!.id, codes[i]);
   }
+  const barangays = groups.flatMap((g) => {
+    const parent = placeByName.get(g.town.name)!.id;
+    return g.barangays.map((row) => {
+      const id = `${parent}-${slugify(row.name)}`;
+      const code = codes[rows24.indexOf(row)];
+      psgc.set(id, code);
+      return { row, place: { id, name: row.name, type: "barangay", psgc: code, parent } as Row };
+    });
+  });
   for (const [id, c] of psgc) if (!/^\d{10}$/.test(c)) throw new Error(`PSGC for ${id} is not 10 digits: ${c}`);
+  // A barangay code starts with its town's first 7 digits.
+  for (const { place } of barangays) {
+    const town = psgc.get(place.parent)!;
+    if (place.psgc.slice(0, 7) !== town.slice(0, 7)) throw new Error(`PSGC for ${place.id} (${place.psgc}) is not inside its town's code (${town})`);
+  }
 
   // 2020 table
   const rows20 = parseTable(await post(T2020, "csv"));
@@ -267,6 +289,11 @@ async function main() {
     add(id, "urban_population_pct", 2024, num(urban.towns.find((x) => x.name === t.name)!, "Percent Urban"), SRC_URBAN);
   }
 
+  for (const { row, place } of barangays) {
+    add(place.id, "population", 2024, row.values[POP], SRC_2024);
+    add(place.id, "households", 2024, row.values[HH], SRC_2024);
+  }
+
   const own = new Set(sources.map((s) => s.id));
 
   const obsCols = ["place", "indicator", "year", "value", "source", "licence"];
@@ -275,8 +302,13 @@ async function main() {
   const srcCols = ["id", "name", "url", "licence", "short_name"];
   writeFileSync("data/sources.csv", toCsv(srcCols, mergeSources(readCsv("sources.csv"), sources, own)));
 
-  const placeCols = ["id", "name", "type", "psgc"];
-  writeFileSync("data/places.csv", toCsv(placeCols, places.map((p) => ({ ...p, psgc: psgc.get(p.id) ?? p.psgc }))));
+  // Barangay rows come wholly from the table, so a second run replaces them.
+  const placeCols = ["id", "name", "type", "psgc", "parent"];
+  const allPlaces = [
+    ...places.filter((p) => p.type !== "barangay").map((p) => ({ ...p, psgc: psgc.get(p.id) ?? p.psgc })),
+    ...barangays.map((b) => b.place),
+  ];
+  writeFileSync("data/places.csv", toCsv(placeCols, allPlaces));
 
   writeLastChecked("data", todayIso());
 

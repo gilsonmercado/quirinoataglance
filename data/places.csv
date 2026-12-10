@@ -1,8 +1,140 @@
-id,name,type,psgc
-quirino,Quirino,province,0205700000
-aglipay,Aglipay,municipality,0205701000
-cabarroguis,Cabarroguis,municipality,0205702000
-diffun,Diffun,municipality,0205703000
-maddela,Maddela,municipality,0205704000
-nagtipunan,Nagtipunan,municipality,0205706000
-saguday,Saguday,municipality,0205705000
+id,name,type,psgc,parent
+quirino,Quirino,province,0205700000,
+aglipay,Aglipay,municipality,0205701000,
+cabarroguis,Cabarroguis,municipality,0205702000,
+diffun,Diffun,municipality,0205703000,
+maddela,Maddela,municipality,0205704000,
+nagtipunan,Nagtipunan,municipality,0205706000,
+saguday,Saguday,municipality,0205705000,
+aglipay-dagupan,Dagupan,barangay,0205701001,aglipay
+aglipay-dumabel,Dumabel,barangay,0205701002,aglipay
+aglipay-dungo,Dungo,barangay,0205701003,aglipay
+aglipay-guinalbin,Guinalbin,barangay,0205701004,aglipay
+aglipay-ligaya,Ligaya,barangay,0205701005,aglipay
+aglipay-palacian,Palacian,barangay,0205701006,aglipay
+aglipay-pinaripad-sur,Pinaripad Sur,barangay,0205701007,aglipay
+aglipay-progreso,Progreso,barangay,0205701008,aglipay
+aglipay-ramos,Ramos,barangay,0205701009,aglipay
+aglipay-rang-ayan,Rang-ayan,barangay,0205701010,aglipay
+aglipay-san-antonio,San Antonio,barangay,0205701011,aglipay
+aglipay-san-francisco,San Francisco,barangay,0205701012,aglipay
+aglipay-san-leonardo,San Leonardo,barangay,0205701013,aglipay
+aglipay-san-ramon,San Ramon,barangay,0205701014,aglipay
+aglipay-victoria,Victoria,barangay,0205701015,aglipay
+aglipay-villa-pagaduan,Villa Pagaduan,barangay,0205701016,aglipay
+aglipay-villa-santiago,Villa Santiago,barangay,0205701017,aglipay
+aglipay-alicia,Alicia,barangay,0205701018,aglipay
+aglipay-cabugao,Cabugao,barangay,0205701019,aglipay
+aglipay-diodol,Diodol,barangay,0205701020,aglipay
+aglipay-nagabgaban,Nagabgaban,barangay,0205701021,aglipay
+aglipay-pinaripad-norte,Pinaripad Norte,barangay,0205701022,aglipay
+aglipay-san-benigno,San Benigno,barangay,0205701023,aglipay
+aglipay-san-manuel,San Manuel,barangay,0205701024,aglipay
+aglipay-villa-ventura,Villa Ventura,barangay,0205701025,aglipay
+cabarroguis-banuar,Banuar,barangay,0205702001,cabarroguis
+cabarroguis-burgos,Burgos,barangay,0205702002,cabarroguis
+cabarroguis-calaocan,Calaocan,barangay,0205702003,cabarroguis
+cabarroguis-del-pilar,Del Pilar,barangay,0205702004,cabarroguis
+cabarroguis-dibibi,Dibibi,barangay,0205702005,cabarroguis
+cabarroguis-eden,Eden,barangay,0205702006,cabarroguis
+cabarroguis-gundaway,Gundaway,barangay,0205702007,cabarroguis
+cabarroguis-mangandingay,Mangandingay,barangay,0205702008,cabarroguis
+cabarroguis-san-marcos,San Marcos,barangay,0205702009,cabarroguis
+cabarroguis-villamor,Villamor,barangay,0205702010,cabarroguis
+cabarroguis-zamora,Zamora,barangay,0205702011,cabarroguis
+cabarroguis-villarose,Villarose,barangay,0205702012,cabarroguis
+cabarroguis-villa-pena,Villa Peña,barangay,0205702013,cabarroguis
+cabarroguis-dingasan,Dingasan,barangay,0205702014,cabarroguis
+cabarroguis-tucod,Tucod,barangay,0205702015,cabarroguis
+cabarroguis-gomez,Gomez,barangay,0205702016,cabarroguis
+cabarroguis-santo-domingo,Santo Domingo,barangay,0205702017,cabarroguis
+diffun-andres-bonifacio,Andres Bonifacio,barangay,0205703001,diffun
+diffun-aurora-east,Aurora East,barangay,0205703002,diffun
+diffun-aurora-west,Aurora West,barangay,0205703003,diffun
+diffun-baguio-village,Baguio Village,barangay,0205703004,diffun
+diffun-balagbag,Balagbag,barangay,0205703005,diffun
+diffun-bannawag,Bannawag,barangay,0205703006,diffun
+diffun-cajel,Cajel,barangay,0205703007,diffun
+diffun-campamento,Campamento,barangay,0205703008,diffun
+diffun-diego-silang,Diego Silang,barangay,0205703009,diffun
+diffun-don-mariano-perez-sr,"Don Mariano Perez, Sr.",barangay,0205703010,diffun
+diffun-dona-imelda,Doña Imelda,barangay,0205703011,diffun
+diffun-dumanisi,Dumanisi,barangay,0205703012,diffun
+diffun-gabriela-silang,Gabriela Silang,barangay,0205703013,diffun
+diffun-gulac,Gulac,barangay,0205703014,diffun
+diffun-guribang,Guribang,barangay,0205703015,diffun
+diffun-ifugao-village,Ifugao Village,barangay,0205703016,diffun
+diffun-isidro-paredes,Isidro Paredes,barangay,0205703017,diffun
+diffun-rizal,Rizal,barangay,0205703018,diffun
+diffun-liwayway,Liwayway,barangay,0205703019,diffun
+diffun-luttuad,Luttuad,barangay,0205703020,diffun
+diffun-magsaysay,Magsaysay,barangay,0205703021,diffun
+diffun-makate,Makate,barangay,0205703022,diffun
+diffun-maria-clara,Maria Clara,barangay,0205703023,diffun
+diffun-rafael-palma,Rafael Palma,barangay,0205703024,diffun
+diffun-ricarte-norte,Ricarte Norte,barangay,0205703025,diffun
+diffun-ricarte-sur,Ricarte Sur,barangay,0205703026,diffun
+diffun-san-antonio,San Antonio,barangay,0205703027,diffun
+diffun-san-isidro,San Isidro,barangay,0205703028,diffun
+diffun-san-pascual,San Pascual,barangay,0205703029,diffun
+diffun-villa-pascua,Villa Pascua,barangay,0205703030,diffun
+diffun-aklan-village,Aklan Village,barangay,0205703031,diffun
+diffun-gregorio-pimentel,Gregorio Pimentel,barangay,0205703032,diffun
+diffun-don-faustino-pagaduan,Don Faustino Pagaduan,barangay,0205703033,diffun
+maddela-abbag,Abbag,barangay,0205704001,maddela
+maddela-balligui,Balligui,barangay,0205704003,maddela
+maddela-divisoria-sur,Divisoria Sur,barangay,0205704004,maddela
+maddela-buenavista,Buenavista,barangay,0205704005,maddela
+maddela-cabaruan,Cabaruan,barangay,0205704006,maddela
+maddela-cabua-an,Cabua-an,barangay,0205704007,maddela
+maddela-cofcaville,Cofcaville,barangay,0205704008,maddela
+maddela-diduyon,Diduyon,barangay,0205704009,maddela
+maddela-dipintin,Dipintin,barangay,0205704010,maddela
+maddela-divisoria-norte,Divisoria Norte,barangay,0205704011,maddela
+maddela-dumabato-norte,Dumabato Norte,barangay,0205704012,maddela
+maddela-dumabato-sur,Dumabato Sur,barangay,0205704013,maddela
+maddela-lusod,Lusod,barangay,0205704014,maddela
+maddela-manglad,Manglad,barangay,0205704015,maddela
+maddela-pedlisan,Pedlisan,barangay,0205704016,maddela
+maddela-poblacion-norte,Poblacion Norte,barangay,0205704017,maddela
+maddela-san-bernabe,San Bernabe,barangay,0205704019,maddela
+maddela-san-dionisio-i,San Dionisio I,barangay,0205704021,maddela
+maddela-san-martin,San Martin,barangay,0205704023,maddela
+maddela-san-pedro,San Pedro,barangay,0205704024,maddela
+maddela-san-salvador,San Salvador,barangay,0205704025,maddela
+maddela-santo-nino,Santo Niño,barangay,0205704026,maddela
+maddela-santo-tomas,Santo Tomas,barangay,0205704027,maddela
+maddela-villa-gracia,Villa Gracia,barangay,0205704028,maddela
+maddela-villa-hermosa-sur,Villa Hermosa Sur,barangay,0205704029,maddela
+maddela-villa-hermosa-norte,Villa Hermosa Norte,barangay,0205704030,maddela
+maddela-ysmael,Ysmael,barangay,0205704032,maddela
+maddela-villa-agullana,Villa Agullana,barangay,0205704034,maddela
+maddela-poblacion-sur,Poblacion Sur,barangay,0205704036,maddela
+maddela-villa-jose-v-ylanan,Villa Jose V Ylanan,barangay,0205704037,maddela
+maddela-jose-ancheta,Jose Ancheta,barangay,0205704038,maddela
+maddela-santa-maria,Santa Maria,barangay,0205704039,maddela
+saguday-dibul,Dibul,barangay,0205705001,saguday
+saguday-la-paz,La Paz,barangay,0205705002,saguday
+saguday-magsaysay,Magsaysay,barangay,0205705003,saguday
+saguday-rizal,Rizal,barangay,0205705004,saguday
+saguday-salvacion,Salvacion,barangay,0205705005,saguday
+saguday-santo-tomas,Santo Tomas,barangay,0205705006,saguday
+saguday-tres-reyes,Tres Reyes,barangay,0205705007,saguday
+saguday-cardenas,Cardenas,barangay,0205705008,saguday
+saguday-gamis,Gamis,barangay,0205705009,saguday
+nagtipunan-anak,Anak,barangay,0205706001,nagtipunan
+nagtipunan-dipantan,Dipantan,barangay,0205706002,nagtipunan
+nagtipunan-dissimungal,Dissimungal,barangay,0205706003,nagtipunan
+nagtipunan-guino,Guino,barangay,0205706004,nagtipunan
+nagtipunan-la-conwap,La Conwap,barangay,0205706005,nagtipunan
+nagtipunan-landingan,Landingan,barangay,0205706006,nagtipunan
+nagtipunan-mataddi,Mataddi,barangay,0205706007,nagtipunan
+nagtipunan-matmad,Matmad,barangay,0205706008,nagtipunan
+nagtipunan-old-gumiad,Old Gumiad,barangay,0205706009,nagtipunan
+nagtipunan-ponggo,Ponggo,barangay,0205706010,nagtipunan
+nagtipunan-san-dionisio-ii,San Dionisio II,barangay,0205706011,nagtipunan
+nagtipunan-san-pugo,San Pugo,barangay,0205706012,nagtipunan
+nagtipunan-san-ramos,San Ramos,barangay,0205706013,nagtipunan
+nagtipunan-sangbay,Sangbay,barangay,0205706014,nagtipunan
+nagtipunan-wasid,Wasid,barangay,0205706015,nagtipunan
+nagtipunan-asaklat,Asaklat,barangay,0205706016,nagtipunan

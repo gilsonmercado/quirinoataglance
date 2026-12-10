@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
+import { slugify } from "../src/lib/barangays";
 
 export type TableRow = { label: string; name: string; dots: number; values: Record<string, number> };
 
@@ -77,6 +78,46 @@ export function checkTownSum(province: TableRow, towns: TableRow[]) {
     const sum = towns.reduce((s, t) => s + t.values[col], 0);
     if (sum !== province.values[col]) {
       throw new Error(`${col}: town sum ${sum} != province ${province.values[col]}`);
+    }
+  }
+}
+
+export type TownBarangays = { town: TableRow; barangays: TableRow[] };
+
+// Each barangay row (4 dots below the province) belongs to the nearest town row (2 dots below) above it.
+export function barangaysByTown(rows: TableRow[], provinceIdx: number): TownBarangays[] {
+  const depth = rows[provinceIdx].dots;
+  const groups: TownBarangays[] = [];
+  for (let i = provinceIdx + 1; i < rows.length && rows[i].dots > depth; i++) {
+    const row = rows[i];
+    if (row.dots === depth + 2) groups.push({ town: row, barangays: [] });
+    else if (row.dots === depth + 4) {
+      const group = groups.at(-1);
+      if (!group) throw new Error(`barangay "${row.name}" has no town above it`);
+      group.barangays.push(row);
+    }
+  }
+  return groups;
+}
+
+// The barangays must be complete, add up to their town, and have distinct URL parts within it.
+export function checkBarangays(groups: TownBarangays[], expectedTotal: number): void {
+  const total = groups.reduce((s, g) => s + g.barangays.length, 0);
+  if (total !== expectedTotal) {
+    const each = groups.map((g) => `${g.town.name} ${g.barangays.length}`).join(", ");
+    throw new Error(`barangays: found ${total}, expected ${expectedTotal} (${each})`);
+  }
+  for (const { town, barangays } of groups) {
+    for (const col of [POP, HH]) {
+      const sum = barangays.reduce((s, b) => s + num(b, col), 0);
+      if (sum !== num(town, col)) throw new Error(`${town.name}, ${col}: barangay sum ${sum} != town ${num(town, col)}`);
+    }
+    const slugs = new Map<string, string>();
+    for (const b of barangays) {
+      const slug = slugify(b.name);
+      const other = slugs.get(slug);
+      if (other !== undefined) throw new Error(`${town.name}: barangays "${other}" and "${b.name}" both make "${slug}"`);
+      slugs.set(slug, b.name);
     }
   }
 }
