@@ -68,6 +68,16 @@ describe("data bank, no-data build", () => {
   });
 });
 
+describe("economy page without figures", () => {
+  it("lists the indicator names under one pending notice, like any other category", () => {
+    const doc = page("dist-pending", "data-bank/economic");
+    expect(doc.querySelector("h1")?.textContent).toBe("Economy");
+    expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(["Indicators"]);
+    expect(doc.querySelectorAll("main .indicator-names li").length).toBeGreaterThan(0);
+    expect(doc.querySelectorAll(".key-figure")).toHaveLength(0);
+  });
+});
+
 describe("data bank, fixture build", () => {
   it("renders values with source and year, as chart+table or table", () => {
     const doc = page("dist-fixture", "data-bank/social");
@@ -161,6 +171,8 @@ describe("page CSS", () => {
       "src/pages/index.astro",
       "src/pages/data-bank/index.astro",
       "src/pages/data-bank/[category].astro",
+      "src/pages/data-bank/economic.astro",
+      "src/components/CategoryList.astro",
       "src/components/SiteHeader.astro",
     ]) {
       const src = readFileSync(f, "utf8");
@@ -207,10 +219,15 @@ describe("economy page (real data)", () => {
     ]);
   });
 
-  it("GDP key figure shows the latest observation, its source, year and licence", () => {
-    const point = latest(data, place, "gdp_current_php")!;
-    const figure = section("Key figures").querySelector(".key-figure")!;
-    expect(squash(figure.querySelector(".value")!.textContent)).toBe(formatValue(point.value, "gdp_current_php", data));
+  it.each([
+    [0, "gdp_current_php"],
+    [1, "gdp_per_person_php"],
+    [2, "gdp_growth_pct"],
+    [3, "poverty_incidence_pct"],
+  ])("key figure %i shows the latest %s, its source, year and licence", (index, id) => {
+    const point = latest(data, place, id)!;
+    const figure = section("Key figures").querySelectorAll(".key-figure")[index];
+    expect(squash(figure.querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data));
     expect(figure.querySelector(".year")!.textContent).toBe(String(point.year));
     const note = squash(figure.querySelector(".source-note")!.textContent);
     expect(note).toContain(data.sources.find((s) => s.id === point.source)!.short_name);
@@ -223,16 +240,15 @@ describe("economy page (real data)", () => {
       ["Size of the economy", "Everything produced in Quirino in a year (gross domestic product), in the money of that year."],
       ["Growth", "How much more was produced than the year before, after removing price rises."],
       ["Poverty", "The share of people whose income is too low to cover basic food and other needs."],
-      ["Poverty", "PSA advises caution with Quirino's poverty estimates because they come from a small survey sample."],
+      ["Per person", "The size of the economy divided by the number of people, in the money of that year."],
+      ["Poverty", "PSA advises caution with some of its earlier poverty estimates for Quirino, which are less precise."],
     ]) {
       expect([...section(heading).querySelectorAll("p")].map((p) => squash(p.textContent)), heading).toContain(sentence);
     }
   });
 
-  it("never says 'current prices' or 'official' outside a source citation", () => {
-    const main = doc.querySelector("main")!.cloneNode(true) as Element;
-    main.querySelectorAll(".source-note").forEach((n) => n.remove());
-    expect(main.textContent).not.toMatch(/current prices|official/i);
+  it("never says 'current prices', 'constant prices' or 'official', source citations included", () => {
+    expect(doc.querySelector("main")!.textContent).not.toMatch(/current prices|constant (2018 )?prices|official/i);
   });
 
   it("charts six series, each with its table and a source with year and licence", () => {
@@ -257,16 +273,32 @@ describe("economy page (real data)", () => {
     expect(row[1]).toMatch(/^-\d+\.\d%$/);
   });
 
-  it("has every harvest year in the data and none for the year of the last check", () => {
+  it("lists every harvest year, newest first, and none for the year of the last check", () => {
     const thisYear = Number(readFileSync("data/last-checked.txt", "utf8").slice(0, 4));
     for (const [id, caption] of [
       ["palay_production_t", "Rice (palay) harvest"],
       ["corn_production_t", "Corn harvest"],
     ]) {
       const years = rowsOf(caption).map((r) => Number(r[0]));
-      expect(years).toEqual(series(data, place, id).map((p) => p.year));
-      expect(Math.max(...years)).toBeLessThan(thisYear);
+      const inData = series(data, place, id).map((p) => p.year);
+      expect(years).toEqual([...inData].reverse());
+      expect(years[0]).toBeLessThan(thisYear);
+      // The chart still runs from the oldest year to the newest.
+      const block = [...doc.querySelectorAll(".chart-with-table")].find((b) => b.querySelector("h3")!.textContent === caption)!;
+      expect(JSON.parse(block.querySelector("[data-chart]")!.getAttribute("data-chart")!).labels).toEqual(inData.map(String));
     }
+  });
+
+  it("says the harvest tables go further back than what first shows", () => {
+    const first = series(data, place, "palay_production_t")[0].year;
+    expect([...section("Farming").querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
+      `The tables list the newest year first. Scroll inside a table to see earlier years, back to ${first}.`,
+    );
+  });
+
+  it("keeps the oldest year first in the other tables", () => {
+    const years = rowsOf("Gross domestic product by year").map((r) => Number(r[0]));
+    expect(years).toEqual([...years].sort((a, b) => a - b));
   });
 
   it("lists the 16 industries of the latest year, largest first, in a sortable table with one source", () => {

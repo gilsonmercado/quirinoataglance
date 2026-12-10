@@ -24,6 +24,11 @@ const industryRows = industries
   .sort((a, b) => (b.point?.value ?? -Infinity) - (a.point?.value ?? -Infinity));
 const industrySource = industryRows[0]?.point;
 
+// The harvest series are long: the tables start at the newest year and scroll back to the oldest.
+const harvestYears = [ECONOMY.palay, ECONOMY.corn].map((id) => series(data, place, id).map((p) => p.year));
+const longHarvest = harvestYears.some((years) => years.length > 8);
+const firstHarvestYear = Math.min(...harvestYears.flat());
+
 const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.find((i) => i.id === id)).filter(
   (i) => i !== undefined,
 );
@@ -53,6 +58,7 @@ const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.fin
 
 <section aria-labelledby="per-person-heading">
   <h2 id="per-person-heading">Per person</h2>
+  <p>The size of the economy divided by the number of people, in the money of that year.</p>
   <ChartWithTable
     title="Gross domestic product per person, by year"
     kind="line"
@@ -93,15 +99,16 @@ const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.fin
   <ChartWithTable title="Share of people below the poverty line" kind="bar" place={place} indicators={[ECONOMY.poverty]} data={data} />
   {
     latest(data, place, ECONOMY.poverty) && (
-      <p>PSA advises caution with Quirino's poverty estimates because they come from a small survey sample.</p>
+      <p>PSA advises caution with some of its earlier poverty estimates for Quirino, which are less precise.</p>
     )
   }
 </section>
 
 <section aria-labelledby="farming-heading">
   <h2 id="farming-heading">Farming</h2>
-  <ChartWithTable title="Rice (palay) harvest" kind="line" place={place} indicators={[ECONOMY.palay]} data={data} />
-  <ChartWithTable title="Corn harvest" kind="line" place={place} indicators={[ECONOMY.corn]} data={data} />
+  {longHarvest && <p>The tables list the newest year first. Scroll inside a table to see earlier years, back to {firstHarvestYear}.</p>}
+  <ChartWithTable title="Rice (palay) harvest" kind="line" place={place} indicators={[ECONOMY.palay]} data={data} newestFirst />
+  <ChartWithTable title="Corn harvest" kind="line" place={place} indicators={[ECONOMY.corn]} data={data} newestFirst />
 </section>
 
 <section aria-labelledby="local-government-heading">
@@ -116,10 +123,13 @@ const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.fin
   }
 </section>
 
-{/* Inline, so only this page carries it: a scoped style would be added to every category page.
-    Industry names are long; they wrap, so the values stay on screen on a phone. */}
-<style is:inline>
+<style is:global>
+  /* Industry names are long; they wrap, so the values stay on screen on a phone. */
   .industries .table-block tbody th {
     white-space: normal;
+  }
+  /* All industries show at once: a phone has no visible scrollbar to say that the table goes on. */
+  .industries .table-block .table-wrap {
+    max-block-size: none;
   }
 </style>

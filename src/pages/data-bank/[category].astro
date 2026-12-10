@@ -1,113 +1,20 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
-import ChartWithTable from "../../components/ChartWithTable.astro";
-import DataTable from "../../components/DataTable.astro";
-import PendingNotice from "../../components/PendingNotice.astro";
-import SourceNote from "../../components/SourceNote.astro";
-import EconomySections from "../../components/EconomySections.astro";
-import { CATEGORIES, formatValue, latest, loadData, provinceOf, series } from "../../lib/data";
+import CategoryList from "../../components/CategoryList.astro";
+import { CATEGORIES } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
-import { ECONOMY, ECONOMY_INDUSTRY_PREFIX, ON_HOLD_INDICATORS } from "../../config/shown";
 
+// The Economy page has its own file, economic.astro, so its styles are not sent with the other categories.
 export function getStaticPaths() {
-  return CATEGORIES.map((category) => ({ params: { category } }));
+  return CATEGORIES.filter((category) => category !== "economic").map((category) => ({ params: { category } }));
 }
 
 const { category } = Astro.params;
 const info = categoryInfo[category as string];
-const data = loadData();
-const place = provinceOf(data).id;
-
-// Indicators with unit "text" have no observation model yet, so they are always pending.
-const items = data.indicators
-  .filter((i) => i.category === category && !ON_HOLD_INDICATORS.includes(i.id))
-  .map((ind) => {
-    const points = series(data, place, ind.id).filter((p) => p.value !== null);
-    const hasValue = ind.unit !== "text" && points.length > 0;
-    return {
-      ind,
-      kind: !hasValue ? "pending" : points.length > 1 ? "series" : "single",
-      latest: latest(data, place, ind.id),
-    };
-  });
-const anyData = items.some((i) => i.kind !== "pending");
-// The Economy page has its own layout once it has a figure to put in it; until then it lists names like the rest.
-const economyIds: string[] = Object.values(ECONOMY);
-const economy =
-  category === "economic" &&
-  items.some((i) => i.kind !== "pending" && (economyIds.includes(i.ind.id) || i.ind.id.startsWith(ECONOMY_INDUSTRY_PREFIX)));
 ---
 
 <Base title={info.title} description={info.text}>
   <PageBanner title={info.title} lede={info.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
-
-  {
-    economy ? (
-      <EconomySections data={data} />
-    ) : (
-      <section aria-labelledby="indicators-heading">
-        <h2 id="indicators-heading">Indicators</h2>
-        {
-          !anyData ? (
-            <>
-              <PendingNotice />
-              <ul class="indicator-names">
-                {items.map((item) => (
-                  <li>{item.ind.label}: Data pending</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            items.map((item) => (
-              <div class="indicator">
-                {item.kind === "pending" && (
-                  <>
-                    <h3>{item.ind.label}</h3>
-                    <PendingNotice />
-                  </>
-                )}
-                {item.kind === "series" && (
-                  <ChartWithTable title={item.ind.label} kind="line" place={place} indicators={[item.ind.id]} data={data} />
-                )}
-                {item.kind === "single" && item.latest && (
-                  <>
-                    <h3>{item.ind.label}</h3>
-                    <DataTable
-                      caption={item.ind.label}
-                      columns={[
-                        { key: "year", label: "Year" },
-                        { key: "value", label: "Value", numeric: true },
-                      ]}
-                      rows={[{ year: item.latest.year, value: formatValue(item.latest.value, item.ind.id, data) }]}
-                    />
-                    <SourceNote
-                      source={item.latest.source}
-                      year={item.latest.year}
-                      licence={item.latest.licence}
-                      data={data}
-                    />
-                  </>
-                )}
-
-              </div>
-            ))
-          )
-        }
-      </section>
-    )
-  }
+  <CategoryList category={category as string} />
 </Base>
-
-<style>
-  .indicator {
-    margin-bottom: var(--space-8);
-  }
-  .indicator-names {
-    margin: var(--space-4) 0 0;
-    padding-left: var(--space-5);
-  }
-  .indicator h3 {
-    margin: 0 0 var(--space-3);
-  }
-</style>

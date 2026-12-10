@@ -96,9 +96,9 @@ This only affects this project folder. If you leave the placeholder, every chang
 
 ## Importing figures from PSA OpenSTAT
 
-`npm run import:openstat` fetches eleven PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`, `psa-openstat-age-2024`, `psa-openstat-age-2020`, `psa-openstat-yearbook-2007`) and never touches rows you entered by hand. It also sets `data/last-checked.txt` to today's date, but only after everything else was written. Then run `npm run check:data` and `npm run build`.
+`npm run import:openstat` fetches seventeen PSA OpenSTAT tables (eleven census tables and six on the economy, poverty and harvests) (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`, `psa-openstat-age-2024`, `psa-openstat-age-2020`, `psa-openstat-yearbook-2007`, `psa-openstat-ppa-2025`, `psa-openstat-poverty-2023`, `psa-openstat-crops`) and never touches rows you entered by hand. Do not edit those rows yourself: the next import writes them again. It also sets `data/last-checked.txt` to today's date, but only after everything else was written. Then run `npm run check:data` and `npm run build`.
 
-What it covers (figures are copied as published, except that the barangays and municipalities are counted and the age groups are added up):
+What it covers (figures are copied as published, except that the barangays and municipalities are counted, the age groups are added up, and some peso figures are turned into millions or rounded):
 
 - Population of the province for 2000, 2010, 2015, 2020 and 2024, and of the six towns for 2024.
 - Households of the province for 2020 and 2024, and of the six towns for 2024.
@@ -111,10 +111,30 @@ What it covers (figures are copied as published, except that the barangays and m
 - Age structure of the province for 2020 and 2024, as head counts: people aged under 15, 15 to 64, and 65 and over (indicators `age_under15_count`, `age_15_64_count`, `age_65plus_count`). These are household population (not total population), both sexes. The PSA tables publish five-year age groups only, so the import **sums** them (under 5, 5-9, 10-14; 15-19 to 60-64; 65-69 upwards) and says so in the source name. Sources: `psa-openstat-age-2024` and `psa-openstat-age-2020`. The import stops if the groups do not add up to the table's published total, or if that total differs from the household population in the main census table (203,530 in 2020; 210,616 in 2024; both match). No percentages are stored or computed. The indicators `age_under15_pct`, `age_15_64_pct` and `age_65plus_pct` stay defined but are on hold: they are listed in `ON_HOLD_INDICATORS` in `src/config/shown.ts`, so no page shows them and the pending report does not count them. Towns and sex are not imported.
 - Total population and number of households (2024) of each of the 132 barangays, from the same table and source as the town figures (`psa-openstat-popcen-2024`).
 - PSGC codes for the province, the six towns and the 132 barangays. It also rewrites all the barangay rows in `data/places.csv`.
+- The economy, poverty and harvest figures of the province (see below).
+
+### Economy, poverty and harvests
+
+These show on the Economy page (`/data-bank/economic`), and the size of the economy also shows on the home page. They are for the province only, not the towns.
+
+| Figure | Indicator ids | What the import does to it |
+| --- | --- | --- |
+| Size of the economy (gross domestic product), every year PSA lists, in the money of that year | `gdp_current_php` | Thousand pesos turned into million pesos, rounded to a whole number |
+| Growth from the year before, after removing price rises | `gdp_growth_pct` | Stored as published |
+| Size of the economy per person, in the money of that year | `gdp_per_person_php` | Rounded to whole pesos |
+| The 16 industries that make up the economy, newest year only | ids starting `gdp_industry_` | Thousand pesos turned into million pesos, rounded |
+| Share of people below the poverty line (2018, 2021, 2023) | `poverty_incidence_pct` | Stored as published |
+| Rice (palay) and corn harvests in metric tons, from 1987 | `palay_production_t`, `corn_production_t` | Stored as published; the year still under way is left out |
+
+For these, the import also stops, and writes nothing, if a table has a new title or unit, if a cell holds something that is neither a number nor one of PSA's blank marks, if there are not exactly 16 industries or they do not add up to the total, if the total, the per-person figure and the population do not agree with each other, or if an industry has no row in `data/indicators.csv`. Ask someone who can program to look at the message.
+
+The Economy page says "PSA advises caution with some of its earlier poverty estimates for Quirino, which are less precise." That sentence is written into the page (`src/components/EconomySections.astro`), so check it still fits when PSA publishes new poverty figures.
+
+**Still pending on the Economy page:** local government income, local government expenditure and income class. The import does not fetch them (they come from the Bureau of Local Government Finance), so the page says "Data pending".
 
 It stops with an error, and writes nothing, if there are not exactly 132 barangays, if a town's barangays do not add up to the town's population or households, if two barangays in one town would get the same web address, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (population, households and land area; it prints both numbers), if a table lists different towns, if a table's population differs from the figure already imported, or if the age groups do not add up (see above). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
 
-**Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each source name gives the table title. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
+**Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each source name gives the table title. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise. (The descriptions of the three economy sources are in `scripts/openstat-economy.ts`.)
 
 ## Barangays
 
@@ -213,7 +233,7 @@ If there is no `hero` row, the home page shows a plain orange background instead
 
 ## What is still missing
 
-Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts and the barangay population and households (above) are in. Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, and the province's economy, poverty and harvest figures (above) are in. Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 

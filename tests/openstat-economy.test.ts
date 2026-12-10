@@ -253,6 +253,25 @@ describe("economy data in the repository", () => {
       expect(of(id).at(-1)!.year, id).toBe("2025");
     }
   });
+  it("describes each source briefly, in plain words, the same in the importer and in sources.csv", () => {
+    const sources = read("sources.csv");
+    const name = (id: string) => ECONOMY_SOURCES.find((s) => s.id === id)!.name;
+    for (const s of ECONOMY_SOURCES) {
+      expect(sources.find((x) => x.id === s.id)!.name, s.id).toBe(s.name);
+      expect(s.name.length, s.id).toBeLessThanOrEqual(220);
+      expect(s.name, s.id).toMatch(/^PSA OpenSTAT, /);
+      // The page adds ", <years>" after the name.
+      expect(s.name, s.id).not.toMatch(/\.$/);
+      expect(s.name, s.id).not.toMatch(/current prices|constant|official/i);
+    }
+    expect(name(SRC_PPA)).toMatch(/Provincial Product Accounts/);
+    expect(name(SRC_PPA)).toMatch(/in the money of that year/);
+    expect(name(SRC_PPA)).toMatch(/after removing price rises/);
+    expect(name(SRC_PPA)).toMatch(/thousands of pesos into millions.*rounded/);
+    expect(name(SRC_POVERTY)).toMatch(/poverty/);
+    expect(name(SRC_CROPS)).toMatch(/rice \(palay\) and corn/);
+    expect(name(SRC_CROPS)).toMatch(/leaves out the year still under way/);
+  });
   it("lists the three sources with short names and the licence", () => {
     const sources = read("sources.csv");
     for (const s of ECONOMY_SOURCES) {

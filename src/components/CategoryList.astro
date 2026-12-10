@@ -1,0 +1,92 @@
+---
+// A Data Bank category as one list of its indicators: chart and table, table, or "Data pending" for each.
+import ChartWithTable from "./ChartWithTable.astro";
+import DataTable from "./DataTable.astro";
+import PendingNotice from "./PendingNotice.astro";
+import SourceNote from "./SourceNote.astro";
+import { formatValue, latest, loadData, provinceOf, series, type Dataset } from "../lib/data";
+import { ON_HOLD_INDICATORS } from "../config/shown";
+
+interface Props {
+  category: string;
+  data?: Dataset;
+}
+const { category, data = loadData() } = Astro.props;
+const place = provinceOf(data).id;
+
+// Indicators with unit "text" have no observation model yet, so they are always pending.
+const items = data.indicators
+  .filter((i) => i.category === category && !ON_HOLD_INDICATORS.includes(i.id))
+  .map((ind) => {
+    const points = series(data, place, ind.id).filter((p) => p.value !== null);
+    const hasValue = ind.unit !== "text" && points.length > 0;
+    return {
+      ind,
+      kind: !hasValue ? "pending" : points.length > 1 ? "series" : "single",
+      latest: latest(data, place, ind.id),
+    };
+  });
+const anyData = items.some((i) => i.kind !== "pending");
+---
+
+<section aria-labelledby="indicators-heading">
+  <h2 id="indicators-heading">Indicators</h2>
+  {
+    !anyData ? (
+      <>
+        <PendingNotice />
+        <ul class="indicator-names">
+          {items.map((item) => (
+            <li>{item.ind.label}: Data pending</li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      items.map((item) => (
+        <div class="indicator">
+          {item.kind === "pending" && (
+            <>
+              <h3>{item.ind.label}</h3>
+              <PendingNotice />
+            </>
+          )}
+          {item.kind === "series" && (
+            <ChartWithTable title={item.ind.label} kind="line" place={place} indicators={[item.ind.id]} data={data} />
+          )}
+          {item.kind === "single" && item.latest && (
+            <>
+              <h3>{item.ind.label}</h3>
+              <DataTable
+                caption={item.ind.label}
+                columns={[
+                  { key: "year", label: "Year" },
+                  { key: "value", label: "Value", numeric: true },
+                ]}
+                rows={[{ year: item.latest.year, value: formatValue(item.latest.value, item.ind.id, data) }]}
+              />
+              <SourceNote
+                source={item.latest.source}
+                year={item.latest.year}
+                licence={item.latest.licence}
+                data={data}
+              />
+            </>
+          )}
+        </div>
+      ))
+    )
+  }
+</section>
+
+<style>
+  .indicator {
+    margin-bottom: var(--space-8);
+  }
+  .indicator-names {
+    margin: var(--space-4) 0 0;
+    padding-left: var(--space-5);
+  }
+  .indicator h3 {
+    margin: 0 0 var(--space-3);
+  }
+</style>

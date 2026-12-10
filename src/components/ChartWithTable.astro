@@ -10,8 +10,10 @@ interface Props {
   place: string;
   indicators: string[];
   data?: Dataset;
+  // Table only: list the newest year first. The chart always runs from oldest to newest.
+  newestFirst?: boolean;
 }
-const { title, kind, place, indicators, data = loadData() } = Astro.props;
+const { title, kind, place, indicators, data = loadData(), newestFirst = false } = Astro.props;
 
 const all = indicators.map((id) => ({
   id,
@@ -25,7 +27,7 @@ const columns = [
   { key: "year", label: "Year" },
   ...all.map((s) => ({ key: s.id, label: s.label, numeric: true })),
 ];
-const rows = years.map((y) => ({
+const rows = (newestFirst ? [...years].reverse() : years).map((y) => ({
   year: y,
   ...Object.fromEntries(all.map((s) => [s.id, formatValue(valueAt(s, y), s.id, data)])),
 }));

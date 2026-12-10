@@ -9,15 +9,15 @@ export const SRC_CROPS = "psa-openstat-crops";
 export const ECONOMY_SOURCES = [
   {
     id: SRC_PPA,
-    name: 'PSA OpenSTAT, Provincial Product Accounts, tables "Gross Domestic Product by Province and HUC", "Gross Domestic Product by Province and HUC, Growth Rates", "Per Capita Gross Domestic Product by Province and HUC" and "Gross Domestic Product by Industry, Province and HUC". Size of the economy, per person and by industry are at current prices; growth is at constant 2018 prices, as published. This site converted thousand pesos to million pesos (size and industries) and rounded them and the pesos per person to whole numbers',
+    name: "PSA OpenSTAT, Provincial Product Accounts: pesos are in the money of that year, and growth is after removing price rises. This site turned thousands of pesos into millions and rounded the money figures to whole numbers",
   },
   {
     id: SRC_POVERTY,
-    name: 'PSA OpenSTAT, table "Annual Per Capita Poverty Threshold and Poverty Incidence Among Population with Measures of Precision, by Region and Province: 2018, 2021, and 2023". Poverty incidence among population, as published. PSA\'s footnotes on Quirino advise caution: the 2015 estimate rests on a very small sample, and the 2015 and 2018 estimates have a coefficient of variation above 20%',
+    name: "PSA OpenSTAT, poverty statistics by province: the share of people below the poverty line, as published",
   },
   {
     id: SRC_CROPS,
-    name: 'PSA OpenSTAT, table "Palay and Corn: Volume of Production in Metric Tons by Ecosystem/Croptype, Quarter, Semester, Region and Province". Annual palay and corn production in metric tons, as published; this site leaves out the year still under way',
+    name: "PSA OpenSTAT, rice (palay) and corn harvests in metric tons, as published. This site leaves out the year still under way",
   },
 ];
 

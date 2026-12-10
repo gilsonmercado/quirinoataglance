@@ -14,7 +14,9 @@ of guessing.
 - **Home** – a photo of the province, four topic tiles (People, Land & Maps,
   Economy, Towns & Barangays), key figures and search.
 - **Data Bank** – figures by category (social, economic, environmental,
-  institutional, infrastructure, other), read-only.
+  institutional, infrastructure, other), read-only. The Economy page shows the
+  size and growth of the province's economy, its industries, poverty, and the
+  rice and corn harvests; local government money is still pending.
 - **Atlas** – a map of the six municipalities, coloured by population, density
   or growth, and a barangay map that shows one town at a time, coloured by
   population. The shapes are a guide, not legal boundaries.
@@ -54,7 +56,8 @@ An empty value is shown as "Data pending". Rates are stored as published and
 never calculated here. A few figures are worked out from PSA's numbers instead
 of copied: the number of barangays and municipalities (counted from PSA's
 list), the three age groups (added up from PSA's five-year groups) and each
-barangay's share of its town's population.
+barangay's share of its town's population. Some peso figures on the economy are
+turned from thousands into millions or rounded to whole numbers.
 
 Charts and tables are not downloadable. Charts always have a table next to
 them, and text and tables work without JavaScript.
@@ -76,7 +79,7 @@ npm run preview    # serve the built site
 | --- | --- |
 | `npm run check:data` | validates every CSV in `data/` (the build runs this first) |
 | `npm run report:pending` | lists the figures the site shows that are still missing |
-| `npm run import:openstat` | re-imports census figures from PSA OpenSTAT, barangays included |
+| `npm run import:openstat` | re-imports census (barangays included), economy, poverty and harvest figures from PSA OpenSTAT |
 | `npm run build:barangay-boundaries -- <file>` | rebuilds the barangay map shapes from a downloaded boundary file ([how](docs/UPDATING.md#rebuild-the-barangay-map-shapes)) |
 | `npm test` | unit and page tests |
 | `npm run test:launch` | browser checks: accessibility, links, page weight |
@@ -89,8 +92,8 @@ add a figure, how to re-run the import, and what is still missing.
 
 ## Data and credits
 
-- Census figures come from the Philippine Statistics Authority (PSA) OpenSTAT
-  portal. The portal states no licence, so rows are recorded as
+- Census, economy, poverty and harvest figures come from the Philippine
+  Statistics Authority (PSA) OpenSTAT portal. The portal states no licence, so rows are recorded as
   "No licence stated by PSA; attributed to PSA". Check PSA's terms of use
   before reusing the data.
 - Municipal boundary shapes: geoBoundaries gbOpen PHL ADM3 (2020),
