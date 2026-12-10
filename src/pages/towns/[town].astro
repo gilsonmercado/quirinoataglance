@@ -8,7 +8,7 @@ import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { barangayRow, barangaysOf, censusOf, shareOfTown } from "../../lib/barangays";
 import { loadData } from "../../lib/data";
-import { TOWN } from "../../config/shown";
+import { TOWN, VITAL } from "../../config/shown";
 
 export function getStaticPaths() {
   return loadData()
@@ -94,6 +94,15 @@ const columns = [
       <KeyFigure label="Land area" place={town as string} indicator={TOWN.area} data={data} />
       <KeyFigure label="People per square kilometre" place={town as string} indicator={TOWN.density} data={data} />
     </div>
+  </section>
+
+  <section aria-labelledby="vital-heading">
+    <h2 id="vital-heading">Births and deaths</h2>
+    <div class="figures">
+      <KeyFigure label="Births" place={town as string} indicator={VITAL.births} data={data} />
+      <KeyFigure label="Deaths" place={town as string} indicator={VITAL.deaths} data={data} />
+    </div>
+    <p>Registered births and deaths; the latest year can still rise as late registrations come in.</p>
   </section>
 </Base>
 

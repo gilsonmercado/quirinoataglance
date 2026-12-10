@@ -10,13 +10,15 @@ import { ON_HOLD_INDICATORS } from "../config/shown";
 interface Props {
   category: string;
   data?: Dataset;
+  // Indicators a page shows elsewhere in its own layout.
+  exclude?: string[];
 }
-const { category, data = loadData() } = Astro.props;
+const { category, data = loadData(), exclude = [] } = Astro.props;
 const place = provinceOf(data).id;
 
 // Indicators with unit "text" have no observation model yet, so they are always pending.
 const items = data.indicators
-  .filter((i) => i.category === category && !ON_HOLD_INDICATORS.includes(i.id))
+  .filter((i) => i.category === category && !ON_HOLD_INDICATORS.includes(i.id) && !exclude.includes(i.id))
   .map((ind) => {
     const points = series(data, place, ind.id).filter((p) => p.value !== null);
     const hasValue = ind.unit !== "text" && points.length > 0;

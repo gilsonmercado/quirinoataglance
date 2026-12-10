@@ -305,6 +305,7 @@ describe("section headings are unchanged by the page banner", () => {
         "Census history",
         "Share of Quirino",
         "Land and density",
+        "Births and deaths",
       ]);
       expect(page("dist", `towns/${s}`).querySelector(".page-banner h1")?.textContent).toBe(names[s]);
     }

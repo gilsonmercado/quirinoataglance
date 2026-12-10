@@ -13,7 +13,7 @@ describe("report:pending", () => {
   it("counts only pairs a page shows: province for every indicator, towns for the town page indicators", () => {
     const r = pendingReport(wide);
     const towns = wide.places.filter((p) => p.type === "municipality").length;
-    expect(r.total).toBe(wide.indicators.length + towns * TOWN_INDICATORS.length);
+    expect(r.total).toBe(wide.indicators.length + towns * TOWN_INDICATORS.filter((id) => wide.indicators.some((i) => i.id === id)).length);
     expect(r.total).toBeLessThan(wide.places.length * wide.indicators.length);
     expect(shownPairs(wide)).toHaveLength(r.total);
   });

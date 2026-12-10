@@ -253,3 +253,26 @@ describe("page banners and footer credits (every built page)", () => {
     expect([...d.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(["Search the site", "Results"]);
   });
 });
+
+describe("births and deaths on each town page (real data)", () => {
+  const data = loadData("data");
+  const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+  for (const town of data.places.filter((p) => p.type === "municipality")) {
+    it(`${town.name} shows its own births and deaths with source and year`, () => {
+      const page = new JSDOM(readFileSync(`dist/towns/${town.id}/index.html`, "utf8")).window.document;
+      const section = [...page.querySelectorAll("main > section")].find((s) => s.querySelector("h2")?.textContent === "Births and deaths")!;
+      expect(section).toBeDefined();
+      const figures = [...section.querySelectorAll(".key-figure")];
+      expect(figures.map((f) => f.querySelector(".label")!.textContent)).toEqual(["Births", "Deaths"]);
+      ["births_registered", "deaths_registered"].forEach((id, i) => {
+        const point = latest(data, town.id, id)!;
+        expect(squash(figures[i].querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data));
+        expect(figures[i].querySelector(".year")!.textContent).toBe(String(point.year));
+        expect(figures[i].querySelector(".source-note")!.textContent).toContain(String(point.year));
+      });
+      expect([...section.querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
+        "Registered births and deaths; the latest year can still rise as late registrations come in.",
+      );
+    });
+  }
+});

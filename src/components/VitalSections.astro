@@ -1,0 +1,77 @@
+---
+// Births and deaths on the People page (/data-bank/social). Which indicators it shows is set in config/shown.ts.
+import KeyFigure from "./KeyFigure.astro";
+import ChartWithTable from "./ChartWithTable.astro";
+import DataTable from "./DataTable.astro";
+import PendingNotice from "./PendingNotice.astro";
+import SourceNote from "./SourceNote.astro";
+import { VITAL } from "../config/shown";
+import { formatValue, loadData, provinceOf, series, type Dataset } from "../lib/data";
+
+interface Props {
+  data?: Dataset;
+}
+const { data = loadData() } = Astro.props;
+const place = provinceOf(data).id;
+
+// The town table shows one year: the newest that any town has a births or deaths figure for. Towns in name order.
+const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
+const ids = [VITAL.births, VITAL.deaths, VITAL.infant, VITAL.maternal];
+const townYears = towns.flatMap((t) =>
+  ids.flatMap((id) => series(data, t.id, id).filter((p) => p.value !== null).map((p) => p.year)),
+);
+const townYear = townYears.length ? Math.max(...townYears) : null;
+const pointOf = (town: string, id: string) => series(data, town, id).find((p) => p.year === townYear && p.value !== null);
+const rows = towns.map((t) => ({
+  town: t.name,
+  births: formatValue(pointOf(t.id, VITAL.births)?.value ?? null, VITAL.births, data).replace(" persons", ""),
+  deaths: formatValue(pointOf(t.id, VITAL.deaths)?.value ?? null, VITAL.deaths, data).replace(" persons", ""),
+  infant: formatValue(pointOf(t.id, VITAL.infant)?.value ?? null, VITAL.infant, data).replace(" persons", ""),
+  maternal: formatValue(pointOf(t.id, VITAL.maternal)?.value ?? null, VITAL.maternal, data).replace(" persons", ""),
+}));
+// Births come from one PSA table and deaths from another, so each source in the town table is credited once.
+const credits = [
+  ...new Map(
+    towns.flatMap((t) =>
+      ids.flatMap((id) => {
+        const p = pointOf(t.id, id);
+        return p ? [[p.source, p] as const] : [];
+      }),
+    ),
+  ).values(),
+];
+---
+
+<section aria-labelledby="vital-heading">
+  <h2 id="vital-heading">Births and deaths</h2>
+  <div class="figures">
+    <KeyFigure label="Births" place={place} indicator={VITAL.births} data={data} />
+    <KeyFigure label="Deaths" place={place} indicator={VITAL.deaths} data={data} />
+    <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} />
+  </div>
+  <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
+  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} />
+  {
+    townYear !== null ? (
+      <>
+        <DataTable
+          caption={`Births and deaths by town, ${townYear}`}
+          columns={[
+            { key: "town", label: "Town" },
+            { key: "births", label: "Births", numeric: true },
+            { key: "deaths", label: "Deaths", numeric: true },
+            { key: "infant", label: "Infant deaths", numeric: true },
+            { key: "maternal", label: "Maternal deaths", numeric: true },
+          ]}
+          rows={rows}
+          sortable
+        />
+        {credits.map((p) => (
+          <SourceNote source={p.source} year={townYear} licence={p.licence} data={data} />
+        ))}
+      </>
+    ) : (
+      <PendingNotice />
+    )
+  }
+</section>

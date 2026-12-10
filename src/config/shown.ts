@@ -1,7 +1,17 @@
 // Which indicators each page shows. Pages and the pending report both read from here,
 // so the report never asks for a figure the site would not display.
 
-// The indicators on every town page (key figures and charts).
+// What the births and deaths sections show: the province on the People page, and every town in its town table
+// (the town page itself shows births and deaths only).
+export const VITAL = {
+  births: "births_registered",
+  deaths: "deaths_registered",
+  infant: "infant_deaths_registered",
+  maternal: "maternal_deaths_registered",
+} as const;
+export const VITAL_INDICATORS: string[] = Object.values(VITAL);
+
+// The indicators on every town page (key figures and charts), and the births and deaths in the People page table.
 export const TOWN = {
   population: "population",
   growth: "population_growth_pa",
@@ -9,7 +19,7 @@ export const TOWN = {
   area: "land_area_km2",
   density: "density_per_km2",
 } as const;
-export const TOWN_INDICATORS: string[] = Object.values(TOWN);
+export const TOWN_INDICATORS: string[] = [...Object.values(TOWN), ...VITAL_INDICATORS];
 
 // Columns of the Towns index table (a subset of the town page figures).
 export const TOWN_TABLE_INDICATORS: string[] = [TOWN.population, TOWN.share, TOWN.growth, TOWN.area];
