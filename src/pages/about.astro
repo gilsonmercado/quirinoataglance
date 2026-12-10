@@ -1,11 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import { site } from "../config/site";
 ---
 
 <Base title="About">
-  <h1>About {site.name}</h1>
-  <p class="intro">{site.disclaimer}</p>
+  <PageBanner title={`About ${site.name}`} lede={site.disclaimer} />
 
   <section aria-labelledby="purpose-heading">
     <h2 id="purpose-heading">What this site is for</h2>

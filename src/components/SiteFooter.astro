@@ -10,7 +10,7 @@ const lastChecked = formatLongDate(loadLastChecked());
   <div class="inner">
     <p class="name"><LogoMark /><span>{site.name}</span></p>
     <p class="disclaimer">{site.disclaimer}</p>
-    <p class="checked">Figures last checked on {lastChecked}</p>
+    <p class="checked">Figures last checked on {lastChecked}. <a href="/sources#photo-credits">Photo credits</a></p>
   </div>
 </footer>
 
@@ -44,5 +44,11 @@ const lastChecked = formatLongDate(loadLastChecked());
     margin: var(--space-2) 0 0;
     font-size: var(--text-sm);
     color: var(--color-on-dark-muted);
+  }
+  .checked a {
+    color: inherit;
+  }
+  .checked a:focus-visible {
+    outline-color: var(--color-focus-on-dark);
   }
 </style>

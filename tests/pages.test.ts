@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
 
@@ -167,5 +167,70 @@ describe("licence, last-checked date and about notes (built pages)", () => {
     expect(t).toMatch(/no analytics, cookies or tracking/i);
     expect(t).toMatch(/one person/i);
     expect(d.querySelector('main a[href="/sources#content-use"]')).not.toBeNull();
+  });
+});
+
+describe("page banners and footer credits (every built page)", () => {
+  const files = readdirSync("dist", { recursive: true })
+    .map((f) => String(f).replaceAll("\\", "/"))
+    .filter((f) => f.endsWith(".html") && !f.startsWith("pagefind/"));
+  const pages = files.map((f) => [f, new JSDOM(readFileSync(`dist/${f}`, "utf8")).window.document] as const);
+
+  it("finds all the built pages", () => {
+    expect(files.length).toBeGreaterThanOrEqual(22);
+  });
+
+  it("each page has exactly one h1, inside .page-banner in main; the homepage keeps its hero instead", () => {
+    for (const [f, d] of pages) {
+      expect(d.querySelectorAll("h1"), f).toHaveLength(1);
+      if (f === "index.html") {
+        expect(d.querySelector(".page-banner"), f).toBeNull();
+      } else {
+        expect(d.querySelectorAll(".page-banner"), f).toHaveLength(1);
+        expect(d.querySelector("main > .page-banner:first-child h1"), f).not.toBeNull();
+        expect(d.querySelector(".hero, .tile-band"), f).toBeNull();
+      }
+    }
+  });
+
+  it("each page has one header and one footer, from Base, and the footer links to the photo credits", () => {
+    for (const [f, d] of pages) {
+      expect(d.querySelectorAll("header"), f).toHaveLength(1);
+      expect(d.querySelectorAll("footer"), f).toHaveLength(1);
+      expect(d.querySelector('footer a[href="/sources#photo-credits"]')?.textContent, f).toBe("Photo credits");
+    }
+  });
+
+  it("no page source declares its own h1, header or footer, or repeats Base's shared CSS", () => {
+    const sources = readdirSync("src/pages", { recursive: true })
+      .map((f) => String(f).replaceAll("\\", "/"))
+      .filter((f) => f.endsWith(".astro"));
+    for (const f of sources) {
+      const src = readFileSync(`src/pages/${f}`, "utf8");
+      expect(src, f).not.toMatch(/<(h1|header|footer)\b|SiteHeader|SiteFooter/);
+      const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "";
+      expect(css, f).not.toMatch(/\.(page-banner|intro|entries|figures|notes|search-form|search-row|btn)(?![\w-])/);
+      if (f !== "index.astro") expect(src, f).toContain("<PageBanner");
+    }
+  });
+
+  it("breadcrumbs sit in the banner, once, on category and town pages only", () => {
+    for (const [f, d] of pages) {
+      const parent = f.match(/^(data-bank|towns)\/[^/]+\/index\.html$/)?.[1];
+      const crumbs = d.querySelectorAll('nav[aria-label="Breadcrumb"]');
+      expect(crumbs, f).toHaveLength(parent ? 1 : 0);
+      if (!parent) continue;
+      expect(d.querySelector(`.page-banner nav[aria-label="Breadcrumb"] a[href="/${parent}"]`)?.textContent, f).toBe(
+        parent === "towns" ? "All towns" : "All categories",
+      );
+      expect([...d.querySelectorAll("main a")].filter((a) => a.getAttribute("href") === `/${parent}`), f).toHaveLength(1);
+    }
+  });
+
+  it("Search keeps its title indexable and its lede out of the index", () => {
+    const d = pages.find(([f]) => f === "search/index.html")![1];
+    expect(d.querySelector(".page-banner h1")?.closest("[data-pagefind-ignore]")).toBeNull();
+    expect(d.querySelector(".page-banner .intro")?.hasAttribute("data-pagefind-ignore")).toBe(true);
+    expect([...d.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(["Search the site", "Results"]);
   });
 });

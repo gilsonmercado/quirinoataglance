@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import PhotoCredit from "../components/PhotoCredit.astro";
 import { formatLongDate, loadData, loadLastChecked } from "../lib/data";
 
@@ -20,8 +21,7 @@ const software = [
 ---
 
 <Base title="Sources">
-  <h1>Sources</h1>
-  <p class="intro">Where the data on this site comes from, with each source's licence.</p>
+  <PageBanner title="Sources" lede="Where the data on this site comes from, with each source's licence." />
   <p class="checked">Figures last checked on {lastChecked}</p>
 
   <section aria-labelledby="sources-heading">

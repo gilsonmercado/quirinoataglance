@@ -1,13 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import { loadDocuments } from "../lib/data";
 
 const documents = loadDocuments();
 ---
 
 <Base title="Plans & Reports">
-  <h1>Plans &amp; Reports</h1>
-  <p class="intro">Planning documents and reports about Quirino, linked to where they are published.</p>
+  <PageBanner
+    title="Plans & Reports"
+    lede="Planning documents and reports about Quirino, linked to where they are published."
+  />
 
   <section aria-labelledby="documents-heading">
     <h2 id="documents-heading">Documents</h2>

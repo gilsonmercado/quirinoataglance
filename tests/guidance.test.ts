@@ -113,7 +113,7 @@ describe("navbar", () => {
   const expected = [...flatLinks(buildNav(site.nav, loadData())).map((l) => l.href), site.searchHref, site.cta.href];
   it("every menu link is in the built header of every page checked", () => {
     for (const f of ["dist/index.html", "dist/data-bank/index.html", "dist/towns/aglipay/index.html", "dist/search/index.html", "dist/about/index.html"]) {
-      const hrefs = [...dom(f).querySelectorAll("nav a")].map((a) => a.getAttribute("href"));
+      const hrefs = [...dom(f).querySelectorAll("header nav a")].map((a) => a.getAttribute("href"));
       expect(hrefs, f).toEqual(expected);
     }
   });

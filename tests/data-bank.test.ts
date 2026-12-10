@@ -157,3 +157,15 @@ describe("page CSS", () => {
     }
   });
 });
+
+describe("section headings are unchanged by the page banner", () => {
+  it("Data Bank and every category", () => {
+    const check = (path: string, sections: string[]) => {
+      const doc = page("dist", path);
+      expect(doc.querySelector(".page-banner h1"), path).not.toBeNull();
+      expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent), path).toEqual(sections);
+    };
+    check("data-bank", ["Categories"]);
+    for (const c of CATEGORIES) check(`data-bank/${c}`, ["Indicators"]);
+  });
+});

@@ -1,12 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import { site } from "../config/site";
 
 const email = site.contact?.email;
 ---
 
 <Base title="Contact">
-  <h1>Contact</h1>
+  <PageBanner title="Contact" />
 
   <section aria-labelledby="contact-heading">
     <h2 id="contact-heading">Get in touch</h2>

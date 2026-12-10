@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
 import { CATEGORIES, loadData } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
 import { ON_HOLD_INDICATORS } from "../../config/shown";
@@ -12,10 +13,10 @@ const entries = CATEGORIES.map((slug) => {
 ---
 
 <Base title="Data Bank" description="Figures on people, land and climate, the economy, government and public places, each with its source.">
-  <h1>Data Bank</h1>
-  <p class="intro">
-    Every figure here is shown with its source and year. Where a figure has not been collected yet, the page says so.
-  </p>
+  <PageBanner
+    title="Data Bank"
+    lede="Every figure here is shown with its source and year. Where a figure has not been collected yet, the page says so."
+  />
 
   <section aria-labelledby="categories-heading">
     <h2 id="categories-heading">Categories</h2>

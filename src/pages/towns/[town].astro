@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
 import KeyFigure from "../../components/KeyFigure.astro";
 import ChartWithTable from "../../components/ChartWithTable.astro";
 import { loadData } from "../../lib/data";
@@ -18,8 +19,11 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
 ---
 
 <Base title={name} description={`Population, land and density figures for ${name}, with sources.`}>
-  <h1>{name}</h1>
-  <p class="intro">Population, land and density figures for {name}, each with its source.</p>
+  <PageBanner
+    title={name}
+    lede={`Population, land and density figures for ${name}, each with its source.`}
+    crumbs={[{ label: "All towns", href: "/towns" }]}
+  />
 
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
@@ -52,8 +56,6 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
       <KeyFigure label="People per square kilometre" place={town as string} indicator={TOWN.density} data={data} />
     </div>
   </section>
-
-  <p><a href="/towns">All towns</a></p>
 </Base>
 
 

@@ -179,3 +179,15 @@ describe("page CSS and script", () => {
     }
   });
 });
+
+describe("section headings are unchanged by the page banner", () => {
+  it("Atlas", () => {
+    const doc = page("dist");
+    expect(doc.querySelector(".page-banner h1")?.textContent).toBe("Atlas");
+    expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual([
+      "Map",
+      "Figures by municipality",
+      "About the boundaries",
+    ]);
+  });
+});

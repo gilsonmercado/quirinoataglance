@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
 import DataTable from "../../components/DataTable.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { formatValue, latest, loadData } from "../../lib/data";
@@ -39,8 +40,7 @@ const notes = towns.flatMap((t) =>
 ---
 
 <Base title="Towns" description="Facts for each municipality of the province, in one place.">
-  <h1>Towns</h1>
-  <p class="intro">Choose a municipality to see its people, land and density, each with its source.</p>
+  <PageBanner title="Towns" lede="Choose a municipality to see its people, land and density, each with its source." />
 
   <section aria-labelledby="list-heading">
     <h2 id="list-heading">Municipalities</h2>

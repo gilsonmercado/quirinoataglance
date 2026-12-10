@@ -214,3 +214,15 @@ describe("town pages CSS", () => {
     }
   });
 });
+
+describe("section headings are unchanged by the page banner", () => {
+  const headings = (path: string) => [...page("dist", path).querySelectorAll("main h2")].map((h) => h.textContent);
+  it("Towns and every town", () => {
+    expect(headings("towns")).toEqual(["Municipalities", "Compare the municipalities"]);
+    expect(page("dist", "towns").querySelector(".page-banner h1")?.textContent).toBe("Towns");
+    for (const s of SLUGS) {
+      expect(headings(`towns/${s}`), s).toEqual(["Key figures", "Census history", "Share of Quirino", "Land and density"]);
+      expect(page("dist", `towns/${s}`).querySelector(".page-banner h1")?.textContent).toBe(names[s]);
+    }
+  });
+});

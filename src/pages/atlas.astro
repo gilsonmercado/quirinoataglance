@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import DataTable from "../components/DataTable.astro";
 import SourceNote from "../components/SourceNote.astro";
 import { formatValue, latest, loadData } from "../lib/data";
@@ -48,8 +49,7 @@ const spec = {
 ---
 
 <Base title="Atlas" description="The municipalities of the province on a map, coloured by population, density or growth.">
-  <h1>Atlas</h1>
-  <p class="intro">See how the municipalities compare. The table lists the same figures as the map.</p>
+  <PageBanner title="Atlas" lede="See how the municipalities compare. The table lists the same figures as the map." />
 
   <section aria-labelledby="map-heading" data-atlas={JSON.stringify(spec)}>
     <h2 id="map-heading">Map</h2>

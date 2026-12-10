@@ -166,3 +166,20 @@ describe("glossary term weight", () => {
     expect(css).toMatch(/\.entry dt\s*\{[^}]*font-weight:\s*(bold|\d{3}|var\()/);
   });
 });
+
+describe("section headings are unchanged by the page banner", () => {
+  const want: Record<string, [string, string[]]> = {
+    about: [`About ${site.name}`, ["What this site is for", "Data pending", "Good to know", "Where to look next"]],
+    sources: ["Sources", ["Data sources", "Photo credits", "Using this site's content", "Software credits"]],
+    glossary: ["Glossary", ["Terms"]],
+    "plans-and-reports": ["Plans & Reports", ["Documents"]],
+    contact: ["Contact", ["Get in touch"]],
+  };
+  for (const [name, [title, sections]] of Object.entries(want)) {
+    it(name, () => {
+      const d = page("dist", name);
+      expect(d.querySelector(".page-banner h1")?.textContent).toBe(title);
+      expect([...d.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(sections);
+    });
+  }
+});

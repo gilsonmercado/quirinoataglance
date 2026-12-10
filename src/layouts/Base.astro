@@ -36,7 +36,7 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 <style is:global>
   /*
    * The shared layer: page chrome, typography and the few classes more than one page uses
-   * (.intro, .entries, .notes, .search-form, .btn). Pages and components add only what is theirs.
+   * (.page-banner, .intro, .entries, .notes, .search-form, .btn). Pages and components add only what is theirs.
    */
   *,
   *::before,
@@ -75,9 +75,8 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     text-wrap: balance;
   }
   h1 {
-    margin: 0 0 var(--space-3);
+    margin: 0;
     font-size: var(--text-4xl);
-    font-weight: var(--weight-bold);
   }
   h2 {
     font-size: var(--text-2xl);
@@ -122,12 +121,28 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     transform: none;
   }
 
-  /* Lead paragraph under a page title */
+  /* Title band of every inner page (PageBanner): breadcrumbs, h1 and lead paragraph */
+  .page-banner {
+    padding: var(--space-5);
+    color: var(--banner-fg);
+    background: var(--banner-bg);
+    border-radius: var(--radius-lg);
+  }
+  .page-banner * {
+    color: inherit;
+  }
+  .page-banner ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
   .intro {
-    margin: 0;
+    margin: var(--space-2) 0 0;
     max-width: var(--measure);
     font-size: var(--text-lg);
-    color: var(--color-text-muted);
   }
 
   /* Card grid: sources, plans, towns, data bank categories, home entries, search results */

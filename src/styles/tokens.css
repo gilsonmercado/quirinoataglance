@@ -120,8 +120,9 @@
   --tile-economy-fg: var(--color-white);
   --tile-towns-bg: var(--color-gold-100);
   --tile-towns-fg: var(--color-gold-900);
-  --banner-bg: var(--color-gold-50);
-  --banner-fg: var(--color-gold-900);
+  /* Inner-page title band: light logo orange with dark text, so the default focus ring still reads on it. */
+  --banner-bg: var(--color-accent-100);
+  --banner-fg: var(--color-accent-900);
   --hero-overlay: var(--color-gold-900);
   --hero-fallback-bg: var(--color-accent-600);
 

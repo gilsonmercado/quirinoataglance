@@ -98,7 +98,8 @@ describe("text contrast (4.5:1)", () => {
     ["--tile-land-fg", "--tile-land-bg"],
     ["--tile-economy-fg", "--tile-economy-bg"],
     ["--tile-towns-fg", "--tile-towns-bg"],
-    ["--banner-fg", "--banner-bg"],
+    ["--banner-fg", "--banner-bg"], // banner title, lede and breadcrumb links
+    ["--color-link-hover", "--banner-bg"], // hovered breadcrumb
     ["--color-white", "--hero-overlay"], // hero text; overlay treated as opaque worst case
     ["--color-white", "--hero-fallback-bg"],
   ];
@@ -116,6 +117,7 @@ describe("UI component and graphic contrast (3:1)", () => {
     ["--color-focus", "--color-surface"],
     ["--color-focus-on-dark", "--color-dark"],
     ["--color-focus-on-dark", "--color-hero-start"],
+    ["--color-focus", "--banner-bg"],
     ["--color-border-control", "--color-bg"],
     ["--color-border-control", "--color-surface"],
     ["--color-brand", "--color-bg"],
@@ -138,6 +140,10 @@ describe("orange theme tokens", () => {
   });
   it("--brand, --brand-strong, --on-brand and --link alias the semantic colours", () => {
     for (const n of ["brand", "brand-strong", "on-brand", "link"]) expect(tokens.get(`--${n}`)).toBe(`var(--color-${n})`);
+  });
+  it("the page banner is orange (accent ramp), background and text", () => {
+    expect(accentStep("--banner-bg")).not.toBeNaN();
+    expect(accentStep("--banner-fg")).not.toBeNaN();
   });
   it("economy tile is distinct from brand-strong by at least one ramp step", () => {
     expect(tokens.get("--tile-economy-bg")).not.toBe(tokens.get("--brand-strong"));

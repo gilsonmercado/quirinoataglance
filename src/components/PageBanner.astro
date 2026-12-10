@@ -1,0 +1,35 @@
+---
+// The title band of every inner page; it holds the page's only h1. Styled by .page-banner in Base.
+interface Props {
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href: string }[];
+  /** Keep the lede out of the search index (the title is always indexed). */
+  ignoreLede?: boolean;
+}
+const { title, lede, crumbs, ignoreLede } = Astro.props;
+---
+
+<div class="page-banner">
+  {
+    crumbs && (
+      <nav aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c) => (
+            <li>
+              <a href={c.href}>{c.label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <h1>{title}</h1>
+  {
+    lede && (
+      <p class="intro" data-pagefind-ignore={ignoreLede ? "" : undefined}>
+        {lede}
+      </p>
+    )
+  }
+</div>

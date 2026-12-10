@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
 import { site } from "../config/site";
 
 const fallbackLinks = [
@@ -10,8 +11,7 @@ const fallbackLinks = [
 ---
 
 <Base title="Search" description={`Search ${site.name} for a topic, town or figure.`}>
-  <h1>Search</h1>
-  <p class="intro" data-pagefind-ignore>Find a topic, town or figure across the site.</p>
+  <PageBanner title="Search" lede="Find a topic, town or figure across the site." ignoreLede />
 
   <section aria-labelledby="search-form-heading" data-pagefind-ignore>
     <h2 id="search-form-heading">Search the site</h2>
