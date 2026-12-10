@@ -41,6 +41,7 @@ Rules:
 - `indicators.csv`: what is measured (`id`, `category`, `label`, `unit`, `decimals`, `glossary_id`). `category` is one of economic, social, infrastructure, environmental, institutional, other.
 - `sources.csv`: every source used (`id`, `name`, `url`, `licence`, and an optional `short_name`). **To add a source:** add one row, with a short `id` (letters, numbers, dashes), the name people would recognise, the web address, and the licence. `short_name` is an optional one-line label such as "PSA OpenSTAT, 2024 census". Figure cards show it as "Source: <short name> · <year>", linked to this source on the Sources page, where the full name and licence stay. Without it the cards show the full `name`. Tables and charts always show the full name. `npm run check:data` rejects a `short_name` that spans more than one line. The importer fills it for its own rows.
 - `documents.csv`: the Plans & Reports page (`title`, `year`, `url`, `description`). **To add a document:** add one row with a link to where the document is published. The site links to it; it does not copy it.
+- `images.csv`: the photos and their credits. See "Add or replace the home page photo" below.
 - `glossary.csv`: plain-language definitions (`id`, `term`, `definition`). **To add a glossary term:** add a row. If it explains an indicator, put the same `id` in that indicator's `glossary_id` column in `indicators.csv`.
 
 ### last-checked.txt (the "last checked" date)
@@ -116,16 +117,58 @@ It stops with an error, and writes nothing, if a value is not a whole number, if
 
 ## Add or replace the home page photo
 
-The photo shown at the top of the home page comes from `data/images.csv` and the file in `src/assets/photos/`. Only photos with a free licence are allowed: **CC BY, CC BY-SA, CC0 or Public domain** (a version number may follow, and "IGO" after it). Anything marked NC, ND, "Fair use" or "All rights reserved" is refused by the check.
+The large photo at the top of the home page is the file named in the `hero` row of `data/images.csv`. The file itself is in `src/assets/photos/`.
 
-1. Find a landscape photo on Wikimedia Commons (at least 1600 px wide, with a calm area for the title). Note its file name, for example `File:Quirino 1.jpg`.
-2. Run (from the project folder):
-   `npx tsx scripts/fetch-commons-image.ts "File:Quirino 1.jpg" hero hero-river.jpg "Short description"`
-   The last text is the picture description for screen readers. Leave it empty (`""`) if the photo is only decoration.
-3. The script checks the licence, downloads a 1920 px wide copy into `src/assets/photos/`, and adds the credit row (author, licence, licence link, source link) to `data/images.csv`. To replace a photo, delete the old row and file first, or change the row by hand.
-4. Run `npm run check:data`. It must print "Data OK". The credit then appears under the photo and on the Sources page.
+### Which licences are allowed
 
-To list the files in a Commons category: `npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"`.
+Only photos that anyone may reuse: **CC BY**, **CC BY-SA**, **CC0** or **Public domain**. Write the licence exactly like these examples: `CC BY 4.0`, `CC BY-SA 4.0`, `CC BY 3.0 IGO`, `CC0`, `Public domain`. CC BY and CC BY-SA need the version number. Anything marked NC (non-commercial) or ND (no changes), "Fair use" or "All rights reserved" is refused. A photo you found on a website or on social media is not free just because you can download it.
+
+### The columns of images.csv
+
+| Column | What to put | Required |
+| --- | --- | --- |
+| `id` | What the photo is for. The home page photo is `hero`. Use each id once: if two rows say `hero`, only the first is shown | Yes, for the photo to be used |
+| `file` | The file name only, such as `hero-river.jpg`, with no folder. The file must be in `src/assets/photos/` | Yes |
+| `title` | The photo's title, shown in the credit | No, but the credit reads oddly without it |
+| `author` | Who took it, shown in the credit | Yes |
+| `licence` | One of the licences above | Yes |
+| `licence_url` | The web address of the licence, starting with `http://` or `https://` | Yes |
+| `source_url` | The web address of the page where the photo came from | Yes |
+| `alt` | A short description for people who cannot see the photo. Leave it empty if the photo is only decoration | No |
+
+If a value contains a comma, put double quotes around it (Excel does this for you).
+
+### Replace it with a photo from Wikimedia Commons
+
+1. Find a wide (landscape) photo on https://commons.wikimedia.org, at least 1600 pixels wide. Note its file name, which starts with `File:`, for example `File:Quirino 1.jpg`.
+2. Open `data/images.csv` and delete the old `hero` row. Keep the first line with the column names.
+3. Run this in the project folder, with your own file name and description:
+
+   ```
+   npx tsx scripts/fetch-commons-image.ts "File:Quirino 1.jpg" hero hero-river.jpg "Boats on a river below a forested cliff"
+   ```
+
+   The four parts are: the Commons file name, the id (`hero`), the name to save the file as (it must end in `.jpg` or `.jpeg`, with no spaces), and the description (`""` for none). The script checks the licence, downloads a copy into `src/assets/photos/` and adds the credit row to `data/images.csv`. It refuses a photo whose licence is not free or that has no author.
+4. If the new file has a different name from the old one, delete the old file from `src/assets/photos/`.
+5. Run `npm run check:data`. It must print "Data OK".
+6. Run `npm run test:launch`. It builds the site and checks, among other things, that the photo file is not too heavy for a phone and that the white text on it can still be read. If it fails on the photo, pick another one.
+7. Run `npm run preview` and look at the home page on a wide and a narrow window. The sides and top of a photo are cropped to fit.
+
+To list the photos in a Commons category: `npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"`.
+
+### Use your own photo
+
+Only if you took it or have written permission to publish it under one of the licences above. Copy the file (`.jpg`, `.jpeg`, `.png` or `.webp`) into `src/assets/photos/`, change the `hero` row by hand (every required column, including a web page for the licence and one for the source), then do steps 5 to 7.
+
+### Where the credit appears
+
+You do not write the credit anywhere else. The site builds it from the row, for example "Photo: Quirino 1 by Richardsmarcelo, CC BY-SA 4.0, via Wikimedia Commons":
+
+- at the bottom of the home page photo;
+- on the Sources page, under "Photo credits" (every row in `images.csv` is listed there);
+- the "Photo credits" link at the bottom of every page goes to that list.
+
+If there is no `hero` row, the home page shows a plain orange background instead of a photo.
 
 ## What is still missing
 

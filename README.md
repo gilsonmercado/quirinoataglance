@@ -11,7 +11,8 @@ of guessing.
 
 ## What is on the site
 
-- **Home** – key figures for the province.
+- **Home** – a photo of the province, four topic tiles (People, Land & Maps,
+  Economy, Towns & Barangays), key figures and search.
 - **Data Bank** – figures by category (social, economic, environmental,
   institutional, infrastructure, other), read-only.
 - **Atlas** – map of the six municipalities, coloured by population, density
@@ -20,6 +21,14 @@ of guessing.
   Nagtipunan and Saguday.
 - **Plans & Reports**, **Glossary**, **Sources**, **About**, **Contact**, and
   a site search.
+
+## The look
+
+The brand colour is the orange of the logo. The menu groups pages under About,
+Data and Towns, the home page opens with a photo, and every other page starts
+with an orange title banner. All colours are defined in
+[`src/styles/tokens.css`](src/styles/tokens.css), and the tests check their
+contrast.
 
 ## How it works
 
@@ -35,6 +44,7 @@ person can update them in a spreadsheet:
 | `sources.csv` | where each figure came from |
 | `documents.csv` | plans and reports |
 | `glossary.csv` | plain-language terms |
+| `images.csv` | photos used on the site, with author, licence and source |
 | `last-checked.txt` | one date (YYYY-MM-DD): the day the figures were last checked |
 
 An empty value is shown as "Data pending". Rates are stored as published and
@@ -78,6 +88,12 @@ add a figure, how to re-run the import, and what is still missing.
   before reusing the data.
 - Municipal boundary shapes: geoBoundaries gbOpen PHL ADM3 (2020),
   CC BY 3.0 IGO.
+- Home page photo: "Quirino 1" by Richardsmarcelo,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Quirino_1.jpg).
+  Photos must be CC BY, CC BY-SA, CC0 or public domain; they are credited on
+  the page and under "Photo credits" on the Sources page. They keep their own
+  licence. To change one, see [docs/UPDATING.md](docs/UPDATING.md).
 - Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Sources
   page.
 - Licences for this project: the code is MIT ([LICENSE](LICENSE)). The
