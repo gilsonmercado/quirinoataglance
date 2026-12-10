@@ -22,19 +22,27 @@ import { loadData } from "../../src/lib/data";
 //  - CHART, 90 KB: pages whose HTML contains a data-chart marker. UNTESTED until real data exists:
 //    with empty data no page has a chart, so no page uses this tier today. Chart.js is roughly 60 to
 //    70 KB gzip; revisit the number after the first real build.
+//  - TOWN, 8.5 KB: /towns/ and /towns/<town>/ when they have no chart; never barangay pages, never above
+//    15 KB. Measured on 2026-12-10 with real data: /towns/ 8107 bytes, the only page in this tier, which
+//    leaves 597 bytes for the header's next links. The six town pages have charts, so they are in the chart
+//    tier: 83518 (Saguday) to 84161 bytes (Diffun, 33 barangays), barangay table included.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
 export const ORDINARY_BUDGET_BYTES = 8 * 1024;
+export const TOWN_BUDGET_BYTES = 8.5 * 1024;
 export const ATLAS_BUDGET_BYTES = 70 * 1024;
 export const CHART_BUDGET_BYTES = 90 * 1024;
-export type Tier = "ordinary" | "atlas" | "chart";
+export type Tier = "ordinary" | "town" | "atlas" | "chart";
 export const BUDGETS: Record<Tier, number> = {
   ordinary: ORDINARY_BUDGET_BYTES,
+  town: TOWN_BUDGET_BYTES,
   atlas: ATLAS_BUDGET_BYTES,
   chart: CHART_BUDGET_BYTES,
 };
+// The town list and the town pages; barangay pages are one level deeper and stay ordinary.
+const TOWN_PATH = /^\/towns\/([^/]+\/)?$/;
 export const tierFor = (path: string, html: string): Tier =>
-  path === "/atlas/" ? "atlas" : html.includes("data-chart") ? "chart" : "ordinary";
+  path === "/atlas/" ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : "ordinary";
 // The Chart.js library chunk is /_astro/chart.<hash>.js; the small ChartWithTable script is not the library.
 const CHARTJS = /\/chart\.[\w-]+\.js$/;
 const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).some((f) => re.test(f));
@@ -44,7 +52,7 @@ export function check(path: string, html: string, w: { total: number; files: Rec
   const problems: string[] = [];
   if (w.total >= BUDGETS[tier]) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${BUDGETS[tier]}`);
   if (tier !== "atlas" && loads(w.files, /leaflet/i)) problems.push(`${path}: loads Leaflet outside the Atlas`);
-  if (tier === "ordinary" && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
+  if ((tier === "ordinary" || tier === "town") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
   return problems;
 }
 
@@ -91,6 +99,14 @@ describe("page weight (gzip)", () => {
     expect(tierFor("/atlas/", "")).toBe("atlas");
     expect(tierFor("/", '<div data-chart="{}">')).toBe("chart");
     expect(tierFor("/", "<p>x</p>")).toBe("ordinary");
+    // The town tier is for the town list and the town pages, never for barangay pages.
+    expect(tierFor("/towns/", "<p>x</p>")).toBe("town");
+    expect(tierFor("/towns/diffun/", "<p>x</p>")).toBe("town");
+    expect(tierFor("/towns/diffun/", '<div data-chart="{}">')).toBe("chart");
+    expect(tierFor("/towns/diffun/andres-bonifacio/", "<p>x</p>")).toBe("ordinary");
+    expect(TOWN_BUDGET_BYTES).toBeLessThanOrEqual(15 * 1024);
+    expect(check("/towns/diffun/", "<p>x</p>", { total: TOWN_BUDGET_BYTES, files: {} })).toHaveLength(1);
+    expect(check("/towns/diffun/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     // The Atlas is far over the ordinary budget, so under the ordinary tier it would fail.
     expect(check("/other/", "<p>x</p>", atlas).length).toBeGreaterThan(0);
     expect(check("/other/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);

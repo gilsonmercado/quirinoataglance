@@ -3,7 +3,11 @@ import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import KeyFigure from "../../components/KeyFigure.astro";
 import ChartWithTable from "../../components/ChartWithTable.astro";
-import { loadData } from "../../lib/data";
+import DataTable from "../../components/DataTable.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import SourceNote from "../../components/SourceNote.astro";
+import { barangayHref, barangaysOf, shareOfTown } from "../../lib/barangays";
+import { formatParts, latest, loadData } from "../../lib/data";
 import { TOWN } from "../../config/shown";
 
 export function getStaticPaths() {
@@ -16,6 +20,30 @@ const { town } = Astro.params;
 const { name } = Astro.props;
 const data = loadData();
 const province = data.places.find((p) => p.type === "province")?.name ?? "the province";
+
+const barangays = barangaysOf(data, town as string);
+// The newest barangay census figure: its year heads the table, its source is credited under it.
+const census = barangays
+  .map((b) => latest(data, b.id, "population"))
+  .filter((point) => point !== null)
+  .sort((a, b) => b.year - a.year)[0];
+const count = (id: string, indicator: string) => {
+  const point = latest(data, id, indicator);
+  return point && point.year === census?.year ? formatParts(point.value, indicator, data).number : null;
+};
+const rows = barangays.map((b) => ({
+  name: b.name,
+  href: barangayHref(b),
+  population: count(b.id, "population"),
+  households: count(b.id, "households"),
+  share: shareOfTown(data, b)?.percent.toFixed(1) ?? null,
+}));
+const columns = [
+  { key: "name", label: "Barangay", hrefKey: "href" },
+  { key: "population", label: "Population", numeric: true },
+  { key: "households", label: "Households", numeric: true },
+  { key: "share", label: "Share of town (%)", numeric: true },
+];
 ---
 
 <Base title={name} description={`Population, land and density figures for ${name}, with sources.`}>
@@ -31,6 +59,21 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
       <KeyFigure label="People living here" place={town as string} indicator={TOWN.population} data={data} />
       <KeyFigure label="Average growth per year" place={town as string} indicator={TOWN.growth} data={data} />
     </div>
+  </section>
+
+  <section aria-labelledby="barangays-heading">
+    <h2 id="barangays-heading">Barangays</h2>
+    {
+      census ? (
+        <>
+          <DataTable caption={`Barangays of ${name}, ${census.year} census`} columns={columns} rows={rows} sortable />
+          <p>Share of town is worked out by this site from the census figures.</p>
+          <SourceNote source={census.source} year={census.year} licence={census.licence} data={data} />
+        </>
+      ) : (
+        <PendingNotice />
+      )
+    }
   </section>
 
   <section aria-labelledby="history-heading">

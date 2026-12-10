@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { loadData } from "../src/lib/data";
+import { barangayHref, barangaysOf, shareOfTown } from "../src/lib/barangays";
 import { site } from "../src/config/site";
 
 const SLUGS = ["aglipay", "cabarroguis", "diffun", "maddela", "nagtipunan", "saguday"];
@@ -78,6 +79,77 @@ describe("town pages, real build", () => {
     for (const td of doc.querySelectorAll("tbody td")) {
       expect(td.textContent!.trim()).toMatch(/^(Data pending|.+ \(\d{4}\))$/);
     }
+  });
+});
+
+describe("barangay table on each town page", () => {
+  const data = loadData("data");
+  const census = data.sources.find((s) => s.id === "psa-openstat-popcen-2024")!;
+  const COUNTS: Record<string, number> = { aglipay: 25, cabarroguis: 17, diffun: 33, maddela: 32, nagtipunan: 16, saguday: 9 };
+  const text = (e: Element) => e.textContent!.replace(/\s+/g, " ").trim();
+  const barangaySection = (root: string, slug: string) =>
+    [...page(root, `towns/${slug}`).querySelectorAll("main section")].find(
+      (s) => s.querySelector("h2")?.textContent === "Barangays",
+    )!;
+  const section = (slug: string) => barangaySection("dist", slug);
+  const value = (id: string, indicator: string) =>
+    data.observations.find((o) => o.place === id && o.indicator === indicator && o.year === 2024)!.value!;
+
+  it("lists exactly the town's barangays, each linking to a built page", () => {
+    for (const s of SLUGS) {
+      const links = [...section(s).querySelectorAll("tbody th a")].map((a) => a.getAttribute("href")!);
+      expect(links, s).toHaveLength(COUNTS[s]);
+      expect(section(s).querySelectorAll("tbody tr"), s).toHaveLength(COUNTS[s]);
+      expect(links, s).toEqual(barangaysOf(data, s).map(barangayHref));
+      for (const href of links) expect(existsSync(`dist${href}/index.html`), href).toBe(true);
+    }
+  });
+
+  it("is a sortable table with a caption naming the town and census year", () => {
+    for (const s of SLUGS) {
+      const table = section(s).querySelector("table[data-sortable]")!;
+      expect(table, s).not.toBeNull();
+      expect(text(table.querySelector("caption")!), s).toBe(`Barangays of ${names[s]}, 2024 census`);
+      const heads = [...table.querySelectorAll("thead th")];
+      expect(heads.map(text), s).toEqual(["Barangay", "Population", "Households", "Share of town (%)"]);
+      expect(heads.map((h) => h.getAttribute("data-type")), s).toEqual(["text", "number", "number", "number"]);
+    }
+  });
+
+  it("shows each barangay's population, households and share of the town", () => {
+    for (const s of SLUGS) {
+      const rows = [...section(s).querySelectorAll("tbody tr")].map((r) => [...r.children].map(text));
+      expect(rows, s).toEqual(
+        barangaysOf(data, s).map((b) => [
+          b.name,
+          value(b.id, "population").toLocaleString("en-US"),
+          value(b.id, "households").toLocaleString("en-US"),
+          shareOfTown(data, b)!.percent.toFixed(1),
+        ]),
+      );
+    }
+  });
+
+  it("credits the census once, with year and licence, and says who worked out the share", () => {
+    for (const s of SLUGS) {
+      const notes = section(s).querySelectorAll(".source-note");
+      expect(notes, s).toHaveLength(1);
+      expect(notes[0].querySelector("a")!.getAttribute("href"), s).toBe(census.url);
+      expect(text(notes[0]), s).toContain(census.name);
+      expect(text(notes[0]), s).toContain(", 2024.");
+      expect(text(notes[0]), s).toContain(`Licence: ${census.licence}`);
+      expect(text(section(s)), s).toContain("Share of town is worked out by this site from the census figures.");
+    }
+  });
+
+  it("does not link to a barangay map that does not exist yet", () => {
+    for (const s of SLUGS) expect(section(s).querySelector('a[href^="/atlas"]'), s).toBeNull();
+  });
+
+  it("says Data pending for a town with no barangay rows", () => {
+    const empty = barangaySection("dist-towns", "saguday");
+    expect(empty.querySelector(".pending")).not.toBeNull();
+    expect(empty.querySelector("table")).toBeNull();
   });
 });
 
@@ -221,7 +293,13 @@ describe("section headings are unchanged by the page banner", () => {
     expect(headings("towns")).toEqual(["Municipalities", "Compare the municipalities"]);
     expect(page("dist", "towns").querySelector(".page-banner h1")?.textContent).toBe("Towns");
     for (const s of SLUGS) {
-      expect(headings(`towns/${s}`), s).toEqual(["Key figures", "Census history", "Share of Quirino", "Land and density"]);
+      expect(headings(`towns/${s}`), s).toEqual([
+        "Key figures",
+        "Barangays",
+        "Census history",
+        "Share of Quirino",
+        "Land and density",
+      ]);
       expect(page("dist", `towns/${s}`).querySelector(".page-banner h1")?.textContent).toBe(names[s]);
     }
   });
