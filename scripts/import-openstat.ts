@@ -41,7 +41,9 @@ const T_ECONOMY = {
 };
 
 // The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
-// so no deeper readable page could be verified: link the portal home and give the table title in the name.
+// so no deeper readable page could be verified: link the portal home. Census source names give the table title; the
+// economy ones do not (their tables are the paths in T_ECONOMY above, with expected titles in TABLE_META in
+// openstat-economy.ts).
 const PORTAL = "https://openstat.psa.gov.ph/";
 
 const SRC_2024 = "psa-openstat-popcen-2024";
