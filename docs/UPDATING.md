@@ -31,13 +31,13 @@ One row for each place, each indicator and each year. Columns:
 Rules:
 
 - Never put the same place, indicator and year on two rows.
-- Enter every figure, including rates and density, exactly as the source published it (for example `1.25` for 1.25%). The site never calculates a figure. If you work one out yourself, such as a density from population and area, it is a separate figure: give it its own indicator row and its own source row describing how it was calculated.
+- Enter every figure, including rates and density, exactly as the source published it (for example `1.25` for 1.25%). The site never calculates a figure you enter (the one thing it works out itself is each barangay's share of its town's population; see "Barangays" below). If you work one out yourself, such as a density from population and area, it is a separate figure: give it its own indicator row and its own source row describing how it was calculated.
 - Never type `0` for "unknown". Leave it empty.
 - A row with a value needs both a source and a licence. Every year shown in a table or chart gets its own source line, so enter the right source on each row.
 
 ### Other files
 
-- `places.csv`: the province and its towns (`id`, `name`, `type`, `psgc`). `type` is `province` or `municipality`.
+- `places.csv`: the province, its six towns and their 132 barangays (`id`, `name`, `type`, `psgc`, `parent`). `type` is `province`, `municipality` or `barangay`. `parent` is filled for barangays only: it is the id of the town, such as `diffun`. The importer writes the barangay rows, so do not edit them by hand.
 - `indicators.csv`: what is measured (`id`, `category`, `label`, `unit`, `decimals`, `glossary_id`). `category` is one of economic, social, infrastructure, environmental, institutional, other.
 - `sources.csv`: every source used (`id`, `name`, `url`, `licence`, and an optional `short_name`). **To add a source:** add one row, with a short `id` (letters, numbers, dashes), the name people would recognise, the web address, and the licence. `short_name` is an optional one-line label such as "PSA OpenSTAT, 2024 census". Figure cards show it as "Source: <short name> · <year>", linked to this source on the Sources page, where the full name and licence stay. Without it the cards show the full `name`. Tables and charts always show the full name. `npm run check:data` rejects a `short_name` that spans more than one line. The importer fills it for its own rows.
 - `documents.csv`: the Plans & Reports page (`title`, `year`, `url`, `description`). **To add a document:** add one row with a link to where the document is published. The site links to it; it does not copy it.
@@ -61,7 +61,7 @@ Run these in the terminal, in order:
 
 Optional, before a big publish: `npm run test:launch` checks for dead links, accessibility problems, heavy pages and leftover placeholder text. `npm test` runs the full set of project tests.
 
-To see what is still empty, run `npm run report:pending`. It lists every figure the site shows that has no value yet, by category and by place, and prints a count. The province is listed for every indicator (the Data Bank pages show them all). A town is listed only for the indicators on the town pages: population, growth, share of province, land area and density. Other indicators for a town would not appear anywhere, so they are not asked for. (The town urban shares are imported and stored, but no town page shows them yet, so they are not counted as pending or filled.)
+To see what is still empty, run `npm run report:pending`. It lists every figure the site shows that has no value yet, by category and by place, and prints a count. The province is listed for every indicator (the Data Bank pages show them all). A town is listed only for the indicators on the town pages: population, growth, share of province, land area and density. Other indicators for a town would not appear anywhere, so they are not asked for. (The town urban shares are imported and stored, but no town page shows them yet, so they are not counted as pending or filled.) Barangays are not listed in this report.
 
 ## 4. Publish
 
@@ -109,11 +109,52 @@ What it covers (all as published, nothing calculated):
 - Urban population as a percent of total population (2024), as published, for the province and the six towns (new indicator `urban_population_pct`).
 - Total population of the province for the 2007 census (as of 1 August 2007), from the Philippine Statistical Yearbook table 1.1 (`DB/3S/C1/0011A2BPLD0.px`, source `psa-openstat-yearbook-2007`). Only the 2007 value is taken from it. The import stops unless the province row is found exactly once and that table's 2000, 2010, 2015, 2020 and 2024 values equal the figures already imported, and the 2007 value is a whole number. The chart shows 2007 between 2000 and 2010 on a category axis, so the years are spaced equally.
 - Age structure of the province for 2020 and 2024, as head counts: people aged under 15, 15 to 64, and 65 and over (indicators `age_under15_count`, `age_15_64_count`, `age_65plus_count`). These are household population (not total population), both sexes. The PSA tables publish five-year age groups only, so the import **sums** them (under 5, 5-9, 10-14; 15-19 to 60-64; 65-69 upwards) and says so in the source name. Sources: `psa-openstat-age-2024` and `psa-openstat-age-2020`. The import stops if the groups do not add up to the table's published total, or if that total differs from the household population in the main census table (203,530 in 2020; 210,616 in 2024; both match). No percentages are stored or computed. The indicators `age_under15_pct`, `age_15_64_pct` and `age_65plus_pct` stay defined but are on hold: they are listed in `ON_HOLD_INDICATORS` in `src/config/shown.ts`, so no page shows them and the pending report does not count them. Towns and sex are not imported.
-- PSGC codes for the province and the six towns.
+- Total population and number of households (2024) of each of the 132 barangays, from the same table and source as the town figures (`psa-openstat-popcen-2024`).
+- PSGC codes for the province, the six towns and the 132 barangays. It also rewrites all the barangay rows in `data/places.csv`.
 
-It stops with an error, and writes nothing, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (population, households and land area; it prints both numbers), if a table lists different towns, if a table's population differs from the figure already imported, or if the age groups do not add up (see above). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
+It stops with an error, and writes nothing, if there are not exactly 132 barangays, if a town's barangays do not add up to the town's population or households, if two barangays in one town would get the same web address, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (population, households and land area; it prints both numbers), if a table lists different towns, if a table's population differs from the figure already imported, or if the age groups do not add up (see above). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
 
 **Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each source name gives the table title. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise.
+
+## Barangays
+
+### Where they show
+
+- Each town page has a table of its barangays: population, households and share of the town.
+- Each of the 132 barangays has its own page, at an address like `/towns/diffun/aurora-east`, with a small drawing of where it is.
+- The barangay map, under **Atlas** in the menu, colours one town's barangays by population.
+- The site search finds a barangay by name. Where two towns have a barangay with the same name, the result shows the town too.
+
+You do not make any of these by hand. They are built from the files in `data` and the map shapes.
+
+### Update the population and household figures
+
+1. Run `npm run import:openstat` (see "Importing figures from PSA OpenSTAT" above).
+2. Run `npm run check:data`, then `npm run build`.
+
+The "share of town" is the only figure the site works out itself: the barangay's population divided by the town's, for the same year. If the two are not from the same year, no share is shown.
+
+The importer reads the 2024 census table. A later census is published as a different table, so ask someone who can program to point the importer at it.
+
+If PSA adds, merges or splits a barangay, the importer stops because it expects exactly 132, and the tests expect the same. Ask someone who can program to update it. If PSA only renames a barangay, its web address changes and you need to rebuild the map shapes (below).
+
+### Rebuild the barangay map shapes
+
+The shapes are in `public/geo/barangays/`, one file for each town. You only need to rebuild them after a barangay is renamed or its PSGC code changes, or when a newer set of boundaries is published.
+
+1. Go to https://data.humdata.org/dataset/cod-ab-phl ("Philippines - Subnational Administrative Boundaries", from NAMRIA and PSA, licence CC BY-IGO).
+2. Download `phl_admin_boundaries.geojson.zip` (about 120 MB) and unzip it. You need only the file `phl_admin4.geojson` (about 200 MB). Keep it outside the project folder, for example in Downloads.
+3. In the project folder run this, with the place where you saved the file (keep the quotes and the `--`):
+
+   ```
+   npm run build:barangay-boundaries -- "C:\Users\you\Downloads\phl_admin4.geojson"
+   ```
+
+   It matches each barangay by its PSGC code, simplifies the shapes so the pages stay light, and writes the six files. It stops with a message if a barangay cannot be found.
+4. If you downloaded a newer release, change the year in the line `export const BOUNDARY_YEAR = 2025;` in `src/lib/barangays.ts`. The site shows that year next to the credit.
+5. Run `npm test`, then `npm run build`, and look at the barangay map with `npm run preview`.
+
+The shapes are a guide only, not legal boundaries, and the site says so next to every map.
 
 ## Add or replace the home page photo
 
@@ -172,7 +213,7 @@ If there is no `hero` row, the home page shows a plain orange background instead
 
 ## What is still missing
 
-Population, households, the counts, land area, density, province growth rate, household size, urban share and the province age counts (above) are in. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts and the barangay population and households (above) are in. Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, economic output and poverty, local government finance, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 
@@ -193,7 +234,7 @@ Each row names the indicator ids in `data/indicators.csv` that the figures belon
 
 Mayors are **not** in the list above because there is no indicator for them yet. To show them, first add rows for them to `indicators.csv` (and a matching term in `glossary.csv` if needed), then enter their values. The same applies to anything else you want to add.
 
-The town boundaries on the Atlas are already in place (geoBoundaries, 2020). When you add a figure, also add its source to `sources.csv` and the licence to the row.
+The town boundaries on the Atlas are already in place (geoBoundaries, 2020), and so are the barangay boundaries (see "Barangays" above). When you add a figure, also add its source to `sources.csv` and the licence to the row.
 
 ## If something goes wrong
 

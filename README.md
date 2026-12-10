@@ -15,17 +15,20 @@ of guessing.
   Economy, Towns & Barangays), key figures and search.
 - **Data Bank** – figures by category (social, economic, environmental,
   institutional, infrastructure, other), read-only.
-- **Atlas** – map of the six municipalities, coloured by population, density
-  or growth. The shapes are a guide, not legal boundaries.
+- **Atlas** – a map of the six municipalities, coloured by population, density
+  or growth, and a barangay map that shows one town at a time, coloured by
+  population. The shapes are a guide, not legal boundaries.
 - **Towns** – one page for each of Aglipay, Cabarroguis, Diffun, Maddela,
-  Nagtipunan and Saguday.
+  Nagtipunan and Saguday, with a table of its barangays.
+- **Barangays** – one page for each of the 132 barangays, with its population,
+  households and where it is.
 - **Plans & Reports**, **Glossary**, **Sources**, **About**, **Contact**, and
   a site search.
 
 ## The look
 
 The brand colour is the orange of the logo. The menu groups pages under About,
-Data and Towns, the home page opens with a photo, and every other page starts
+Data, Atlas and Towns, the home page opens with a photo, and every other page starts
 with an orange title banner. All colours are defined in
 [`src/styles/tokens.css`](src/styles/tokens.css), and the tests check their
 contrast.
@@ -38,7 +41,7 @@ person can update them in a spreadsheet:
 
 | File | What it holds |
 | --- | --- |
-| `places.csv` | the province and its six municipalities (with PSGC codes) |
+| `places.csv` | the province, its six municipalities and 132 barangays (with PSGC codes) |
 | `indicators.csv` | what is measured, its unit and decimals |
 | `observations.csv` | one row per figure: place, indicator, year, value, source, licence |
 | `sources.csv` | where each figure came from |
@@ -48,7 +51,8 @@ person can update them in a spreadsheet:
 | `last-checked.txt` | one date (YYYY-MM-DD): the day the figures were last checked |
 
 An empty value is shown as "Data pending". Rates are stored as published and
-never calculated here.
+never calculated here. The one figure the site works out itself is each
+barangay's share of its town's population, and the page says so.
 
 Charts and tables are not downloadable. Charts always have a table next to
 them, and text and tables work without JavaScript.
@@ -70,7 +74,8 @@ npm run preview    # serve the built site
 | --- | --- |
 | `npm run check:data` | validates every CSV in `data/` (the build runs this first) |
 | `npm run report:pending` | lists the figures the site shows that are still missing |
-| `npm run import:openstat` | re-imports census figures from PSA OpenSTAT |
+| `npm run import:openstat` | re-imports census figures from PSA OpenSTAT, barangays included |
+| `npm run build:barangay-boundaries -- <file>` | rebuilds the barangay map shapes from a downloaded boundary file ([how](docs/UPDATING.md#rebuild-the-barangay-map-shapes)) |
 | `npm test` | unit and page tests |
 | `npm run test:launch` | browser checks: accessibility, links, page weight |
 | `npm run typecheck` | TypeScript check |
@@ -88,6 +93,10 @@ add a figure, how to re-run the import, and what is still missing.
   before reusing the data.
 - Municipal boundary shapes: geoBoundaries gbOpen PHL ADM3 (2020),
   CC BY 3.0 IGO.
+- Barangay boundary shapes: OCHA COD-AB "Philippines - Subnational
+  Administrative Boundaries", from NAMRIA and PSA, CC BY-IGO
+  (<https://data.humdata.org/dataset/cod-ab-phl>). Simplified by this site; a
+  guide, not legal boundaries.
 - Photos: each one's title, author, licence and source are listed under
   "Photo credits" on the site's Sources page (built from
   `data/images.csv`). Photos must be CC BY, CC BY-SA, CC0 or public domain,
