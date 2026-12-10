@@ -151,6 +151,8 @@ describe("barangay map", () => {
         );
         for (const { name } of areas.slice(0, 3)) {
           const b = barangaysOf(data, "maddela").find((x) => x.name === name)!;
+          // Two taps within 200 ms are a double tap, which zooms the map and moves the shapes.
+          await page.waitForTimeout(300);
           const at = await pointIn(page, name);
           await page.touchscreen.tap(at.x, at.y);
           const info = page.locator("#barangay-info");
