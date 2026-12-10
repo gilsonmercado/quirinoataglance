@@ -8,6 +8,7 @@ import { slugify } from "../src/lib/barangays";
 import {
   parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
+import { VITAL_SOURCES, SRC_BIRTHS, SRC_DEATHS, vitalSeries, vitalLatest, joinYears, checkVitalMeta, type VitalTable } from "./openstat-vital";
 import { ECONOMY_SOURCES, checkTableMeta, economyFigures, sectorIndicatorId, type EconomyCsv } from "./openstat-economy";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -39,6 +40,15 @@ const T_ECONOMY = {
   poverty: "1F/FY/0031F3DF020.px",
   crops: "2E/CS/0012E4EVCP0.px",
 };
+
+// Registered births and deaths: two series tables (province, to 2023) and two latest-year tables (province and towns).
+const VS = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/VS";
+const T_VITAL = {
+  birthsSeries: "BI/0221A1ABIR0.px",
+  deathsSeries: "DE/0361A1ADEA0.px",
+  births: "BI/0011A1ABIB8.px",
+  deaths: "DE/0021A1BDED6.px",
+} satisfies Record<VitalTable, string>;
 
 // The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
 // so no deeper readable page could be verified: link the portal home. Census source names give the table title; the
@@ -133,6 +143,7 @@ const sources: Row[] = [
     licence: LICENCE,
   },
   ...ECONOMY_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
+  ...VITAL_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -327,6 +338,44 @@ async function main() {
   const sectorSum = economy.sectors.reduce((s, x) => s + x.value, 0);
   console.log(`GDP unit check 2024: GDP / per person = ${economy.impliedPopulation2024} people, census ${prov24.values[POP]}`);
   console.log(`${economy.latestYear} industries: ${economy.sectors.length} sectors sum ${sectorSum.toFixed(2)}, GDP ${economy.gdpThousand.toFixed(2)} (thousand pesos)`);
+
+  // Births and deaths, by usual residence. A year of 2013 onward without a gap; the year still under way is left out.
+  const vitalMeta = {} as Record<VitalTable, number | undefined>;
+  const vitalCsv = {} as Record<VitalTable, string>;
+  for (const key of Object.keys(T_VITAL) as VitalTable[]) {
+    vitalMeta[key] = checkVitalMeta(key, await post(T_VITAL[key], "px", VS));
+    vitalCsv[key] = await post(T_VITAL[key], "csv", VS);
+  }
+  const vitalYear = vitalMeta.births!;
+  if (vitalMeta.deaths !== vitalYear) throw new Error(`births table is for ${vitalYear} but deaths table is for ${vitalMeta.deaths}`);
+  const thisYear = Number(todayIso().slice(0, 4));
+  const births = vitalLatest(vitalCsv.births, { births: "Usual Residence Both Sexes" });
+  const deaths = vitalLatest(vitalCsv.deaths, {
+    deaths: "Total Deaths Place of Usual Residence",
+    infant: "Infant Deaths Place of Usual Residence",
+    maternal: "Maternal Deaths Place of Usual Residence",
+  });
+  const joined = [
+    ["births_registered", SRC_BIRTHS, vitalSeries(vitalCsv.birthsSeries, "births series"), births.province.births],
+    ["deaths_registered", SRC_DEATHS, vitalSeries(vitalCsv.deathsSeries, "deaths series"), deaths.province.deaths],
+  ] as const;
+  for (const [indicator, source, series, latest] of joined) {
+    const years = joinYears(series, { year: vitalYear, value: latest }, todayIso());
+    for (const [y, v] of years) add(pid, indicator, y, v, source);
+    console.log(`${indicator}: ${[...years].map(([y, v]) => `${y} ${v}`).join(", ")}`);
+  }
+  if (vitalYear < thisYear) {
+    add(pid, "infant_deaths_registered", vitalYear, deaths.province.infant, SRC_DEATHS);
+    add(pid, "maternal_deaths_registered", vitalYear, deaths.province.maternal, SRC_DEATHS);
+    for (const t of births.towns) add(placeByName.get(t.name)!.id, "births_registered", vitalYear, t.values.births, SRC_BIRTHS);
+    for (const t of deaths.towns) {
+      const id = placeByName.get(t.name)!.id;
+      add(id, "deaths_registered", vitalYear, t.values.deaths, SRC_DEATHS);
+      add(id, "infant_deaths_registered", vitalYear, t.values.infant, SRC_DEATHS);
+      add(id, "maternal_deaths_registered", vitalYear, t.values.maternal, SRC_DEATHS);
+    }
+  }
+  console.log(`births and deaths ${vitalYear}: towns add up to the province (births ${births.province.births}, deaths ${deaths.province.deaths})`);
 
   const own = new Set(sources.map((s) => s.id));
 

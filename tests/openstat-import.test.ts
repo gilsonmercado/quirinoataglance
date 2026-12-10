@@ -180,9 +180,9 @@ describe("short source names", () => {
   const own = new Set(Object.keys(SHORT_NAMES));
   const fresh = [{ id: "psa-openstat-popcen-2024", name: "Long", url: "https://x.org/", licence: "L" }];
   it("gives every imported source a short name, one line and shorter than a table title", () => {
-    expect(own.size).toBe(15);
+    expect(own.size).toBe(17);
     for (const v of Object.values(SHORT_NAMES)) expect(v).toMatch(/^[^\n]{3,60}$/);
-    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(15);
+    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(17);
   });
   it("writes short_name for own rows and keeps the column and value for other rows", () => {
     const existing = [

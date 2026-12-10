@@ -29,7 +29,7 @@ const placeName = (label: string) => label.replace(/^\.+/, "").replace(/(\s+(r\d
 // PSA writes ".." where there is no figure and "/s" where it is suppressed. Anything else that is not a
 // plain number (such as a mark added to one) stops the import, so a year cannot vanish unnoticed.
 const BLANKS = ["", "..", "/s"];
-function numberOrBlank(text: string, table: string, where: string): number | null {
+export function numberOrBlank(text: string, table: string, where: string): number | null {
   const t = text.trim();
   if (BLANKS.includes(t)) return null;
   if (!/^-?\d+(\.\d+)?$/.test(t)) throw new Error(`${table} table, ${where}: "${t}" is not a number or a known blank`);
@@ -130,7 +130,7 @@ const TABLE_META: Record<keyof EconomyCsv, { title: RegExp; units: string }> = {
 };
 
 // A px line reads KEY="text"; a long text is split into several quoted pieces.
-function pxValue(px: string, key: string, table: string): string {
+export function pxValue(px: string, key: string, table: string): string {
   const m = new RegExp(`^${key}=((?:\\s*"[^"]*")+)\\s*;`, "m").exec(px);
   if (!m) throw new Error(`${table} table: no ${key} line in the px response`);
   return [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]).join("");

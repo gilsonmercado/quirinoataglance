@@ -60,3 +60,7 @@ osm_markets,infrastructure,Markets,places,0,public_places
 osm_stations_terminals,infrastructure,Stations and terminals,places,0,public_places
 osm_parks,infrastructure,Parks,places,0,public_places
 registered_voters,other,Registered voters,voters,0,registered_voters
+births_registered,social,Registered births,persons,0,registered_birth
+deaths_registered,social,Registered deaths,persons,0,registered_death
+infant_deaths_registered,social,Registered infant deaths,persons,0,infant_death
+maternal_deaths_registered,social,Registered maternal deaths,persons,0,maternal_death

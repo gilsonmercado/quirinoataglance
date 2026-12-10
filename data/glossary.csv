@@ -33,3 +33,8 @@ urban_population,Urban population,"The part of a place's population that lives i
 gdp_industry,Industry,"A group of businesses and services that do similar work, such as farming, building or education. The figure for an industry is the value it added to the gross domestic product in a year."
 palay,Palay,"Rice as it is harvested, with the husk still on. Harvests are weighed in metric tons (1,000 kilograms each)."
 corn,Corn harvest,"The weight of white and yellow corn harvested in a year, in metric tons (1,000 kilograms each)."
+registered_birth,Registered birth,"A live birth that was recorded with the civil registrar and reported to PSA. It is counted under the usual residence of the mother, not the place where the child was born. Some births are registered late, so the latest year can still rise."
+registered_death,Registered death,"A death that was recorded with the civil registrar and reported to PSA. It is counted under the place where the person usually lived, not where the death took place. Some deaths are registered late, so the latest year can still rise."
+infant_death,Infant death,"The death of a baby before its first birthday. It is counted among a place's registered deaths, under the baby's usual residence."
+maternal_death,Maternal death,"The death of a woman from causes linked to pregnancy, childbirth or the weeks after. It is counted among a place's registered deaths, under her usual residence."
+usual_residence,Usual residence,"The place where a person normally lives, whether or not they were there when the event happened. Births are counted by the mother's usual residence and deaths by the usual residence of the person who died, so a town with a hospital does not show other towns' births or deaths."
