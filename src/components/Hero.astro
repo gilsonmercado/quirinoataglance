@@ -55,8 +55,9 @@ const photo = image ? Object.entries(photos).find(([path]) => path.split("/").po
     flex-direction: column;
     justify-content: flex-end;
     gap: var(--space-4);
-    min-block-size: 22rem;
-    padding: var(--space-8) var(--space-5) var(--space-4);
+    min-block-size: 24rem;
+    /* The space above the title is open sky: the overlay only reaches full strength where the text starts. */
+    padding: 9rem var(--space-5) var(--space-4);
     overflow: hidden;
     color: var(--color-on-dark);
     background: var(--hero-fallback-bg);
@@ -78,7 +79,12 @@ const photo = image ? Object.entries(photos).find(([path]) => path.split("/").po
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: color-mix(in oklab, var(--hero-overlay) 66%, transparent);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--hero-overlay) 4%, transparent),
+      color-mix(in oklab, var(--hero-overlay) 62%, transparent) 8.5rem,
+      color-mix(in oklab, var(--hero-overlay) 70%, transparent)
+    );
   }
   h1 {
     margin: 0 0 var(--space-3);
@@ -110,12 +116,29 @@ const photo = image ? Object.entries(photos).find(([path]) => path.split("/").po
     margin: 0;
     font-size: var(--text-sm);
   }
-  .hero :global(.photo-credit a),
-  .hero-cta {
+  .hero :global(.photo-credit a) {
     color: inherit;
   }
   .hero a:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus-on-dark);
     outline-offset: var(--focus-ring-offset);
+  }
+  /* Wide screens: the text keeps to the left, so the overlay fades out to the right and leaves the photo bright. */
+  @media (min-width: 56rem) {
+    .hero {
+      padding-block-start: var(--space-16);
+    }
+    .hero-text,
+    .hero :global(.photo-credit) {
+      max-inline-size: 36rem;
+    }
+    .hero-overlay {
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--hero-overlay) 70%, transparent),
+        color-mix(in oklab, var(--hero-overlay) 60%, transparent) 37rem,
+        color-mix(in oklab, var(--hero-overlay) 4%, transparent) 56rem
+      );
+    }
   }
 </style>

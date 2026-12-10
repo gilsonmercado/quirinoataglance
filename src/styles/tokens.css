@@ -123,7 +123,7 @@
   /* Inner-page title band: light logo orange with dark text, so the default focus ring still reads on it. */
   --banner-bg: var(--color-accent-100);
   --banner-fg: var(--color-accent-900);
-  --hero-overlay: var(--color-gold-900);
+  --hero-overlay: var(--color-neutral-950);
   --hero-fallback-bg: var(--color-accent-600);
 
   /* Chart series. Lines also differ by dash pattern, so colour is never the only cue. */
