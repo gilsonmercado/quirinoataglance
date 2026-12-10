@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
+import { barangayHref, barangaysOf } from "../../src/lib/barangays";
+import { loadData } from "../../src/lib/data";
 
 export const DIST = resolve("dist");
 
@@ -25,6 +27,24 @@ export function builtPages(dir: string = DIST): string[] {
 export function urlOf(file: string, dir: string = DIST): string {
   const rel = file.slice(dir.length).replaceAll("\\", "/").replace(/index\.html$/, "");
   return rel.startsWith("/") ? rel : `/${rel}`;
+}
+
+export const isBarangayPage = (file: string) => /^\/towns\/[^/]+\/[^/]+\/$/.test(urlOf(file));
+
+// The pages the browser checks visit. The barangay pages share one template, so opening all of them
+// would add minutes and find nothing new: one per town, plus the longest name (the likeliest to overflow).
+export function launchPages(): string[] {
+  const data = loadData("data");
+  const barangays = data.places.filter((p) => p.type === "barangay");
+  const longest = [...barangays].sort((a, b) => b.name.length - a.name.length)[0];
+  const sample = new Set(
+    data.places
+      .filter((p) => p.type === "municipality")
+      .map((town) => barangaysOf(data, town.id)[0])
+      .concat(longest)
+      .map((b) => `${barangayHref(b)}/`),
+  );
+  return builtPages().filter((file) => !isBarangayPage(file) || sample.has(urlOf(file)));
 }
 
 export const readHtml = (file: string) => readFileSync(file, "utf8");

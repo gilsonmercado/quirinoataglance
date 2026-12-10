@@ -4,7 +4,9 @@ import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { builtPages, DIST, readHtml, serveDist, urlOf } from "./helpers";
+import { builtPages, DIST, isBarangayPage, launchPages, readHtml, serveDist, urlOf } from "./helpers";
+import { barangayHref } from "../../src/lib/barangays";
+import { loadData } from "../../src/lib/data";
 
 // Gzip budget per page: the HTML plus every CSS and JS file the page actually loads
 // on first view (measured in Chromium). Pagefind's search index and WASM are fetched
@@ -96,15 +98,44 @@ describe("page weight (gzip)", () => {
     expect(check("/other/", '<i data-chart="{}">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toEqual([]);
   });
 
-  for (const file of builtPages()) {
+  const withinBudget = async (file: string) => {
     const path = urlOf(file);
-    it(`${path} stays within its budget`, async () => {
-      const w = await measure(path);
-      const html = readHtml(file);
-      console.log(`${path}\t${w.total}\t${(w.total / 1024).toFixed(1)} KB (${tierFor(path, html)})`);
-      expect(check(path, html, w), JSON.stringify(w.files)).toEqual([]);
-    });
+    const w = await measure(path);
+    const html = readHtml(file);
+    console.log(`${path}\t${w.total}\t${(w.total / 1024).toFixed(1)} KB (${tierFor(path, html)})`);
+    expect(check(path, html, w), JSON.stringify(w.files)).toEqual([]);
+  };
+
+  for (const file of launchPages()) {
+    it(`${urlOf(file)} stays within its budget`, () => withinBudget(file));
   }
+
+  // The barangay pages differ only in their HTML, so the one with the most of it stands for all 132.
+  it("the heaviest barangay page stays within the ordinary budget", async () => {
+    const weight = (file: string) => gzipSync(readFileSync(file)).length;
+    const heaviest = builtPages().filter(isBarangayPage).sort((a, b) => weight(b) - weight(a))[0];
+    expect(tierFor(urlOf(heaviest), readHtml(heaviest))).toBe("ordinary");
+    await withinBudget(heaviest);
+  });
+});
+
+describe("the pages the browser checks visit", () => {
+  const data = loadData("data");
+  const barangays = data.places.filter((p) => p.type === "barangay");
+  const visited = launchPages();
+
+  it("are every page that is not a barangay page, plus a few barangay pages", () => {
+    expect(visited.filter((f) => !isBarangayPage(f))).toEqual(builtPages().filter((f) => !isBarangayPage(f)));
+    expect(builtPages().filter(isBarangayPage)).toHaveLength(132);
+  });
+
+  it("include one barangay page per town and the longest name", () => {
+    const urls = visited.filter(isBarangayPage).map((f) => urlOf(f));
+    const longest = [...barangays].sort((a, b) => b.name.length - a.name.length)[0];
+    expect(urls).toContain(`${barangayHref(longest)}/`);
+    expect(new Set(urls.map((u) => u.split("/")[2])).size).toBe(6);
+    expect([6, 7]).toContain(urls.length);
+  });
 });
 
 // Hero photo budget, separate from the 8 KB HTML/CSS/JS budget above (images never count towards that one).

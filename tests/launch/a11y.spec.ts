@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { builtPages, serveDist, urlOf } from "./helpers";
+import { launchPages, serveDist, urlOf } from "./helpers";
 
 // WCAG 2.0 and 2.1, levels A and AA.
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -46,13 +46,33 @@ describe("axe-core, WCAG 2.1 A and AA, real Chromium", () => {
     expect(found).toContain("color-contrast");
   });
 
-  for (const file of builtPages()) {
+  for (const file of launchPages()) {
     const path = urlOf(file);
     for (const width of WIDTHS) {
       it(`${path} at ${width}px has no violations`, async () => {
         expect(await violations(path, width)).toEqual([]);
       });
     }
+  }
+});
+
+describe("no sideways scrolling at 320px", () => {
+  for (const file of launchPages()) {
+    const path = urlOf(file);
+    it(`${path} fits`, async () => {
+      const context = await browser.newContext({ viewport: { width: 320, height: 900 } });
+      const page = await context.newPage();
+      try {
+        await page.goto(origin + path, { waitUntil: "networkidle" });
+        const [content, window] = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ]);
+        expect(content).toBeLessThanOrEqual(window);
+      } finally {
+        await context.close();
+      }
+    });
   }
 });
 

@@ -1,0 +1,58 @@
+---
+// A town's barangays drawn as inline SVG with one highlighted. No script.
+import { readFileSync } from "node:fs";
+import { locatorPaths, pathBox } from "../lib/locator";
+
+interface Props {
+  townId: string;
+  placeId: string;
+  label: string;
+}
+const { townId, placeId, label } = Astro.props;
+const geo = JSON.parse(readFileSync(`public/geo/barangays/${townId}.geojson`, "utf8"));
+// 80 units across, coarser than the default, so a town with many barangays stays within the page budget.
+const { viewBox, others, here } = locatorPaths(geo, placeId, 80);
+
+// A shape this small is easy to miss, so a ring is drawn around it.
+const TINY = 6;
+const box = pathBox(here);
+const tiny = box.maxX - box.minX < TINY && box.maxY - box.minY < TINY;
+
+// Room around the town for the ring and the outlines at the edge.
+const PAD = TINY;
+const [, , width, height] = viewBox.split(" ").map(Number);
+---
+
+<svg viewBox={`${-PAD} ${-PAD} ${width + 2 * PAD} ${height + 2 * PAD}`} role="img" aria-label={label}>
+  <path class="others" d={others}></path>
+  <path class="here" d={here}></path>
+  {tiny && <circle cx={(box.minX + box.maxX) / 2} cy={(box.minY + box.maxY) / 2} r={TINY}></circle>}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    max-height: 24rem;
+    stroke-linejoin: round;
+  }
+  path,
+  circle {
+    vector-effect: non-scaling-stroke;
+  }
+  .others {
+    fill: var(--color-surface);
+    stroke: var(--color-border-control);
+  }
+  .here {
+    fill: var(--map-step-3);
+    stroke: var(--color-text);
+    stroke-width: 3;
+  }
+  circle {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+</style>

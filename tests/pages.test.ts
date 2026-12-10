@@ -218,9 +218,10 @@ describe("page banners and footer credits (every built page)", () => {
     }
   });
 
-  it("breadcrumbs sit in the banner, once, on category and town pages only", () => {
+  it("breadcrumbs sit in the banner, once, on category, town and barangay pages only", () => {
     for (const [f, d] of pages) {
-      const parent = f.match(/^(data-bank|towns)\/[^/]+\/index\.html$/)?.[1];
+      // A barangay page also links to its town; that trail is checked in barangay-pages.test.ts.
+      const parent = f.match(/^(data-bank|towns)\/(?:[^/]+\/){1,2}index\.html$/)?.[1];
       const crumbs = d.querySelectorAll('nav[aria-label="Breadcrumb"]');
       expect(crumbs, f).toHaveLength(parent ? 1 : 0);
       if (!parent) continue;

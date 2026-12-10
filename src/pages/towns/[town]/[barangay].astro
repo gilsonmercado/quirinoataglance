@@ -1,0 +1,95 @@
+---
+import Base from "../../../layouts/Base.astro";
+import PageBanner from "../../../components/PageBanner.astro";
+import KeyFigure from "../../../components/KeyFigure.astro";
+import LocatorMap from "../../../components/LocatorMap.astro";
+import SourceNote from "../../../components/SourceNote.astro";
+import { barangayHref, barangaySlug, barangaysOf, shareOfTown } from "../../../lib/barangays";
+import { loadData, provinceOf, type Place } from "../../../lib/data";
+
+export function getStaticPaths() {
+  const data = loadData();
+  return data.places
+    .filter((p) => p.type === "municipality")
+    .flatMap((town) => {
+      const barangays = barangaysOf(data, town.id);
+      return barangays.map((place) => ({
+        params: { town: town.id, barangay: barangaySlug(place) },
+        props: { place, town, siblings: barangays.filter((b) => b.id !== place.id) },
+      }));
+    });
+}
+
+interface Props {
+  place: Place;
+  town: Place;
+  siblings: Place[];
+}
+const { place, town, siblings } = Astro.props;
+const data = loadData();
+const province = provinceOf(data).name;
+const share = shareOfTown(data, place);
+const searchTitle = `${place.name}, ${town.name}`;
+
+// The date the boundary file says it is valid from (2025-02-13).
+const BOUNDARY_YEAR = 2025;
+---
+
+<Base title={searchTitle} description={`Population and households of ${place.name}, a barangay of ${town.name}, with sources.`}>
+  <PageBanner
+    title={place.name}
+    lede={`A barangay of ${town.name}, ${province}.`}
+    crumbs={[
+      { label: "All towns", href: "/towns" },
+      { label: town.name, href: `/towns/${town.id}` },
+    ]}
+  />
+
+  {/* Barangay names repeat between towns, so the search result names the town too. */}
+  <section aria-labelledby="figures-heading" data-pagefind-meta="title[data-title]" data-title={searchTitle}>
+    <h2 id="figures-heading">Key figures</h2>
+    <div class="figures">
+      <KeyFigure label="People living here" place={place.id} indicator="population" data={data} />
+      <KeyFigure label="Households" place={place.id} indicator="households" data={data} />
+    </div>
+    {
+      share && (
+        <p>
+          {`${share.percent.toFixed(1)}% of ${town.name}'s population in ${share.year} (worked out by this site from the census figures).`}
+        </p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="where-heading">
+    <h2 id="where-heading">Where it is</h2>
+    <LocatorMap townId={town.id} placeId={place.id} label={`Map of ${town.name} with ${place.name} highlighted`} />
+    <SourceNote source="ocha-cod-ab-phl" year={BOUNDARY_YEAR} data={data} compact />
+    <p>Boundaries are a guide, not legal boundaries; shapes are simplified.</p>
+  </section>
+
+  <section aria-labelledby="others-heading" data-pagefind-ignore>
+    <h2 id="others-heading">Other barangays in {town.name}</h2>
+    <ul class="barangay-links">
+      {
+        siblings.map((b) => (
+          <li>
+            <a href={barangayHref(b)}>{b.name}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+{/* Global with its own class name: scoped CSS would repeat a class on every link, and the page budget counts it. */}
+<style is:global>
+  .barangay-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
