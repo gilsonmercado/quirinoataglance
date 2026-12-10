@@ -276,3 +276,17 @@ describe("births and deaths on each town page (real data)", () => {
     });
   }
 });
+
+describe("births and deaths on a town page with no figures (dist-fixture)", () => {
+  it("shows the pending notice in place of the births and deaths figures", () => {
+    const page = new JSDOM(readFileSync("dist-fixture/towns/testtown/index.html", "utf8")).window.document;
+    const section = [...page.querySelectorAll("main > section")].find((s) => s.querySelector("h2")?.textContent === "Births and deaths")!;
+    expect(section).toBeDefined();
+    const figures = [...section.querySelectorAll(".key-figure")];
+    expect(figures.map((f) => f.querySelector(".label")!.textContent)).toEqual(["Births", "Deaths"]);
+    for (const f of figures) {
+      expect(f.querySelector(".pending")!.textContent).toBe("Data pending");
+      expect(f.querySelector(".value")).toBeNull();
+    }
+  });
+});

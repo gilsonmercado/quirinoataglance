@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { formatReport, pendingReport } from "../scripts/report-pending";
 import { loadData, type Indicator } from "../src/lib/data";
 import { shownPairs } from "../src/lib/shown";
-import { ATLAS_MEASURES, HOME_FIGURES, HOME_TILES, ON_HOLD_INDICATORS, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
+import { ATLAS_MEASURES, VITAL_INDICATORS, HOME_FIGURES, HOME_TILES, ON_HOLD_INDICATORS, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
 
 describe("report:pending", () => {
   const ds = loadData("tests/fixtures/towns");
@@ -50,6 +50,7 @@ describe("shown-pairs rule stays in step with the pages", () => {
   it("homepage, Atlas and Towns table figures are all covered by the rule", () => {
     for (const m of ATLAS_MEASURES) expect(TOWN_INDICATORS).toContain(m.indicator);
     for (const id of TOWN_TABLE_INDICATORS) expect(TOWN_INDICATORS).toContain(id);
+    for (const id of VITAL_INDICATORS) expect(TOWN_INDICATORS).toContain(id);
     // homepage figures are province figures, and the province shows every indicator
     expect(HOME_FIGURES.length).toBeGreaterThan(0);
   });

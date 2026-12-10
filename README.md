@@ -16,7 +16,9 @@ of guessing.
 - **Data Bank** – figures by category (social, economic, environmental,
   institutional, infrastructure, other), read-only. The Economy page shows the
   size and growth of the province's economy, its industries, poverty, and the
-  rice and corn harvests; local government money is still pending.
+  rice and corn harvests; local government money is still pending. The People
+  page shows registered births and deaths by year and by town (counted by
+  usual residence). Schools are still pending.
 - **Atlas** – a map of the six municipalities, coloured by population, density
   or growth, and a barangay map that shows one town at a time, coloured by
   population. The shapes are a guide, not legal boundaries.
@@ -79,7 +81,7 @@ npm run preview    # serve the built site
 | --- | --- |
 | `npm run check:data` | validates every CSV in `data/` (the build runs this first) |
 | `npm run report:pending` | lists the figures the site shows that are still missing |
-| `npm run import:openstat` | re-imports census (barangays included), economy, poverty and harvest figures from PSA OpenSTAT |
+| `npm run import:openstat` | re-imports census (barangays included), economy, poverty, harvest, and births and deaths figures from PSA OpenSTAT |
 | `npm run build:barangay-boundaries -- <file>` | rebuilds the barangay map shapes from a downloaded boundary file ([how](docs/UPDATING.md#rebuild-the-barangay-map-shapes)) |
 | `npm test` | unit and page tests |
 | `npm run test:launch` | browser checks: accessibility, links, page weight |

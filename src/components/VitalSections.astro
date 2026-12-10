@@ -6,13 +6,14 @@ import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
 import SourceNote from "./SourceNote.astro";
 import { VITAL } from "../config/shown";
-import { formatValue, loadData, provinceOf, series, type Dataset } from "../lib/data";
+import { formatParts, loadData, provinceOf, series, type Dataset } from "../lib/data";
 
 interface Props {
   data?: Dataset;
 }
 const { data = loadData() } = Astro.props;
 const place = provinceOf(data).id;
+const firstYear = Math.min(...[VITAL.births, VITAL.deaths].flatMap((id) => series(data, place, id).map((p) => p.year)));
 
 // The town table shows one year: the newest that any town has a births or deaths figure for. Towns in name order.
 const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
@@ -22,12 +23,14 @@ const townYears = towns.flatMap((t) =>
 );
 const townYear = townYears.length ? Math.max(...townYears) : null;
 const pointOf = (town: string, id: string) => series(data, town, id).find((p) => p.year === townYear && p.value !== null);
+// Table cells show the bare number: the column heading says what is counted.
+const cell = (value: number | null, id: string) => formatParts(value, id, data).number;
 const rows = towns.map((t) => ({
   town: t.name,
-  births: formatValue(pointOf(t.id, VITAL.births)?.value ?? null, VITAL.births, data).replace(" persons", ""),
-  deaths: formatValue(pointOf(t.id, VITAL.deaths)?.value ?? null, VITAL.deaths, data).replace(" persons", ""),
-  infant: formatValue(pointOf(t.id, VITAL.infant)?.value ?? null, VITAL.infant, data).replace(" persons", ""),
-  maternal: formatValue(pointOf(t.id, VITAL.maternal)?.value ?? null, VITAL.maternal, data).replace(" persons", ""),
+  births: cell(pointOf(t.id, VITAL.births)?.value ?? null, VITAL.births),
+  deaths: cell(pointOf(t.id, VITAL.deaths)?.value ?? null, VITAL.deaths),
+  infant: cell(pointOf(t.id, VITAL.infant)?.value ?? null, VITAL.infant),
+  maternal: cell(pointOf(t.id, VITAL.maternal)?.value ?? null, VITAL.maternal),
 }));
 // Births come from one PSA table and deaths from another, so each source in the town table is credited once.
 const credits = [
@@ -50,7 +53,8 @@ const credits = [
     <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} />
   </div>
   <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
-  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} />
+  {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
+  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} newestFirst />
   {
     townYear !== null ? (
       <>

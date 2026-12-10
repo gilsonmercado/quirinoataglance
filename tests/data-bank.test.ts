@@ -417,12 +417,20 @@ describe("People page, births and deaths (real data)", () => {
   it("charts births and deaths for every year from 2013 to the latest, with no gap", () => {
     const last = latest(data, place, "births_registered")!.year;
     const rows = rowsOf("Births and deaths each year");
-    expect(rows.map((r) => r[0])).toEqual(Array.from({ length: last - 2013 + 1 }, (_, i) => String(2013 + i)));
+    // The table lists the newest year first so the latest years are not hidden in the scrolling box.
+    expect(rows.map((r) => r[0])).toEqual(Array.from({ length: last - 2013 + 1 }, (_, i) => String(last - i)));
     const spec = JSON.parse(vital.querySelector("[data-chart]")!.getAttribute("data-chart")!);
+    expect(spec.labels).toEqual(Array.from({ length: last - 2013 + 1 }, (_, i) => String(2013 + i)));
     expect(spec.datasets).toHaveLength(2);
     expect(spec.datasets.every((d: { data: unknown[] }) => d.data.every((v) => v !== null))).toBe(true);
     const births = series(data, place, "births_registered").find((p) => p.year === 2013)!;
-    expect(rows[0][1]).toBe(formatValue(births.value, "births_registered", data));
+    expect(rows[rows.length - 1][1]).toBe(formatValue(births.value, "births_registered", data));
+  });
+
+  it("says the table lists the newest year first and scrolls back to 2013", () => {
+    expect([...vital.querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
+      "The table lists the newest year first. Scroll inside the table to see earlier years, back to 2013.",
+    );
   });
 
   it("has a sortable town table of six towns in name order with the imported values", () => {
