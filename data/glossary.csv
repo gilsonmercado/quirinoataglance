@@ -30,3 +30,6 @@ vice_governor,Vice governor,"The elected person who ranks second to the governor
 public_places,Public places,"Locations that people can visit or use, such as schools, hospitals and parks. Here they are counted from open map data, so the count depends on what mapping volunteers have added."
 registered_voters,Registered voters,"The number of people who have signed up to vote in elections in a place."
 urban_population,Urban population,"The part of a place's population that lives in areas the Philippine Statistics Authority classifies as urban, shown as a percentage of everyone who lives there."
+gdp_industry,Industry,"A group of businesses and services that do similar work, such as farming, building or education. The figure for an industry is the value it added to the gross domestic product in a year."
+palay,Palay,"Rice as it is harvested, with the husk still on. Harvests are weighed in metric tons (1,000 kilograms each)."
+corn,Corn harvest,"The weight of white and yellow corn harvested in a year, in metric tons (1,000 kilograms each)."

@@ -156,6 +156,9 @@ export const SHORT_NAMES: Record<string, string> = {
   "psa-openstat-age-2024": "PSA OpenSTAT, 2024 census (age)",
   "psa-openstat-age-2020": "PSA OpenSTAT, 2020 census (age)",
   "psa-openstat-yearbook-2007": "PSA Statistical Yearbook, 2007 census",
+  "psa-openstat-ppa-2025": "PSA Provincial Product Accounts",
+  "psa-openstat-poverty-2023": "PSA poverty statistics",
+  "psa-openstat-crops": "PSA palay and corn statistics",
 };
 
 // Replace the importer's own source rows (adding short_name) and keep every other row as it is.

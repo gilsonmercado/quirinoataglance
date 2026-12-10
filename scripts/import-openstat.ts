@@ -7,6 +7,7 @@ import { slugify } from "../src/lib/barangays";
 import {
   parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
+import { ECONOMY_SOURCES, economyFigures, sectorIndicatorId } from "./openstat-economy";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
 const LICENCE = "No licence stated by PSA; attributed to PSA";
@@ -26,6 +27,17 @@ const T_AGE24 = "PO_2024/0201A6DPAG0.px";
 const T_AGE20 = "PO_2020/0031A6DPAG0.px";
 const YEARBOOK_BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3S/C1";
 const T_YEARBOOK = "0011A2BPLD0.px";
+
+// Economy, poverty and harvest tables sit in other folders of the database.
+const DB = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB";
+const T_ECONOMY = {
+  gdp: "2A/PPA/0012A5FPPA0.px",
+  growth: "2A/PPA/0032A5FPPA2.px",
+  perPerson: "2A/PPA/0092A5FPPA8.px",
+  sectors: "2A/PPA/0022A5FPPA1.px",
+  poverty: "1F/FY/0031F3DF020.px",
+  crops: "2E/CS/0012E4EVCP0.px",
+};
 
 // The API address is not a page a person can open. The portal pages return HTTP 403 to curl (checked),
 // so no deeper readable page could be verified: link the portal home and give the table title in the name.
@@ -117,6 +129,7 @@ const sources: Row[] = [
     url: PORTAL,
     licence: LICENCE,
   },
+  ...ECONOMY_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -293,6 +306,22 @@ async function main() {
     add(place.id, "population", 2024, row.values[POP], SRC_2024);
     add(place.id, "households", 2024, row.values[HH], SRC_2024);
   }
+
+  const economyCsv = {} as Record<keyof typeof T_ECONOMY, string>;
+  for (const [key, table] of Object.entries(T_ECONOMY)) {
+    economyCsv[key as keyof typeof T_ECONOMY] = await post(table, "csv", DB);
+  }
+  const economy = economyFigures(economyCsv, { province: PROVINCE, population2024: prov24.values[POP], today: todayIso() });
+  // Every industry needs its indicator row, or its figure would never be shown.
+  const indicators = readCsv("indicators.csv");
+  for (const { sector } of economy.sectors) {
+    const id = sectorIndicatorId(sector);
+    if (!indicators.some((i) => i.id === id && i.label === sector)) throw new Error(`data/indicators.csv has no "${id}" labelled "${sector}"`);
+  }
+  for (const f of economy.figures) add(pid, f.indicator, f.year, f.value, f.source);
+  const sectorSum = economy.sectors.reduce((s, x) => s + x.value, 0);
+  console.log(`GDP unit check 2024: GDP / per person = ${economy.impliedPopulation2024} people, census ${prov24.values[POP]}`);
+  console.log(`${economy.latestYear} industries: ${economy.sectors.length} sectors sum ${sectorSum.toFixed(2)}, GDP ${economy.gdpThousand.toFixed(2)} (thousand pesos)`);
 
   const own = new Set(sources.map((s) => s.id));
 

@@ -19,6 +19,24 @@ gdp_current_php,economic,Gross domestic product (current prices),PHP million,0,g
 gdp_growth_pct,economic,Gross domestic product growth rate,%,1,gdp_growth
 gdp_per_person_php,economic,Gross domestic product per person,PHP,0,gdp_per_person
 poverty_incidence_pct,economic,Poverty incidence among population,%,1,poverty_incidence
+gdp_industry_agriculture_forestry_and_fishing,economic,"Agriculture, Forestry, and Fishing",PHP million,0,gdp_industry
+gdp_industry_mining_and_quarrying,economic,Mining and Quarrying,PHP million,0,gdp_industry
+gdp_industry_manufacturing,economic,Manufacturing,PHP million,0,gdp_industry
+gdp_industry_electricity_steam_water_and_waste_management,economic,"Electricity, Steam, Water and Waste Management",PHP million,0,gdp_industry
+gdp_industry_construction,economic,Construction,PHP million,0,gdp_industry
+gdp_industry_wholesale_and_retail_trade_repair_of_motor_vehicles_and_motorcycles,economic,Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles,PHP million,0,gdp_industry
+gdp_industry_transportation_and_storage,economic,Transportation and Storage,PHP million,0,gdp_industry
+gdp_industry_accommodation_and_food_service_activities,economic,Accommodation and Food Service Activities,PHP million,0,gdp_industry
+gdp_industry_information_and_communication,economic,Information and Communication,PHP million,0,gdp_industry
+gdp_industry_financial_and_insurance_activities,economic,Financial and Insurance Activities,PHP million,0,gdp_industry
+gdp_industry_real_estate_and_ownership_of_dwellings,economic,Real Estate and Ownership of Dwellings,PHP million,0,gdp_industry
+gdp_industry_professional_and_business_services,economic,Professional and Business Services,PHP million,0,gdp_industry
+gdp_industry_public_administration_and_defense_compulsory_social_activities,economic,Public Administration and Defense; Compulsory Social Activities,PHP million,0,gdp_industry
+gdp_industry_education,economic,Education,PHP million,0,gdp_industry
+gdp_industry_human_health_and_social_work_activities,economic,Human Health and Social Work Activities,PHP million,0,gdp_industry
+gdp_industry_other_services,economic,Other Services,PHP million,0,gdp_industry
+palay_production_t,economic,Rice (palay) harvest,metric tons,0,palay
+corn_production_t,economic,Corn harvest,metric tons,0,corn
 lgu_income_php,economic,Local government income,PHP,0,lgu_income
 lgu_expenditure_php,economic,Local government expenditure,PHP,0,lgu_expenditure
 income_class_text,economic,Income class,text,0,income_class
