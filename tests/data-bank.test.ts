@@ -424,7 +424,9 @@ describe("People page, births and deaths (real data)", () => {
     expect(spec.datasets).toHaveLength(2);
     expect(spec.datasets.every((d: { data: unknown[] }) => d.data.every((v) => v !== null))).toBe(true);
     const births = series(data, place, "births_registered").find((p) => p.year === 2013)!;
-    expect(rows[rows.length - 1][1]).toBe(formatValue(births.value, "births_registered", data));
+    expect(rows[rows.length - 1][1]).toBe(births.value!.toLocaleString("en-US"));
+    expect(rows.flat().join(" ")).not.toContain("persons");
+    expect(vital.querySelector("table")!.textContent).toContain("Registered births (persons)");
   });
 
   it("says the table lists the newest year first and scrolls back to 2013", () => {

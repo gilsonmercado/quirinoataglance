@@ -54,7 +54,7 @@ const credits = [
   </div>
   <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
   {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
-  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} newestFirst />
+  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} newestFirst plainNumbers />
   {
     townYear !== null ? (
       <>

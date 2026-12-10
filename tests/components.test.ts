@@ -117,6 +117,16 @@ describe("ChartWithTable", () => {
     expect(spec.labels).toEqual(["2020"]);
     expect(spec.datasets[0].data).toEqual([1234]);
   });
+  it("plainNumbers drops the unit from the cells and puts it in the column heading; off by default", async () => {
+    const unit = "persons";
+    const withUnit = { ...one, indicators: one.indicators.map((i) => (i.id === "population" ? { ...i, unit } : i)) };
+    const props = { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: withUnit };
+    const plain = await render(ChartWithTable, { ...props, plainNumbers: true });
+    expect(plain.match(/<tbody[\s\S]*?<\/tbody>/)![0]).not.toContain(unit);
+    expect(plain.match(/<thead[\s\S]*?<\/thead>/)![0]).toContain(`(${unit})`);
+    const normal = await render(ChartWithTable, props);
+    expect(normal.match(/<tbody[\s\S]*?<\/tbody>/)![0]).toContain(unit);
+  });
   it("shows pending in the table and keeps the pending year on the chart axis as a gap", async () => {
     const html = await render(ChartWithTable, { title: "T", kind: "bar", place: "testprov", indicators: ["population"], data: full });
     expect(html).toContain("Data pending");

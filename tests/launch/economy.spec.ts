@@ -32,3 +32,16 @@ describe("economy page tables", () => {
     });
   }
 });
+
+describe("people page yearly births and deaths table", () => {
+  it("does not scroll sideways inside its box at 320 px", async () => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+    await page.goto(`${origin}/data-bank/social/`, { waitUntil: "networkidle" });
+    const box = await page
+      .locator(".chart-with-table", { has: page.locator("h3", { hasText: "Births and deaths each year" }) })
+      .locator(".table-wrap")
+      .evaluate((w) => ({ wide: w.scrollWidth, shown: w.clientWidth }));
+    await page.close();
+    expect(box.wide).toBeLessThanOrEqual(box.shown);
+  });
+});

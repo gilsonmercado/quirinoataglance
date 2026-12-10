@@ -1,5 +1,5 @@
 ---
-import { formatValue, loadData, series, sourceGroups, type Dataset } from "../lib/data";
+import { formatParts, formatValue, loadData, series, sourceGroups, type Dataset } from "../lib/data";
 import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
 import SourceNote from "./SourceNote.astro";
@@ -12,12 +12,15 @@ interface Props {
   data?: Dataset;
   // Table only: list the newest year first. The chart always runs from oldest to newest.
   newestFirst?: boolean;
+  // Table only: cells show the bare number and the unit moves to the column heading, so narrow screens fit more columns.
+  plainNumbers?: boolean;
 }
-const { title, kind, place, indicators, data = loadData(), newestFirst = false } = Astro.props;
+const { title, kind, place, indicators, data = loadData(), newestFirst = false, plainNumbers = false } = Astro.props;
 
 const all = indicators.map((id) => ({
   id,
   label: data.indicators.find((i) => i.id === id)?.label ?? id,
+  unit: data.indicators.find((i) => i.id === id)?.unit ?? "",
   points: series(data, place, id),
 }));
 const years = [...new Set(all.flatMap((s) => s.points.map((p) => p.year)))].sort((a, b) => a - b);
@@ -25,11 +28,11 @@ const valueAt = (s: (typeof all)[number], y: number) => s.points.find((p) => p.y
 
 const columns = [
   { key: "year", label: "Year" },
-  ...all.map((s) => ({ key: s.id, label: s.label, numeric: true })),
+  ...all.map((s) => ({ key: s.id, label: plainNumbers && s.unit ? `${s.label} (${s.unit})` : s.label, numeric: true })),
 ];
 const rows = (newestFirst ? [...years].reverse() : years).map((y) => ({
   year: y,
-  ...Object.fromEntries(all.map((s) => [s.id, formatValue(valueAt(s, y), s.id, data)])),
+  ...Object.fromEntries(all.map((s) => [s.id, plainNumbers ? formatParts(valueAt(s, y), s.id, data).number : formatValue(valueAt(s, y), s.id, data)])),
 }));
 
 // Every year in the table is on the chart axis. A pending year stays as a gap (null), never joined over.
