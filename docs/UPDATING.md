@@ -141,14 +141,14 @@ If a value contains a comma, put double quotes around it (Excel does this for yo
 ### Replace it with a photo from Wikimedia Commons
 
 1. Find a wide (landscape) photo on https://commons.wikimedia.org, at least 1600 pixels wide. Note its file name, which starts with `File:`, for example `File:Quirino 1.jpg`.
-2. Open `data/images.csv` and delete the old `hero` row. Keep the first line with the column names.
+2. Open `data/images.csv` and delete the old `hero` row. Keep the first line with the column names, and leave an empty line after it (press Enter at the end of that line), or the new row is added onto the same line.
 3. Run this in the project folder, with your own file name and description:
 
    ```
    npx tsx scripts/fetch-commons-image.ts "File:Quirino 1.jpg" hero hero-river.jpg "Boats on a river below a forested cliff"
    ```
 
-   The four parts are: the Commons file name, the id (`hero`), the name to save the file as (it must end in `.jpg` or `.jpeg`, with no spaces), and the description (`""` for none). The script checks the licence, downloads a copy into `src/assets/photos/` and adds the credit row to `data/images.csv`. It refuses a photo whose licence is not free or that has no author.
+   The four parts are: the Commons file name, the id (`hero`), the name to save the file as (it must end in `.jpg` or `.jpeg`, with no spaces), and the description (`""` for none). The script checks the licence, downloads a copy into `src/assets/photos/` and adds the credit row to `data/images.csv`. It refuses a photo whose licence is not free or that has no author. For some CC0 and public domain photos Commons gives no licence web address: if step 5 says `licence_url is empty`, fill in that column of the new row by hand.
 4. If the new file has a different name from the old one, delete the old file from `src/assets/photos/`.
 5. Run `npm run check:data`. It must print "Data OK".
 6. Run `npm run test:launch`. It builds the site and checks, among other things, that the photo file is not too heavy for a phone and that the white text on it can still be read. If it fails on the photo, pick another one.

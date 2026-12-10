@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { JSDOM } from "jsdom";
 import { loadData } from "../src/lib/data";
 import { sortRows } from "../src/scripts/sortable-table";
 import KeyFigure from "../src/components/KeyFigure.astro";
@@ -194,10 +195,8 @@ describe("PhotoCredit", () => {
 });
 
 describe("Hero", () => {
-  const image = {
-    id: "hero", file: "hero-river.jpg", title: "Quirino 1", author: "Richardsmarcelo", licence: "CC BY-SA 4.0",
-    licence_url: "https://creativecommons.org/licenses/by-sa/4.0", source_url: "https://commons.wikimedia.org/wiki/File:Quirino_1.jpg", alt: "",
-  };
+  // The real hero row, so replacing the photo (docs/UPDATING.md) does not break these tests.
+  const image = loadData("data").images.find((i) => i.id === "hero")!;
   const props = { title: "T", subtitle: "S sub", cta: { label: "Go", href: "/go" } };
   it("renders a responsive eager high-priority image, the overlay and the credit", async () => {
     const html = await render(Hero, { ...props, image });
@@ -208,7 +207,8 @@ describe("Hero", () => {
     expect(html).toMatch(/<img[^>]*fetchpriority="high"/);
     expect(html).toContain('sizes="100vw"');
     expect(html).toContain("hero-overlay");
-    expect(html).toContain("Richardsmarcelo");
+    expect(image.author).toBeTruthy();
+    expect(new JSDOM(html).window.document.body.textContent).toContain(image.author);
     expect(html).not.toContain("hero-fallback");
   });
   it("without an image renders no img, keeps the fallback class, title, subtitle and CTA", async () => {

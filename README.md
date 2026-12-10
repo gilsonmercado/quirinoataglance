@@ -88,12 +88,11 @@ add a figure, how to re-run the import, and what is still missing.
   before reusing the data.
 - Municipal boundary shapes: geoBoundaries gbOpen PHL ADM3 (2020),
   CC BY 3.0 IGO.
-- Home page photo: "Quirino 1" by Richardsmarcelo,
-  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via
-  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Quirino_1.jpg).
-  Photos must be CC BY, CC BY-SA, CC0 or public domain; they are credited on
-  the page and under "Photo credits" on the Sources page. They keep their own
-  licence. To change one, see [docs/UPDATING.md](docs/UPDATING.md).
+- Photos: each one's title, author, licence and source are listed under
+  "Photo credits" on the site's Sources page (built from
+  `data/images.csv`). Photos must be CC BY, CC BY-SA, CC0 or public domain,
+  and they keep their own licence. To change one, see
+  [docs/UPDATING.md](docs/UPDATING.md).
 - Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Sources
   page.
 - Licences for this project: the code is MIT ([LICENSE](LICENSE)). The

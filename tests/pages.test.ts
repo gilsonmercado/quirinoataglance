@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
+import { loadData } from "../src/lib/data";
 
 const doc = new JSDOM(readFileSync("dist/index.html", "utf8")).window.document;
 
@@ -76,7 +77,10 @@ describe("homepage (built dist/index.html)", () => {
     expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
     expect(img.getAttribute("fetchpriority")).toBe("high");
     expect(img.getAttribute("loading")).toBe("eager");
-    expect(hero.querySelector(".photo-credit")?.textContent).toContain("Richardsmarcelo");
+    // The author comes from the data, so replacing the photo does not break this test.
+    const author = loadData("data").images.find((i) => i.id === "hero")!.author;
+    expect(author).toBeTruthy();
+    expect(hero.querySelector(".photo-credit")?.textContent).toContain(author);
   });
 
   it("has four tiles, each a single link, in order, with no 'official'", () => {
