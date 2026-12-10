@@ -36,7 +36,8 @@ export const HOME_FIGURES = [
 export const ON_HOLD_INDICATORS: string[] = ["age_under15_pct", "age_15_64_pct", "age_65plus_pct"];
 
 // The four homepage tiles. Figures are always for the province, so the pending report already covers them
-// (the province shows every indicator); the test in report-pending.test.ts keeps these ids defined.
+// (the province shows every indicator). A test in report-pending.test.ts checks that each tile indicator id
+// is defined in data/indicators.csv and is not in ON_HOLD_INDICATORS.
 export type TileSpec = {
   title: string;
   href: string;

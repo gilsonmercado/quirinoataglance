@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { formatReport, pendingReport } from "../scripts/report-pending";
 import { loadData, type Indicator } from "../src/lib/data";
 import { shownPairs } from "../src/lib/shown";
-import { ATLAS_MEASURES, HOME_FIGURES, HOME_TILES, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
+import { ATLAS_MEASURES, HOME_FIGURES, HOME_TILES, ON_HOLD_INDICATORS, TOWN_INDICATORS, TOWN_TABLE_INDICATORS } from "../src/config/shown";
 
 describe("report:pending", () => {
   const ds = loadData("tests/fixtures/towns");
@@ -46,6 +46,15 @@ describe("shown-pairs rule stays in step with the pages", () => {
     for (const id of TOWN_TABLE_INDICATORS) expect(TOWN_INDICATORS).toContain(id);
     // homepage figures are province figures, and the province shows every indicator
     expect(HOME_FIGURES.length).toBeGreaterThan(0);
+  });
+  it("every homepage tile figure is a defined indicator that is not on hold", () => {
+    const defined = loadData().indicators.map((i) => i.id);
+    const figures = HOME_TILES.flatMap((t) => t.figures ?? []);
+    expect(figures.length).toBeGreaterThan(0);
+    for (const { indicator } of figures) {
+      expect(defined, indicator).toContain(indicator);
+      expect(ON_HOLD_INDICATORS, indicator).not.toContain(indicator);
+    }
   });
   it("pages take their indicator ids from the shared config, not their own literals", () => {
     for (const f of ["src/pages/towns/[town].astro", "src/pages/towns/index.astro", "src/pages/atlas.astro", "src/pages/index.astro"]) {
