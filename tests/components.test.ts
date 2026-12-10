@@ -72,15 +72,15 @@ describe("KeyFigure compact card", () => {
   });
   it("puts the unit in a small unit element, outside the big number, unless the label says it", async () => {
     const html = await render(KeyFigure, { ...props, label: "Count" });
-    expect(html).toMatch(/<span class="unit"[^>]*>persons<\/span>/);
-    expect(html).toMatch(/<p class="value"[^>]*>300 <span/);
+    expect(html).toMatch(/<span class="unit\b[^"]*"[^>]*>persons<\/span>/);
+    expect(html).toMatch(/<p class="value\b[^"]*"[^>]*>300 <span/);
     for (const label of ["Total persons counted", "People living in Quirino"]) {
-      expect(await render(KeyFigure, { ...props, label }), label).not.toContain('class="unit"');
+      expect(await render(KeyFigure, { ...props, label }), label).not.toMatch(/class="unit\b/);
     }
   });
   it("keeps the percent sign with the number and adds no unit element", async () => {
     const html = await render(KeyFigure, { label: "Rate", place: "testprov", indicator: "rate", data: withShort });
-    expect(html).not.toContain('class="unit"');
+    expect(html).not.toMatch(/class="unit\b/);
   });
   it("chart and data bank source notes keep the full name", async () => {
     const html = await render(SourceNote, { source: "src1", year: 2020, data: withShort });
@@ -247,6 +247,14 @@ describe("TileBand", () => {
     const html = await render(TileBand, { tiles, data: empty });
     expect(html).toContain("Data pending");
     expect(html).not.toMatch(/NaN|undefined/);
+  });
+  it("never puts a paragraph inside a span (source note and pending notice are <p>)", async () => {
+    for (const data of [full, empty]) {
+      // The HTML parser keeps a <p> inside a <span> as written, so the DOM shows the bad nesting.
+      const doc = new JSDOM(await render(TileBand, { tiles, data })).window.document;
+      expect(doc.querySelector(".tile-figure p")).not.toBeNull();
+      expect(doc.querySelector("span p")).toBeNull();
+    }
   });
   it("joins several figures with a middle dot", async () => {
     const two = [{ title: "Towns", href: "/towns", tone: "towns", figures: [

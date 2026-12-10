@@ -32,7 +32,7 @@ const blocks = tiles.map((t) => {
         <a class="tile" href={t.href} data-tone={t.tone}>
           <span class="tile-title">{t.title} <span aria-hidden="true">→</span></span>
           {blocks[i] && (
-            <span class="tile-figure">
+            <div class="tile-figure">
               {blocks[i]!.complete ? (
                 <>
                   <span class="tile-value">{blocks[i]!.text}</span>
@@ -43,7 +43,7 @@ const blocks = tiles.map((t) => {
               ) : (
                 <PendingNotice />
               )}
-            </span>
+            </div>
           )}
         </a>
       </li>

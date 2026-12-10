@@ -4,7 +4,7 @@
 //   npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"
 // lists the files in a Commons category.
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isFreeLicence } from "../src/lib/images";
 
@@ -70,6 +70,15 @@ export function toImageRow(meta: CommonsMeta, id: string, file: string, alt: str
   return [id, file, meta.title, meta.author, meta.licence, meta.licenceUrl, meta.sourceUrl, alt].map(csvField).join(",");
 }
 
+// Appends a row to images.csv, creating the file with its header first if it is not there.
+export function appendImageRow(csvPath: string, row: string): void {
+  if (!existsSync(csvPath)) {
+    mkdirSync(dirname(csvPath), { recursive: true });
+    writeFileSync(csvPath, "id,file,title,author,licence,licence_url,source_url,alt\n");
+  }
+  appendFileSync(csvPath, row + "\n");
+}
+
 async function getJson(params: Record<string, string>): Promise<any> {
   const res = await fetch(`${API}?${new URLSearchParams({ format: "json", ...params })}`, { headers: { "User-Agent": USER_AGENT } });
   if (!res.ok) throw new Error(`Commons API ${res.status}`);
@@ -101,7 +110,7 @@ async function main(args: string[]) {
   if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) throw new Error("Downloaded file is not a JPEG");
   mkdirSync(PHOTOS_DIR, { recursive: true });
   writeFileSync(join(PHOTOS_DIR, file), buf);
-  if (existsSync(IMAGES_CSV)) appendFileSync(IMAGES_CSV, toImageRow(meta, id, file, alt) + "\n");
+  appendImageRow(IMAGES_CSV, toImageRow(meta, id, file, alt));
   console.log(`Saved ${join(PHOTOS_DIR, file)} (${buf.length} bytes) and added a row to ${IMAGES_CSV}`);
 }
 

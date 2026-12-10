@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { isFreeLicence } from "../src/lib/images";
-import { parseImageInfo, stripHtml, toImageRow, type CommonsMeta } from "../scripts/fetch-commons-image";
+import { appendImageRow, parseImageInfo, stripHtml, toImageRow, type CommonsMeta } from "../scripts/fetch-commons-image";
 
 const api = {
   query: {
@@ -69,5 +72,25 @@ describe("toImageRow", () => {
   });
   it("uses the same free-licence rule as the validator", () => {
     expect(isFreeLicence(meta.licence)).toBe(true);
+  });
+});
+
+describe("appendImageRow", () => {
+  const header = "id,file,title,author,licence,licence_url,source_url,alt";
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "images-csv-"));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  it("creates a missing file with its header, then the row", () => {
+    const csv = join(dir, "data", "images.csv");
+    appendImageRow(csv, "a,b");
+    expect(readFileSync(csv, "utf8")).toBe(`${header}\na,b\n`);
+  });
+  it("appends to an existing file without repeating the header", () => {
+    const csv = join(dir, "images.csv");
+    writeFileSync(csv, `${header}\nold,row\n`);
+    appendImageRow(csv, "a,b");
+    expect(readFileSync(csv, "utf8")).toBe(`${header}\nold,row\na,b\n`);
   });
 });
