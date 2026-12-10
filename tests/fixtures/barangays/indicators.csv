@@ -1,0 +1,6 @@
+id,category,label,unit,decimals,glossary_id
+population,social,Population,persons,0,
+population_share_province,social,Share of provincial population,%,2,
+population_growth_pa,social,Average annual population growth rate,%,2,
+land_area_km2,environmental,Land area,km²,2,
+density_per_km2,social,Population density,persons per km²,0,

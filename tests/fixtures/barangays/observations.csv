@@ -1,0 +1,12 @@
+place,indicator,year,value,source,licence
+aglipay,population,2010,1000,src2,Other licence
+aglipay,population,2015,1100,src1,Test licence
+aglipay,population,2020,1200,src1,Test licence
+aglipay,population,2024,1000,src1,Test licence
+aglipay,population_share_province,2020,12.5,src1,Test licence
+aglipay,population_growth_pa,2020,1.8,src1,Test licence
+aglipay,land_area_km2,2020,250.5,src1,Test licence
+aglipay,density_per_km2,2020,5,src1,Test licence
+maddela,population,2015,3400,src2,Other licence
+aglipay-san-antonio,population,2024,250,src1,Test licence
+diffun-san-antonio,population,2024,400,src1,Test licence

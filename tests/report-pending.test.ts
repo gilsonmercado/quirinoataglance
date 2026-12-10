@@ -24,6 +24,12 @@ describe("report:pending", () => {
     expect(labels).toEqual([["Quirino", ["Barangays"]]]);
   });
 
+  it("leaves barangays out, so 132 of them do not flood the report", () => {
+    const withBarangays = loadData("tests/fixtures/barangays");
+    expect(withBarangays.places.some((p) => p.type === "barangay")).toBe(true);
+    expect(shownPairs(withBarangays).filter((p) => p.place.type === "barangay")).toEqual([]);
+  });
+
   it("subtracts pairs that have a value and treats an empty value as pending", () => {
     const r = pendingReport(wide);
     const filled = new Set(wide.observations.filter((o) => o.value !== null).map((o) => `${o.place}|${o.indicator}`));

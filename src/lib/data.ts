@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 import { isFreeLicence, type ImageCredit } from "./images";
 
-export type Place = { id: string; name: string; type: string; psgc: string };
+// parent is the town id of a barangay; empty (or no column at all) for the province and towns.
+export type Place = { id: string; name: string; type: string; psgc: string; parent?: string };
 export type Indicator = {
   id: string;
   category: string;
@@ -37,7 +38,8 @@ const PENDING = "Data pending";
 const HTTP_RE = /^https?:\/\/\S+$/i;
 const NUMBER_RE = /^-?\d+(\.\d+)?$/;
 export const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
-const PLACE_TYPES = ["province", "municipality"];
+const PLACE_TYPES = ["province", "municipality", "barangay"];
+const PSGC_RE = /^\d{10}$/;
 
 function readRows(dir: string, file: string): Record<string, string>[] {
   const text = readFileSync(join(dir, file), "utf8");
@@ -216,8 +218,22 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
   dupes("places.csv", ds.places.map((p) => p.id));
   dupes("indicators.csv", ds.indicators.map((x) => x.id));
   dupes("sources.csv", ds.sources.map((x) => x.id));
+  const towns = new Set(ds.places.filter((p) => p.type === "municipality").map((p) => p.id));
+  const psgcs = new Set<string>();
   ds.places.forEach((p, i) => {
-    if (!PLACE_TYPES.includes(p.type)) errors.push(`places.csv row ${i + 1}: invalid type "${p.type}"`);
+    const where = `places.csv row ${i + 1}`;
+    if (!PLACE_TYPES.includes(p.type)) errors.push(`${where}: invalid type "${p.type}"`);
+    if (p.psgc) {
+      if (psgcs.has(p.psgc)) errors.push(`${where}: duplicate psgc "${p.psgc}"`);
+      psgcs.add(p.psgc);
+    }
+    if (p.type !== "barangay") return;
+    if (!p.parent) errors.push(`${where}: barangay "${p.id}": parent is empty`);
+    else if (!towns.has(p.parent)) errors.push(`${where}: barangay "${p.id}": parent "${p.parent}" is not a municipality id`);
+    else if (!p.id.startsWith(`${p.parent}-`) || p.id === `${p.parent}-`) {
+      errors.push(`${where}: barangay id "${p.id}" must start with "${p.parent}-"`);
+    }
+    if (!PSGC_RE.test(p.psgc ?? "")) errors.push(`${where}: barangay "${p.id}": psgc must be 10 digits, found "${p.psgc ?? ""}"`);
   });
   const provinces = ds.places.filter((p) => p.type === "province").length;
   if (provinces !== 1) errors.push(`places.csv: exactly one province is required, found ${provinces}`);

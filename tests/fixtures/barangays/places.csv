@@ -1,0 +1,12 @@
+id,name,type,psgc,parent
+quirino,Quirino,province,,
+aglipay,Aglipay,municipality,,
+cabarroguis,Cabarroguis,municipality,,
+diffun,Diffun,municipality,,
+maddela,Maddela,municipality,,
+nagtipunan,Nagtipunan,municipality,,
+saguday,Saguday,municipality,,
+aglipay-villa-10,Villa 10,barangay,9900000001,aglipay
+aglipay-san-antonio,San Antonio,barangay,9900000002,aglipay
+aglipay-villa-2,Villa 2,barangay,9900000003,aglipay
+diffun-san-antonio,San Antonio,barangay,9900000004,diffun

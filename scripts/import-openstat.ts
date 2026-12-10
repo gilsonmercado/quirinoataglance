@@ -147,7 +147,8 @@ async function main() {
   const provincePlace = places.find((p) => p.type === "province");
   if (!provincePlace) throw new Error("places.csv has no province");
   const towns = places.filter((p) => p.type === "municipality");
-  const placeByName = new Map(places.map((p) => [p.name, p]));
+  // Towns only: a barangay may share its name with a town or with the province.
+  const placeByName = new Map(towns.map((p) => [p.name, p]));
 
   // 2024 table
   const csv24 = await post(T2024, "csv");

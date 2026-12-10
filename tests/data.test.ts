@@ -261,3 +261,41 @@ describe("photo credits", () => {
     }
   });
 });
+
+describe("validate: barangays", () => {
+  const places = (...rows: string[]) =>
+    variant({
+      "places.csv": `id,name,type,psgc,parent\ntestprov,P,province,,\ntown,T,municipality,0000000001,\n${rows.join("\n")}\n`,
+      "observations.csv": OBS,
+    });
+  const check = (...rows: string[]) => validate(places(...rows)).join("\n");
+
+  it("accepts a barangay with a town parent, a prefixed id and a 10 digit psgc", () => {
+    expect(check("town-a,A,barangay,0000000002,town")).toBe("");
+  });
+  it("requires a parent", () => {
+    expect(check("town-a,A,barangay,0000000002,")).toMatch(/places\.csv row 3.*"town-a".*parent is empty/i);
+  });
+  it("requires the parent to be a municipality id", () => {
+    expect(check("nope-a,A,barangay,0000000002,nope")).toMatch(/places\.csv row 3.*parent "nope" is not a municipality/i);
+    expect(check("testprov-a,A,barangay,0000000002,testprov")).toMatch(/places\.csv row 3.*parent "testprov" is not a municipality/i);
+  });
+  it("requires the id to start with the parent id and a hyphen", () => {
+    for (const id of ["a", "towna", "town-"]) {
+      expect(check(`${id},A,barangay,0000000002,town`), id).toMatch(
+        new RegExp(`places\\.csv row 3.*id "${id}" must start with "town-"`, "i"),
+      );
+    }
+  });
+  it("requires a 10 digit psgc", () => {
+    for (const bad of ["", "123456789", "12345678901", "12345abcde"]) {
+      expect(check(`town-a,A,barangay,${bad},town`), bad).toMatch(/places\.csv row 3.*psgc.*10 digits/i);
+    }
+  });
+  it("rejects two places with the same psgc", () => {
+    expect(check("town-a,A,barangay,0000000002,town", "town-b,B,barangay,0000000002,town")).toMatch(
+      /places\.csv row 4.*duplicate psgc "0000000002"/i,
+    );
+    expect(check("town-a,A,barangay,0000000001,town")).toMatch(/places\.csv row 3.*duplicate psgc "0000000001"/i);
+  });
+});
