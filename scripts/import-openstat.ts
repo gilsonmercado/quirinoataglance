@@ -1,5 +1,6 @@
 // Fills data/ from PSA OpenSTAT (PXWeb API, no key). Re-runnable: it replaces only its own rows.
-// Values come from the csv format only; json-stat2 is used for the PSGC code index and nothing else.
+// Values come from the csv format only; json-stat2 is used for the PSGC code index, and px for the
+// title and unit of the economy tables, and nothing else.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
@@ -7,7 +8,7 @@ import { slugify } from "../src/lib/barangays";
 import {
   parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
-import { ECONOMY_SOURCES, economyFigures, sectorIndicatorId } from "./openstat-economy";
+import { ECONOMY_SOURCES, checkTableMeta, economyFigures, sectorIndicatorId, type EconomyCsv } from "./openstat-economy";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
 const LICENCE = "No licence stated by PSA; attributed to PSA";
@@ -134,7 +135,7 @@ const sources: Row[] = [
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let first = true;
-async function post(table: string, format: "csv" | "json-stat2", base = BASE): Promise<string> {
+async function post(table: string, format: "csv" | "json-stat2" | "px", base = BASE): Promise<string> {
   if (!first) await sleep(DELAY_MS);
   first = false;
   const res = await fetch(`${base}/${table}`, {
@@ -307,10 +308,12 @@ async function main() {
     add(place.id, "households", 2024, row.values[HH], SRC_2024);
   }
 
-  const economyCsv = {} as Record<keyof typeof T_ECONOMY, string>;
-  for (const [key, table] of Object.entries(T_ECONOMY)) {
-    economyCsv[key as keyof typeof T_ECONOMY] = await post(table, "csv", DB);
+  const economyCsv = {} as EconomyCsv;
+  for (const [key, table] of Object.entries(T_ECONOMY) as [keyof EconomyCsv, string][]) {
+    checkTableMeta(key, await post(table, "px", DB));
+    economyCsv[key] = await post(table, "csv", DB);
   }
+  console.log("economy tables: titles and units as expected");
   const economy = economyFigures(economyCsv, { province: PROVINCE, population2024: prov24.values[POP], today: todayIso() });
   // Every industry needs its indicator row, or its figure would never be shown.
   const indicators = readCsv("indicators.csv");

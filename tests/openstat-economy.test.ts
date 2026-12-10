@@ -9,6 +9,7 @@ import {
   checkGdpUnit,
   checkSectors,
   economyFigures,
+  checkTableMeta,
   ECONOMY_SOURCES,
   SRC_PPA,
   SRC_POVERTY,
@@ -77,6 +78,71 @@ describe("valuesByYear", () => {
   });
   it("throws when the key column is missing", () => {
     expect(() => valuesByYear(gdpCsv, { province: "Quirino", column: GDP_COL, key: { header: "Sector", value: "x" } })).toThrow(/"Sector"/);
+  });
+});
+
+describe("cells that are not numbers", () => {
+  const opts = { province: "Quirino", column: GDP_COL };
+  it("leaves out the known blanks", () => {
+    for (const blank of ["..", "/s", ""]) {
+      const csv = gdpCsv.replace("28505750.31", blank);
+      expect([...valuesByYear(csv, opts).keys()], blank).toEqual([2024]);
+    }
+  });
+  it("throws on anything else, naming the cell and column", () => {
+    for (const odd of ["28505750.31 p", "-", "n/a", '"28,505,750.31"']) {
+      const csv = gdpCsv.replace("28505750.31", odd);
+      expect(() => valuesByYear(csv, opts), odd).toThrow(/At Current Prices 2025.*not a number/);
+    }
+  });
+  it("throws on a marked number in the industry table", () => {
+    const csv = sectorCsv().replace(String(28505750.31 / 16), `${28505750.31 / 16} p`);
+    expect(() => sectorValues(csv, "Quirino", 2025)).toThrow(/Sector 1.*not a number/);
+  });
+});
+
+describe("table title and unit", () => {
+  const px = (title: string, units: string) => `CHARSET="ANSI";\r\nTITLE="${title}";\r\nCONTENTS="x";\r\nUNITS="${units}";\r\nDATA=\r\n1 2;\r\n`;
+  // As PSA served them on 10 December 2026.
+  const real = {
+    gdp: ["Gross Domestic Product by Province and HUC by Geolocation, Type of Valuation and Year", "In Thousand Philippine Pesos"],
+    growth: ["Gross Domestic Product by Province and HUC, Growth Rates by Geolocation, Type of Valuation and Year", "In Percent"],
+    perPerson: ["Per Capita Gross Domestic Product by Province and HUC by Geolocation, Type of Valuation and Year", "In Philippine Peso"],
+    sectors: ["Gross Domestic Product by Industry, Province and HUC by Sector, Geolocation, Type of Valuation and Year", "In Thousand Philippine Pesos"],
+    poverty: [
+      "Annual Per Capita Poverty Threshold and Poverty Incidence Among Population with Measures of Precision, by Region and Province: 2018, 2021, and 2023 by Geolocation, Parameters and Year",
+      "Threshold (in Php), Poverty Incidence, Coefficient of Variation, Standard Error, Confidence Interval (in percent)",
+    ],
+    crops: [
+      "Palay and Corn: Volume of Production in Metric Tons by Ecosystem/Croptype, Quarter, Semester, Region and Province, 1987-2026 by Ecosystem/Croptype, Geolocation, Year and Period",
+      "metric tons",
+    ],
+  } as const;
+  const tables = Object.keys(real) as (keyof typeof real)[];
+
+  it("accepts the six tables as published", () => {
+    for (const t of tables) expect(() => checkTableMeta(t, px(...(real[t] as [string, string]))), t).not.toThrow();
+  });
+  it("throws when a unit changes", () => {
+    for (const t of tables) expect(() => checkTableMeta(t, px(real[t][0], "In Million Somethings")), t).toThrow(/unit.*In Million Somethings/i);
+  });
+  it("throws when a title changes", () => {
+    for (const t of tables) expect(() => checkTableMeta(t, px("Number of Registered Vehicles", real[t][1])), t).toThrow(/title.*Registered Vehicles/i);
+  });
+  it("does not take one GDP table for another", () => {
+    expect(() => checkTableMeta("gdp", px(real.perPerson[0], real.gdp[1]))).toThrow(/title/);
+    expect(() => checkTableMeta("gdp", px(real.growth[0], real.gdp[1]))).toThrow(/title/);
+  });
+  it("accepts a harvest table that has gained a year", () => {
+    expect(() => checkTableMeta("crops", px(real.crops[0].replace("1987-2026", "1987-2027"), "metric tons"))).not.toThrow();
+  });
+  it("reads a value PX has split over two lines", () => {
+    const split = px(...(real.crops as unknown as [string, string])).replace("Volume of Production", 'Volume of "\r\n"Production');
+    expect(() => checkTableMeta("crops", split)).not.toThrow();
+  });
+  it("throws when there is no title or unit line", () => {
+    expect(() => checkTableMeta("crops", px(...(real.crops as unknown as [string, string])).replace("UNITS=", "OTHER="))).toThrow(/no UNITS/);
+    expect(() => checkTableMeta("crops", "<html>Error</html>")).toThrow(/no TITLE/);
   });
 });
 

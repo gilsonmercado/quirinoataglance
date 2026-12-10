@@ -26,8 +26,15 @@ const records = (csv: string): string[][] => parse(csv, { bom: true, skip_empty_
 // "....Quirino a/, b/, c/" is Quirino: leading dots show depth, trailing marks point to footnotes.
 const placeName = (label: string) => label.replace(/^\.+/, "").replace(/(\s+(r\d+|[a-z0-9]+\/),?)+$/, "").trim();
 
-// PSA writes ".." (and "/s") where there is no figure.
-const numberOrNull = (text: string): number | null => (/^-?\d+(\.\d+)?$/.test(text.trim()) ? Number(text.trim()) : null);
+// PSA writes ".." where there is no figure and "/s" where it is suppressed. Anything else that is not a
+// plain number (such as a mark added to one) stops the import, so a year cannot vanish unnoticed.
+const BLANKS = ["", "..", "/s"];
+function numberOrBlank(text: string, where: string): number | null {
+  const t = text.trim();
+  if (BLANKS.includes(t)) return null;
+  if (!/^-?\d+(\.\d+)?$/.test(t)) throw new Error(`table, ${where}: "${t}" is not a number or a known blank`);
+  return Number(t);
+}
 
 function column(header: string[], name: string): number {
   const i = header.indexOf(name);
@@ -53,7 +60,7 @@ export function valuesByYear(
   if (hits.length !== 1) throw new Error(`table: expected a row for ${what} exactly once, found ${hits.length}`);
   const out = new Map<number, number>();
   for (const { year, j } of years) {
-    const v = numberOrNull(hits[0][j]);
+    const v = numberOrBlank(hits[0][j], `${what}, column "${header[j]}"`);
     if (v !== null) out.set(year, v);
   }
   return out;
@@ -74,7 +81,7 @@ export function sectorValues(csv: string, province: string, year: number): Secto
     const sector = r[iSector];
     if (seen.has(sector)) throw new Error(`industry table: "${sector}" is listed twice for "${province}"`);
     seen.add(sector);
-    const value = numberOrNull(r[iYear]);
+    const value = numberOrBlank(r[iYear], `"${sector}", column "${header[iYear]}"`);
     return value === null ? [] : [{ sector, value }];
   });
 }
@@ -106,6 +113,35 @@ export function checkSectors(sectors: Sector[], gdpThousand: number): void {
 }
 
 export type EconomyCsv = { gdp: string; growth: string; perPerson: string; sectors: string; poverty: string; crops: string };
+
+// What each table calls itself and its unit, from the TITLE= and UNITS= lines of its px format (the csv has
+// neither). Titles are matched in part, so a new year in the poverty or harvest title is not an error.
+const TABLE_META: Record<keyof EconomyCsv, { title: RegExp; units: string }> = {
+  gdp: { title: /^Gross Domestic Product by Province and HUC by /, units: "In Thousand Philippine Pesos" },
+  growth: { title: /^Gross Domestic Product by Province and HUC, Growth Rates by /, units: "In Percent" },
+  perPerson: { title: /^Per Capita Gross Domestic Product by Province and HUC by /, units: "In Philippine Peso" },
+  sectors: { title: /^Gross Domestic Product by Industry, Province and HUC by /, units: "In Thousand Philippine Pesos" },
+  poverty: {
+    title: /Poverty Incidence Among Population/,
+    units: "Threshold (in Php), Poverty Incidence, Coefficient of Variation, Standard Error, Confidence Interval (in percent)",
+  },
+  crops: { title: /Volume of Production in Metric Tons/, units: "metric tons" },
+};
+
+// A px line reads KEY="text"; a long text is split into several quoted pieces.
+function pxValue(px: string, key: string, table: string): string {
+  const m = new RegExp(`^${key}=((?:\\s*"[^"]*")+)\\s*;`, "m").exec(px);
+  if (!m) throw new Error(`${table} table: no ${key} line in the px response`);
+  return [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]).join("");
+}
+
+export function checkTableMeta(table: keyof EconomyCsv, px: string): void {
+  const want = TABLE_META[table];
+  const title = pxValue(px, "TITLE", table);
+  if (!want.title.test(title)) throw new Error(`${table} table: unexpected title "${title}" (expected to match ${want.title})`);
+  const units = pxValue(px, "UNITS", table);
+  if (units !== want.units) throw new Error(`${table} table: unexpected unit "${units}" (expected "${want.units}")`);
+}
 export type Figure = { indicator: string; year: number; value: number; source: string };
 
 // All the province's economy figures, converted to the units the site shows. Throws if any check fails.
