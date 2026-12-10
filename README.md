@@ -51,8 +51,10 @@ person can update them in a spreadsheet:
 | `last-checked.txt` | one date (YYYY-MM-DD): the day the figures were last checked |
 
 An empty value is shown as "Data pending". Rates are stored as published and
-never calculated here. The one figure the site works out itself is each
-barangay's share of its town's population, and the page says so.
+never calculated here. A few figures are worked out from PSA's numbers instead
+of copied: the number of barangays and municipalities (counted from PSA's
+list), the three age groups (added up from PSA's five-year groups) and each
+barangay's share of its town's population.
 
 Charts and tables are not downloadable. Charts always have a table next to
 them, and text and tables work without JavaScript.

@@ -22,6 +22,7 @@ const lic = licence || src?.licence;
     compact ? (
       <p class="source-note compact">
         Source: {plain ? (src.short_name || src.name) : <a href={`/sources#${src.id}`}>{src.short_name || src.name}</a>} · {year}
+        {" "}
         {lic ? <span class="licence">Licence: {shortLicence(lic)}</span> : ""}
       </p>
     ) : (

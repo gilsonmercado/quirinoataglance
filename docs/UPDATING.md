@@ -31,7 +31,7 @@ One row for each place, each indicator and each year. Columns:
 Rules:
 
 - Never put the same place, indicator and year on two rows.
-- Enter every figure, including rates and density, exactly as the source published it (for example `1.25` for 1.25%). The site never calculates a figure you enter (the one thing it works out itself is each barangay's share of its town's population; see "Barangays" below). If you work one out yourself, such as a density from population and area, it is a separate figure: give it its own indicator row and its own source row describing how it was calculated.
+- Enter every figure, including rates and density, exactly as the source published it (for example `1.25` for 1.25%). The site shows a figure you enter as it is and never recalculates it. (A few figures are worked out for you: the importer counts the barangays and municipalities and adds up the age groups, and the site works out each barangay's share of its town's population. See "Importing figures from PSA OpenSTAT" and "Barangays" below.) If you work one out yourself, such as a density from population and area, it is a separate figure: give it its own indicator row and its own source row describing how it was calculated.
 - Never type `0` for "unknown". Leave it empty.
 - A row with a value needs both a source and a licence. Every year shown in a table or chart gets its own source line, so enter the right source on each row.
 
@@ -98,7 +98,7 @@ This only affects this project folder. If you leave the placeholder, every chang
 
 `npm run import:openstat` fetches eleven PSA OpenSTAT tables (no key needed, one request at a time with a short pause) and writes the figures into `data/observations.csv`, the table descriptions into `data/sources.csv`, and the 10-digit PSGC codes into `data/places.csv`. Re-running it is safe: it replaces only its own rows (the sources `psa-openstat-popcen-2024`, `psa-openstat-counts-2024`, `psa-openstat-census-2020`, `psa-openstat-census-2000-2015`, `psa-openstat-land-density-2024`, `psa-openstat-growth-2024`, `psa-openstat-household-size-2024`, `psa-openstat-urban-2024`, `psa-openstat-age-2024`, `psa-openstat-age-2020`, `psa-openstat-yearbook-2007`) and never touches rows you entered by hand. It also sets `data/last-checked.txt` to today's date, but only after everything else was written. Then run `npm run check:data` and `npm run build`.
 
-What it covers (all as published, nothing calculated):
+What it covers (figures are copied as published, except that the barangays and municipalities are counted and the age groups are added up):
 
 - Population of the province for 2000, 2010, 2015, 2020 and 2024, and of the six towns for 2024.
 - Households of the province for 2020 and 2024, and of the six towns for 2024.
@@ -132,7 +132,7 @@ You do not make any of these by hand. They are built from the files in `data` an
 1. Run `npm run import:openstat` (see "Importing figures from PSA OpenSTAT" above).
 2. Run `npm run check:data`, then `npm run build`.
 
-The "share of town" is the only figure the site works out itself: the barangay's population divided by the town's, for the same year. If the two are not from the same year, no share is shown.
+The site works out the "share of town" itself: the barangay's population divided by the town's, for the same year. If the two are not from the same year, no share is shown.
 
 The importer reads the 2024 census table. A later census is published as a different table, so ask someone who can program to point the importer at it.
 

@@ -139,6 +139,10 @@ describe("SourceNote and PendingNotice", () => {
     expect(html).toContain("Test Source");
     expect(html).toContain("2020");
   });
+  it("compact: keeps a space between the year and the licence, so search text does not join them", async () => {
+    const html = await render(SourceNote, { source: "src1", year: 2020, licence: "CC BY 4.0", data: full, compact: true });
+    expect(new JSDOM(html).window.document.querySelector("p")!.textContent).toMatch(/2020\s+Licence:/);
+  });
   it("renders nothing for unknown source", async () => {
     const html = await render(SourceNote, { source: "nope", year: 2020, data: full });
     expect(html.trim()).toBe("");

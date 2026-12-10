@@ -19,13 +19,12 @@ import { loadData } from "../../src/lib/data";
 //    data, but a new library or a large inline script will trip it.
 //  - ATLAS, 70 KB: every /atlas/ route. About 12 KB (20 percent) above the 58.2 KB first measured for
 //    /atlas/, including the GeoJSON a map page fetches on load.
-//  - CHART, 90 KB: pages whose HTML contains a data-chart marker. UNTESTED until real data exists:
-//    with empty data no page has a chart, so no page uses this tier today. Chart.js is roughly 60 to
-//    70 KB gzip; revisit the number after the first real build.
+//  - CHART, 90 KB (92160 bytes): pages whose HTML contains a data-chart marker. Measured on 2026-12-10
+//    with real data: the six town pages, 83577 bytes (Saguday) to 84218 bytes (Diffun, 33 barangays),
+//    barangay table included, and /data-bank/social/, 84169 bytes. That leaves about 7.8 KB spare.
 //  - TOWN, 8.5 KB: /towns/ and /towns/<town>/ when they have no chart; never barangay pages, never above
-//    15 KB. Measured on 2026-12-10 with real data: /towns/ 8107 bytes, the only page in this tier, which
-//    leaves 597 bytes for the header's next links. The six town pages have charts, so they are in the chart
-//    tier: 83518 (Saguday) to 84161 bytes (Diffun, 33 barangays), barangay table included.
+//    15 KB. Measured on 2026-12-10 with real data: /towns/ 8142 bytes, the only page in this tier, which
+//    leaves 562 bytes for the header's next links.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
 export const ORDINARY_BUDGET_BYTES = 8 * 1024;

@@ -162,7 +162,6 @@ describe("barangay map", () => {
           expect(shown).toContain(name);
           expect(shown).toContain(`Population (2024): ${figure(b.id, "population")}`);
           expect(shown).toContain(`Households (2024): ${figure(b.id, "households")}`);
-          expect(await page.locator(".leaflet-tooltip").last().textContent()).toBe(name);
         }
         expect(await fits(page)).toBe(true);
         const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -197,6 +196,23 @@ describe("barangay map", () => {
       }
     });
   }
+
+  // The tooltip is a hover aid for a mouse; on touch the name is in the info panel.
+  it("hovering a shape with the mouse shows its name in a tooltip", async () => {
+    const { page, close } = await open("?town=maddela");
+    try {
+      await shapes(page).first().waitFor();
+      const name = barangaysOf(data, "maddela")[0].name;
+      const at = await pointIn(page, name);
+      await page.mouse.move(at.x, at.y);
+      await page.waitForFunction(
+        (expected) => [...document.querySelectorAll(".leaflet-tooltip")].some((t) => t.textContent === expected),
+        name,
+      );
+    } finally {
+      await close();
+    }
+  });
 
   it("shapes are named but not focusable", async () => {
     const { page, close } = await open();
