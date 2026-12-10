@@ -57,7 +57,7 @@ export function initBarangayMap(): void {
   let drawn: import("leaflet").LayerGroup | undefined;
   // Largest shape first: when two names would collide, the larger barangay keeps its label.
   let labels: { id: string; span: HTMLElement; size: number }[] = [];
-  let selected: { id: string; element: Element } | undefined;
+  let selected: { id: string; clear: () => void } | undefined;
   let latestRequest = 0;
 
   const declutter = () => {
@@ -121,7 +121,10 @@ export function initBarangayMap(): void {
       const own = figures.get(id);
       const step = stepIndex(toNumber(own?.population), steps);
       shape.setStyle(stepStyle(step, steps.length));
-      shape.bindTooltip(name, { sticky: true });
+      // An element, not a string: Leaflet would read a string as HTML.
+      const tip = document.createElement("span");
+      tip.textContent = name;
+      shape.bindTooltip(tip, { sticky: true });
       // Not focusable: keyboard and screen reader users get the figures and links from the table.
       const element = shape.getElement()!;
       element.classList.toggle("atlas-pending", step < 0);
@@ -131,7 +134,7 @@ export function initBarangayMap(): void {
       const span = document.createElement("span");
       span.textContent = name;
       span.setAttribute("aria-hidden", "true");
-      L.marker(shape.getCenter(), {
+      const marker = L.marker(shape.getCenter(), {
         icon: L.divIcon({ className: "barangay-label", html: span, iconSize: [0, 0] }),
         interactive: false,
         keyboard: false,
@@ -141,10 +144,27 @@ export function initBarangayMap(): void {
 
       shape.on("click", () => {
         if (!own) return;
-        selected?.element.classList.remove("is-selected");
-        selected = { id, element };
-        element.classList.add("is-selected");
+        selected?.clear();
         shape.bringToFront();
+        // A wide dark outline under a narrow light one, so one of the two shows on every fill.
+        const outline = ["barangay-halo", "barangay-ring"].map((className) =>
+          L.polygon(shape.getLatLngs() as import("leaflet").LatLng[][], { className, interactive: false, fill: false }).addTo(drawn!),
+        );
+        // The name moves above the shape so it does not cover it, unless that would leave the map.
+        const above = L.latLng(shape.getBounds().getNorth(), shape.getCenter().lng);
+        if (map!.latLngToContainerPoint(above).y > span.offsetHeight * 2) {
+          marker.setLatLng(above);
+          span.classList.add("is-above");
+        }
+        span.classList.add("is-selected");
+        selected = {
+          id,
+          clear: () => {
+            outline.forEach((line) => line.remove());
+            marker.setLatLng(shape.getCenter());
+            span.classList.remove("is-selected", "is-above");
+          },
+        };
         showInfo(name, own);
         declutter();
       });

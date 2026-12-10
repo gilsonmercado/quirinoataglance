@@ -23,10 +23,14 @@ const province = data.places.find((p) => p.type === "province")?.name ?? "the pr
 
 const barangays = barangaysOf(data, town as string);
 const census = censusOf(data, barangays);
-const rows = barangays.map((b) => ({
-  ...barangayRow(data, b, census?.year),
-  share: shareOfTown(data, b)?.percent.toFixed(1) ?? null,
-}));
+const rows = barangays.map((b) => {
+  // A share from another year than the table's census would not match the figures beside it.
+  const share = shareOfTown(data, b);
+  return {
+    ...barangayRow(data, b, census?.year),
+    share: share && share.year === census?.year ? share.percent.toFixed(1) : null,
+  };
+});
 const columns = [
   { key: "name", label: "Barangay", hrefKey: "href" },
   { key: "population", label: "Population", numeric: true },

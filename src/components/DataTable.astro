@@ -143,6 +143,10 @@ const cell = (v: string | number | null | undefined) =>
     cursor: pointer;
     text-align: inherit;
   }
+  /* The last column is squeezed first on a phone, which would stack its heading word by word. */
+  .table-block th:last-child button {
+    min-inline-size: 8em;
+  }
   .table-block button:hover {
     background: var(--color-brand-hover);
     text-decoration: underline;

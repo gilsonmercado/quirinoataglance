@@ -104,8 +104,21 @@ const year = towns.find((t) => t.census)?.census?.year;
   .barangay-label span.is-hidden {
     visibility: hidden;
   }
-  .atlas-polygon.is-selected {
-    stroke: var(--color-accent);
+  .barangay-label span.is-selected {
+    color: var(--color-on-dark);
+    background: var(--color-dark);
+    font-weight: var(--weight-semibold);
+  }
+  .barangay-label span.is-above {
+    transform: translate(-50%, calc(-100% - var(--space-2)));
+  }
+  /* The two outlines of the chosen barangay. */
+  .barangay-halo {
+    stroke: var(--color-dark);
+    stroke-width: calc(var(--border-width-accent) + 2 * var(--border-width-control));
+  }
+  .barangay-ring {
+    stroke: var(--color-white);
     stroke-width: var(--border-width-accent);
   }
 </style>

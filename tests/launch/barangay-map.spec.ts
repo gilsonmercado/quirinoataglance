@@ -245,3 +245,76 @@ describe("barangay map", () => {
     }
   });
 });
+
+describe("the chosen barangay", () => {
+  const box = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((e) => {
+      const { top, bottom, height } = e.getBoundingClientRect();
+      return { top, bottom, height };
+    });
+
+  it("gets one two-tone outline, and its name sits above the shape instead of on it", async () => {
+    const { page, close } = await open("?town=maddela");
+    try {
+      await shapes(page).first().waitFor();
+      // Two small barangays in the middle of the town, where a name on the shape would hide it.
+      for (const name of ["Poblacion Sur", "Poblacion Norte"]) {
+        await page.locator(`#barangay-map path[aria-label="${name}"]`).dispatchEvent("click");
+        expect(await page.locator("#barangay-map path.barangay-halo").count()).toBe(1);
+        expect(await page.locator("#barangay-map path.barangay-ring").count()).toBe(1);
+        const strokes = await page
+          .locator("#barangay-map path.barangay-halo, #barangay-map path.barangay-ring")
+          .evaluateAll((ps) => ps.map((p) => [getComputedStyle(p).stroke, parseFloat(getComputedStyle(p).strokeWidth)] as const));
+        expect(strokes[0][0]).not.toBe(strokes[1][0]);
+        expect(strokes[0][1]).toBeGreaterThan(strokes[1][1]);
+        const label = page.locator("#barangay-map .barangay-label span.is-selected");
+        expect(await label.count()).toBe(1);
+        expect(await label.textContent()).toBe(name);
+        expect(await label.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
+        const shape = await box(page, `#barangay-map path[aria-label="${name}"]`);
+        expect((await box(page, "#barangay-map .barangay-label span.is-selected")).bottom).toBeLessThanOrEqual(shape.top + 1);
+      }
+      await page.selectOption("#barangay-town", "saguday");
+      await page.waitForFunction(() => document.querySelectorAll("#barangay-map path.atlas-polygon").length === 9);
+      expect(await page.locator("#barangay-map path.barangay-halo, #barangay-map path.barangay-ring").count()).toBe(0);
+    } finally {
+      await close();
+    }
+  });
+
+  it("a name containing markup is shown as text in the tooltip", async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      const page = await context.newPage();
+      const odd = "<b>Bold</b>";
+      await page.route("**/saguday.geojson", async (route) => {
+        const geo = await (await route.fetch()).json();
+        for (const f of geo.features) f.properties.name = odd;
+        await route.fulfill({ json: geo });
+      });
+      await page.goto(`${origin}${PATH}?town=saguday`, { waitUntil: "networkidle" });
+      await shapes(page).first().waitFor();
+      await shapes(page).first().dispatchEvent("click");
+      await page.locator(".leaflet-tooltip").waitFor();
+      expect(await page.locator(".leaflet-tooltip").textContent()).toBe(odd);
+      expect(await page.locator(".leaflet-tooltip b").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+describe("town barangay table on a phone", () => {
+  it("keeps the column headings to three lines at most at 320px", async () => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 900 } });
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}/towns/diffun/`, { waitUntil: "networkidle" });
+      const height = await page.locator("section[aria-labelledby=barangays-heading] thead").evaluate((e) => e.getBoundingClientRect().height);
+      expect(height).toBeLessThanOrEqual(80);
+      expect(await fits(page)).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+});
