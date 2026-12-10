@@ -30,7 +30,7 @@ async function open(width: number, opts: { js?: boolean; path?: string } = {}) {
   return { page, close: () => context.close() };
 }
 
-const GROUPS = ["About", "Data", "Towns"];
+const GROUPS = ["About", "Data", "Atlas", "Towns"];
 const openGroups = (page: Page) => page.$$eval("nav details[open] > summary", (s) => s.map((x) => x.textContent?.trim()));
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
 
@@ -115,6 +115,24 @@ describe("dropdown menus at desktop width", () => {
       expect(await openGroups(page)).toEqual(["About"]);
       for (let i = 0; i < 5; i++) await page.keyboard.press("Tab"); // past its three links
       expect(await openGroups(page)).not.toContain("About");
+    } finally {
+      await close();
+    }
+  });
+
+  it("the Atlas dropdown holds the two maps and marks the barangay map as the current page", async () => {
+    const { page, close } = await open(1280, { path: "/atlas/barangays/" });
+    try {
+      const atlas = page.locator('nav details:has(> summary:text-is("Atlas"))');
+      await atlas.locator("summary").click();
+      expect(
+        await atlas.locator("a").evaluateAll((as) => as.map((a) => [a.textContent?.trim(), a.getAttribute("href")])),
+      ).toEqual([
+        ["Town map", "/atlas"],
+        ["Barangay map", "/atlas/barangays"],
+      ]);
+      expect((await atlas.locator('a[aria-current="page"]').textContent())!.trim()).toBe("Barangay map");
+      expect(await atlas.locator("summary").getAttribute("aria-current")).toBe("true");
     } finally {
       await close();
     }

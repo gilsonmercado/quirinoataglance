@@ -1,0 +1,111 @@
+---
+import "../../styles/map.css";
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import DataTable from "../../components/DataTable.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import SourceNote from "../../components/SourceNote.astro";
+import { BOUNDARY_YEAR, barangayRow, barangaysOf, censusOf } from "../../lib/barangays";
+import { loadData } from "../../lib/data";
+
+const data = loadData();
+const towns = data.places
+  .filter((p) => p.type === "municipality")
+  .map((town) => {
+    const barangays = barangaysOf(data, town.id);
+    const census = censusOf(data, barangays);
+    return { ...town, census, rows: barangays.map((b) => barangayRow(data, b, census?.year)) };
+  });
+const columns = [
+  { key: "name", label: "Barangay", hrefKey: "href" },
+  { key: "population", label: "Population", numeric: true },
+  { key: "households", label: "Households", numeric: true },
+];
+// The year the map's figures are labelled with.
+const year = towns.find((t) => t.census)?.census?.year;
+---
+
+<Base title="Barangay map" description="The barangays of each town in the province on a map, coloured by population.">
+  <PageBanner
+    title="Barangay map"
+    lede="Pick a town to see its barangays. The tables list the same figures as the map."
+    crumbs={[{ label: "Atlas", href: "/atlas" }]}
+  />
+
+  <section aria-labelledby="map-heading" data-barangay-map data-year={year}>
+    <h2 id="map-heading">Map</h2>
+    <p id="barangay-error" class="error" role="status" hidden>
+      The map could not be loaded. The tables below have the same figures.
+    </p>
+    <div id="barangay-controls" class="controls" hidden>
+      <label for="barangay-town">Town</label>
+      <select id="barangay-town">
+        {towns.map((t) => <option value={t.id}>{t.name}</option>)}
+      </select>
+      <p id="barangay-status" class="status" role="status"></p>
+    </div>
+    <div id="barangay-view" hidden>
+      <div id="barangay-map" class="map" role="region" aria-label="Barangay map"></div>
+      <div id="barangay-info" role="status"></div>
+      <ul id="barangay-legend" class="legend" aria-label="Map legend"></ul>
+    </div>
+  </section>
+
+  {/* Every barangay has its own page, so search should not return this list for each name. */}
+  <section aria-labelledby="table-heading" data-pagefind-ignore>
+    <h2 id="table-heading">Figures by barangay</h2>
+    {
+      towns.map((t) => (
+        <div class="town-table" data-town-table={t.id}>
+          {t.census ? (
+            <>
+              <DataTable caption={`Barangays of ${t.name}, ${t.census.year} census`} columns={columns} rows={t.rows} sortable />
+              <SourceNote source={t.census.source} year={t.census.year} licence={t.census.licence} data={data} />
+            </>
+          ) : (
+            <>
+              <h3>{t.name}</h3>
+              <PendingNotice />
+            </>
+          )}
+        </div>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="boundaries-heading">
+    <h2 id="boundaries-heading">About the boundaries</h2>
+    <p>Boundaries are a guide, not legal boundaries; shapes are simplified.</p>
+    <SourceNote source="ocha-cod-ab-phl" year={BOUNDARY_YEAR} data={data} />
+  </section>
+</Base>
+
+<script>
+  import { initBarangayMap } from "../../scripts/barangay-map";
+  initBarangayMap();
+</script>
+
+<style is:global>
+  .town-table + .town-table {
+    margin-top: var(--space-8);
+  }
+  /* A name on its shape, centred on the shape's middle. Taps go through it to the shape. */
+  .barangay-label span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: 0 var(--space-1);
+    font-size: var(--text-sm);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border-radius: var(--radius-sm);
+  }
+  .barangay-label span.is-hidden {
+    visibility: hidden;
+  }
+  .atlas-polygon.is-selected {
+    stroke: var(--color-accent);
+    stroke-width: var(--border-width-accent);
+  }
+</style>

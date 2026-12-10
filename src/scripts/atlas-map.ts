@@ -37,10 +37,24 @@ export function stepIndex(value: number | null | undefined, steps: Step[]): numb
   return i;
 }
 
-const paletteColour = (index: number, count: number) => token(PALETTE[paletteIndex(index, count)]);
-const outlineColour = (index: number, count: number) => token(OUTLINES[paletteIndex(index, count)]);
-const pendingColour = () => token("--map-pending");
-const pendingOutline = () => token("--color-text");
+// Fill and outline for a step; index -1 means no value.
+export function stepStyle(index: number, count: number) {
+  if (index < 0) return { fillColor: token("--map-pending"), color: token("--color-text") };
+  const i = paletteIndex(index, count);
+  return { fillColor: token(PALETTE[i]), color: token(OUTLINES[i]) };
+}
+
+export function legendItem(index: number, count: number, text: string): HTMLLIElement {
+  const { fillColor, color } = stepStyle(index, count);
+  const li = document.createElement("li");
+  const sw = document.createElement("span");
+  sw.className = index < 0 ? "swatch atlas-pending" : "swatch";
+  sw.style.backgroundColor = fillColor;
+  sw.style.borderColor = color;
+  sw.setAttribute("aria-hidden", "true");
+  li.append(sw, document.createTextNode(text));
+  return li;
+}
 
 const fmt = (n: number, decimals: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -103,11 +117,7 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
       const v = town?.values[measure.key] ?? null;
       const i = stepIndex(v?.value ?? null, steps);
       const label = `${name}: ${v ? v.text : PENDING}`;
-      layer.setStyle(
-        i < 0
-          ? { fillColor: pendingColour(), color: pendingOutline() }
-          : { fillColor: paletteColour(i, steps.length), color: outlineColour(i, steps.length) },
-      );
+      layer.setStyle(stepStyle(i, steps.length));
       layer.unbindTooltip();
       layer.bindTooltip(label, { sticky: true });
       const el = layer.getElement();
@@ -118,20 +128,10 @@ function draw(holder: HTMLElement, spec: AtlasSpec, geo: GeoJSON.FeatureCollecti
       }
     }
     legend.replaceChildren(
-      ...steps.map((s, i) => item(paletteColour(i, steps.length), outlineColour(i, steps.length), `${fmt(s.min, measure.decimals)} to ${fmt(s.max, measure.decimals)}${measure.unit ? ` ${measure.unit}` : ""}`)),
-      item(pendingColour(), pendingOutline(), PENDING, true),
+      ...steps.map((s, i) => legendItem(i, steps.length, `${fmt(s.min, measure.decimals)} to ${fmt(s.max, measure.decimals)}${measure.unit ? ` ${measure.unit}` : ""}`)),
+      legendItem(-1, steps.length, PENDING),
     );
     status.textContent = `Map coloured by ${measure.label}.`;
-  };
-  const item = (colour: string, outline: string, text: string, pending = false) => {
-    const li = document.createElement("li");
-    const sw = document.createElement("span");
-    sw.className = pending ? "swatch atlas-pending" : "swatch";
-    sw.style.backgroundColor = colour;
-    sw.style.borderColor = outline;
-    sw.setAttribute("aria-hidden", "true");
-    li.append(sw, document.createTextNode(text));
-    return li;
   };
   select.addEventListener("change", paint);
   paint();

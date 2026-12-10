@@ -47,8 +47,14 @@ describe("site config", () => {
       expect(towns).toHaveLength(6);
       expect(items.slice(1)).toEqual(towns.map((t) => ({ label: t.name, href: `/towns/${t.id}` })));
     });
-    it("Atlas, Plans and Contact are plain links; no group has fewer than 2 items", () => {
-      for (const l of ["Home", "Atlas", "Plans & Reports", "Contact"]) {
+    it("Atlas group is the town map and the barangay map", () => {
+      expect(group("Atlas").items).toEqual([
+        { label: "Town map", href: "/atlas" },
+        { label: "Barangay map", href: "/atlas/barangays" },
+      ]);
+    });
+    it("Home, Plans and Contact are plain links; no group has fewer than 2 items", () => {
+      for (const l of ["Home", "Plans & Reports", "Contact"]) {
         expect(nav.find((n) => n.label === l)).toHaveProperty("href");
       }
       for (const n of nav) if ("items" in n) expect(n.items.length).toBeGreaterThanOrEqual(2);

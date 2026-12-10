@@ -142,8 +142,14 @@ describe("barangay table on each town page", () => {
     }
   });
 
-  it("does not link to a barangay map that does not exist yet", () => {
-    for (const s of SLUGS) expect(section(s).querySelector('a[href^="/atlas"]'), s).toBeNull();
+  it("links to the barangay map with the town preselected", () => {
+    for (const s of SLUGS) {
+      const links = section(s).querySelectorAll('a[href^="/atlas"]');
+      expect(links, s).toHaveLength(1);
+      expect(links[0].getAttribute("href"), s).toBe(`/atlas/barangays?town=${s}`);
+      expect(text(links[0]), s).toBe("See these barangays on a map");
+    }
+    expect(existsSync("dist/atlas/barangays/index.html")).toBe(true);
   });
 
   it("says Data pending for a town with no barangay rows", () => {

@@ -17,8 +17,8 @@ import { loadData } from "../../src/lib/data";
 // happens to load, so a page that wrongly pulls in a big library fails instead of getting more room.
 //  - ORDINARY, 8 KB: about 1.6 times the largest measured page (4.9 KB). Room for a table or two of real
 //    data, but a new library or a large inline script will trip it.
-//  - ATLAS, 70 KB: the /atlas/ route only. About 12 KB (20 percent) above the measured 58.2 KB,
-//    including the GeoJSON it fetches on load.
+//  - ATLAS, 70 KB: every /atlas/ route. About 12 KB (20 percent) above the 58.2 KB first measured for
+//    /atlas/, including the GeoJSON a map page fetches on load.
 //  - CHART, 90 KB: pages whose HTML contains a data-chart marker. UNTESTED until real data exists:
 //    with empty data no page has a chart, so no page uses this tier today. Chart.js is roughly 60 to
 //    70 KB gzip; revisit the number after the first real build.
@@ -42,7 +42,7 @@ export const BUDGETS: Record<Tier, number> = {
 // The town list and the town pages; barangay pages are one level deeper and stay ordinary.
 const TOWN_PATH = /^\/towns\/([^/]+\/)?$/;
 export const tierFor = (path: string, html: string): Tier =>
-  path === "/atlas/" ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : "ordinary";
+  path.startsWith("/atlas/") ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : "ordinary";
 // The Chart.js library chunk is /_astro/chart.<hash>.js; the small ChartWithTable script is not the library.
 const CHARTJS = /\/chart\.[\w-]+\.js$/;
 const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).some((f) => re.test(f));
@@ -97,6 +97,8 @@ describe("page weight (gzip)", () => {
     expect(Object.keys(atlas.files).some((f) => /\.geojson$/.test(f))).toBe(true); // GeoJSON is counted
     expect(atlas.total).toBeGreaterThan(home.total);
     expect(tierFor("/atlas/", "")).toBe("atlas");
+    expect(tierFor("/atlas/barangays/", "")).toBe("atlas");
+    expect(tierFor("/atlases/", "")).toBe("ordinary");
     expect(tierFor("/", '<div data-chart="{}">')).toBe("chart");
     expect(tierFor("/", "<p>x</p>")).toBe("ordinary");
     // The town tier is for the town list and the town pages, never for barangay pages.

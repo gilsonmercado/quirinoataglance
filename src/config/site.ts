@@ -28,7 +28,13 @@ export const site: SiteConfig = {
       ],
     },
     { label: "Data", items: "categories" },
-    { label: "Atlas", href: "/atlas" },
+    {
+      label: "Atlas",
+      items: [
+        { label: "Town map", href: "/atlas" },
+        { label: "Barangay map", href: "/atlas/barangays" },
+      ],
+    },
     { label: "Towns", items: "towns" },
     { label: "Plans & Reports", href: "/plans-and-reports" },
     { label: "Contact", href: "/contact" },

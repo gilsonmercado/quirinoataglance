@@ -1,4 +1,5 @@
 ---
+import "../styles/map.css";
 import Base from "../layouts/Base.astro";
 import PageBanner from "../components/PageBanner.astro";
 import DataTable from "../components/DataTable.astro";
@@ -53,6 +54,7 @@ const spec = {
 
   <section aria-labelledby="map-heading" data-atlas={JSON.stringify(spec)}>
     <h2 id="map-heading">Map</h2>
+    <p><a href="/atlas/barangays">See the barangay map</a></p>
     <p id="atlas-error" class="error" role="status" hidden>
       The map could not be loaded. The table below has the same figures.
     </p>
@@ -109,64 +111,11 @@ const spec = {
 </script>
 
 <style>
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
-  }
-  label {
-    font-weight: var(--weight-semibold);
-  }
-  .controls[hidden],
-  .legend[hidden] {
-    display: none;
-  }
-  .status,
-  .error {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
-  .map {
-    height: var(--map-height);
-    max-width: 100%;
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-  .legend {
-    list-style: none;
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-  }
-  .legend :global(li) {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .legend :global(.swatch) {
-    display: inline-block;
-    width: var(--space-8);
-    height: var(--space-5);
-    border: var(--border-width-control) solid;
-    border-radius: var(--radius-sm);
-  }
   .credit {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
   .credit a {
     color: var(--color-link);
-  }
-  :global(.atlas-polygon) {
-    stroke-width: var(--border-width-control);
-    fill-opacity: 1;
-  }
-  :global(.atlas-pending) {
-    stroke-dasharray: var(--map-dash);
   }
 </style>

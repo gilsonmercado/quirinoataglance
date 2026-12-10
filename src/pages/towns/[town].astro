@@ -6,8 +6,8 @@ import ChartWithTable from "../../components/ChartWithTable.astro";
 import DataTable from "../../components/DataTable.astro";
 import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
-import { barangayHref, barangaysOf, shareOfTown } from "../../lib/barangays";
-import { formatParts, latest, loadData } from "../../lib/data";
+import { barangayRow, barangaysOf, censusOf, shareOfTown } from "../../lib/barangays";
+import { loadData } from "../../lib/data";
 import { TOWN } from "../../config/shown";
 
 export function getStaticPaths() {
@@ -22,20 +22,9 @@ const data = loadData();
 const province = data.places.find((p) => p.type === "province")?.name ?? "the province";
 
 const barangays = barangaysOf(data, town as string);
-// The newest barangay census figure: its year heads the table, its source is credited under it.
-const census = barangays
-  .map((b) => latest(data, b.id, "population"))
-  .filter((point) => point !== null)
-  .sort((a, b) => b.year - a.year)[0];
-const count = (id: string, indicator: string) => {
-  const point = latest(data, id, indicator);
-  return point && point.year === census?.year ? formatParts(point.value, indicator, data).number : null;
-};
+const census = censusOf(data, barangays);
 const rows = barangays.map((b) => ({
-  name: b.name,
-  href: barangayHref(b),
-  population: count(b.id, "population"),
-  households: count(b.id, "households"),
+  ...barangayRow(data, b, census?.year),
   share: shareOfTown(data, b)?.percent.toFixed(1) ?? null,
 }));
 const columns = [
@@ -69,6 +58,9 @@ const columns = [
           <DataTable caption={`Barangays of ${name}, ${census.year} census`} columns={columns} rows={rows} sortable />
           <p>Share of town is worked out by this site from the census figures.</p>
           <SourceNote source={census.source} year={census.year} licence={census.licence} data={data} />
+          <p>
+            <a href={`/atlas/barangays?town=${town}`}>See these barangays on a map</a>
+          </p>
         </>
       ) : (
         <PendingNotice />

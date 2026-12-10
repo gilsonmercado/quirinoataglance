@@ -4,7 +4,7 @@ import PageBanner from "../../../components/PageBanner.astro";
 import KeyFigure from "../../../components/KeyFigure.astro";
 import LocatorMap from "../../../components/LocatorMap.astro";
 import SourceNote from "../../../components/SourceNote.astro";
-import { barangayHref, barangaySlug, barangaysOf, shareOfTown } from "../../../lib/barangays";
+import { BOUNDARY_YEAR, barangayHref, barangaySlug, barangaysOf, shareOfTown } from "../../../lib/barangays";
 import { loadData, provinceOf, type Place } from "../../../lib/data";
 
 export function getStaticPaths() {
@@ -30,9 +30,6 @@ const data = loadData();
 const province = provinceOf(data).name;
 const share = shareOfTown(data, place);
 const searchTitle = `${place.name}, ${town.name}`;
-
-// The date the boundary file says it is valid from (2025-02-13).
-const BOUNDARY_YEAR = 2025;
 ---
 
 <Base title={searchTitle} description={`Population and households of ${place.name}, a barangay of ${town.name}, with sources.`}>

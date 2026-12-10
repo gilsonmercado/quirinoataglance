@@ -218,15 +218,17 @@ describe("page banners and footer credits (every built page)", () => {
     }
   });
 
-  it("breadcrumbs sit in the banner, once, on category, town and barangay pages only", () => {
+  it("breadcrumbs sit in the banner, once, on category, town, barangay and barangay map pages only", () => {
     for (const [f, d] of pages) {
       // A barangay page also links to its town; that trail is checked in barangay-pages.test.ts.
-      const parent = f.match(/^(data-bank|towns)\/(?:[^/]+\/){1,2}index\.html$/)?.[1];
+      const parent =
+        f.match(/^(data-bank|towns)\/(?:[^/]+\/){1,2}index\.html$/)?.[1] ??
+        (f === "atlas/barangays/index.html" ? "atlas" : undefined);
       const crumbs = d.querySelectorAll('nav[aria-label="Breadcrumb"]');
       expect(crumbs, f).toHaveLength(parent ? 1 : 0);
       if (!parent) continue;
       expect(d.querySelector(`.page-banner nav[aria-label="Breadcrumb"] a[href="/${parent}"]`)?.textContent, f).toBe(
-        parent === "towns" ? "All towns" : "All categories",
+        { towns: "All towns", "data-bank": "All categories", atlas: "Atlas" }[parent],
       );
       expect([...d.querySelectorAll("main a")].filter((a) => a.getAttribute("href") === `/${parent}`), f).toHaveLength(1);
     }

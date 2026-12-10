@@ -4,6 +4,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { buildLegendSteps, initAtlasMap, stepIndex } from "../src/scripts/atlas-map";
 import { site } from "../src/config/site";
+import { pickLabels, townFromQuery } from "../src/scripts/barangay-map";
+import { BOUNDARY_YEAR, barangayHref, barangaysOf } from "../src/lib/barangays";
+import { loadData } from "../src/lib/data";
 
 const page = (root: string) => new JSDOM(readFileSync(`${root}/atlas/index.html`, "utf8")).window.document;
 const SLUGS = ["aglipay", "cabarroguis", "diffun", "maddela", "nagtipunan", "saguday"];
@@ -162,14 +165,22 @@ describe("page CSS and script", () => {
     const css = src.match(/<style[^>]*>([\s\S]*?)<\/style>/)![1];
     expect(css).not.toMatch(/:focus/);
     expect(css).not.toMatch(/(^|\n)\s*section\s*\{/);
-    expect(css).toMatch(/\.legend\[hidden\]/);
-    expect(css).toMatch(/\.controls\[hidden\]/);
+    const shared = readFileSync("src/styles/map.css", "utf8"); // shared by the two map pages
+    expect(shared).toMatch(/\.legend\[hidden\]/);
+    expect(shared).toMatch(/\.controls\[hidden\]/);
+    expect(shared).not.toMatch(/:focus/);
   });
   it("reuses the shared PENDING constant", () => {
     expect(readFileSync("src/scripts/atlas-map.ts", "utf8")).not.toMatch(/const PENDING/);
   });
   it("uses token variables only", () => {
-    for (const f of ["src/pages/atlas.astro", "src/scripts/atlas-map.ts"]) {
+    for (const f of [
+      "src/pages/atlas.astro",
+      "src/pages/atlas/barangays.astro",
+      "src/scripts/atlas-map.ts",
+      "src/scripts/barangay-map.ts",
+      "src/styles/map.css",
+    ]) {
       const src = readFileSync(f, "utf8");
       const css = f.endsWith(".astro") ? (src.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "") : src;
       expect(css, f).not.toMatch(/minmax\(\s*[\d.]/);
@@ -189,5 +200,112 @@ describe("section headings are unchanged by the page banner", () => {
       "Figures by municipality",
       "About the boundaries",
     ]);
+  });
+});
+
+describe("barangay map helpers", () => {
+  const box = (left: number, top: number, width = 10, height = 10) => ({ left, top, right: left + width, bottom: top + height });
+  const area = box(0, 0, 100, 100);
+
+  it("keeps labels in priority order and drops the ones that would overlap a kept label", () => {
+    expect(pickLabels([box(0, 0), box(5, 5), box(20, 0)], area)).toEqual([true, false, true]);
+    // A dropped label does not block a later one.
+    expect(pickLabels([box(0, 0), box(8, 0), box(16, 0)], area)).toEqual([true, false, true]);
+  });
+
+  it("drops a label that does not fit inside the map", () => {
+    expect(pickLabels([box(95, 0), box(-1, 20), box(50, 50)], area)).toEqual([false, false, true]);
+  });
+
+  it("selects the town in the address, else the first town", () => {
+    const ids = ["aglipay", "diffun"];
+    expect(townFromQuery("?town=diffun", ids)).toBe("diffun");
+    expect(townFromQuery("?town=nowhere", ids)).toBe("aglipay");
+    expect(townFromQuery("", ids)).toBe("aglipay");
+  });
+});
+
+describe("barangay map page (built from the real data)", () => {
+  const data = loadData("data");
+  const towns = data.places.filter((p) => p.type === "municipality");
+  const doc = new JSDOM(readFileSync("dist/atlas/barangays/index.html", "utf8")).window.document;
+  const text = (e: Element) => e.textContent!.replace(/\s+/g, " ").trim();
+  const census = data.sources.find((s) => s.id === "psa-openstat-popcen-2024")!;
+  const boundary = data.sources.find((s) => s.id === "ocha-cod-ab-phl")!;
+
+  it("has the banner with its lede and a crumb back to the Atlas", () => {
+    expect(doc.querySelectorAll("h1")).toHaveLength(1);
+    expect(text(doc.querySelector(".page-banner h1")!)).toBe("Barangay map");
+    expect(text(doc.querySelector(".page-banner .intro")!)).toBe(
+      "Pick a town to see its barangays. The tables list the same figures as the map.",
+    );
+    expect(
+      [...doc.querySelectorAll('.page-banner nav[aria-label="Breadcrumb"] a')].map((a) => [text(a), a.getAttribute("href")]),
+    ).toEqual([["Atlas", "/atlas"]]);
+    expect([...doc.querySelectorAll("main h2")].map(text)).toEqual(["Map", "Figures by barangay", "About the boundaries"]);
+  });
+
+  it("has a labelled select of the six towns, hidden until script runs, and a hidden error note", () => {
+    const select = doc.querySelector("select")!;
+    expect(text(doc.querySelector(`label[for="${select.id}"]`)!)).toBe("Town");
+    expect([...select.querySelectorAll("option")].map((o) => [o.getAttribute("value"), text(o)])).toEqual(
+      towns.map((t) => [t.id, t.name]),
+    );
+    expect(select.closest("[hidden]")).not.toBeNull();
+    const error = doc.getElementById("barangay-error")!;
+    expect(error.hasAttribute("hidden")).toBe(true);
+    expect(text(error)).toBe("The map could not be loaded. The tables below have the same figures.");
+  });
+
+  it("has six tables totalling 132 linked rows with each barangay's figures", () => {
+    const tables = [...doc.querySelectorAll("main table")];
+    expect(tables).toHaveLength(6);
+    expect(doc.querySelectorAll("main tbody th a")).toHaveLength(132);
+    const value = (id: string, indicator: string) =>
+      data.observations.find((o) => o.place === id && o.indicator === indicator && o.year === 2024)!.value!;
+    towns.forEach((t, i) => {
+      expect(text(tables[i].querySelector("caption")!)).toBe(`Barangays of ${t.name}, 2024 census`);
+      expect([...tables[i].querySelectorAll("thead th")].map(text)).toEqual(["Barangay", "Population", "Households"]);
+      const rows = [...tables[i].querySelectorAll("tbody tr")].map((r) => [
+        r.querySelector("th a")!.getAttribute("href"),
+        ...[...r.children].map(text),
+      ]);
+      expect(rows).toEqual(
+        barangaysOf(data, t.id).map((b) => [
+          barangayHref(b),
+          b.name,
+          value(b.id, "population").toLocaleString("en-US"),
+          value(b.id, "households").toLocaleString("en-US"),
+        ]),
+      );
+    });
+  });
+
+  it("credits the census under each table and the boundaries with the guide sentence", () => {
+    const blocks = doc.querySelectorAll("[data-town-table]");
+    expect(blocks).toHaveLength(6);
+    for (const block of blocks) {
+      const note = block.querySelector(".source-note")!;
+      expect(text(note)).toContain(census.name);
+      expect(text(note)).toContain(", 2024.");
+      expect(text(note)).toContain(`Licence: ${census.licence}`);
+    }
+    const about = doc.getElementById("boundaries-heading")!.closest("section")!;
+    expect(text(about)).toContain("Boundaries are a guide, not legal boundaries; shapes are simplified.");
+    expect(text(about)).toContain(boundary.name);
+    expect(text(about)).toContain(`, ${BOUNDARY_YEAR}.`);
+    expect(text(about)).toContain(`Licence: ${boundary.licence}`);
+    expect(about.querySelector(`a[href="${boundary.url}"]`)).not.toBeNull();
+    expect(doc.querySelectorAll("[download]")).toHaveLength(0);
+  });
+
+  it("the town map page links to it", () => {
+    expect(page("dist").querySelector('main a[href="/atlas/barangays"]')).not.toBeNull();
+  });
+
+  it("builds without barangay figures, showing Data pending", () => {
+    const empty = new JSDOM(readFileSync("dist-pending/atlas/barangays/index.html", "utf8")).window.document;
+    expect(empty.querySelectorAll("main table")).toHaveLength(0);
+    expect(empty.querySelectorAll("main .pending").length).toBeGreaterThan(0);
   });
 });

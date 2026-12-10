@@ -120,7 +120,7 @@ describe("navbar", () => {
   it("without script every group link is in the HTML and visible: details are open, nothing is hidden", () => {
     const nav = home.querySelector("nav")!;
     const groups = [...nav.querySelectorAll("details")];
-    expect(groups.map((g) => g.querySelector("summary")?.textContent?.trim())).toEqual(["About", "Data", "Towns"]);
+    expect(groups.map((g) => g.querySelector("summary")?.textContent?.trim())).toEqual(["About", "Data", "Atlas", "Towns"]);
     for (const g of groups) {
       expect(g.hasAttribute("open")).toBe(true);
       expect(g.querySelectorAll("a").length).toBeGreaterThanOrEqual(2);

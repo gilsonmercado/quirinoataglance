@@ -1,4 +1,7 @@
-import { latest, type Dataset, type Place } from "./data";
+import { formatParts, latest, type Dataset, type Place } from "./data";
+
+// The date the barangay boundary files say they are valid from (2025-02-13).
+export const BOUNDARY_YEAR = 2025;
 
 // URL part for a barangay name: "Santo Niño" -> "santo-nino".
 export function slugify(name: string): string {
@@ -31,4 +34,21 @@ export function shareOfTown(ds: Dataset, p: Place): { percent: number; year: num
   const town = latest(ds, p.parent ?? "", "population");
   if (!own || !town || own.year !== town.year || town.value === 0) return null;
   return { percent: (own.value / town.value) * 100, year: own.year };
+}
+
+// The newest census figure among these barangays: its year heads their table, its source is credited under it.
+export function censusOf(ds: Dataset, barangays: Place[]) {
+  return barangays
+    .map((b) => latest(ds, b.id, "population"))
+    .filter((point) => point !== null)
+    .sort((a, b) => b.year - a.year)[0];
+}
+
+// A barangay's table cells for that census year; a figure from another year is left out.
+export function barangayRow(ds: Dataset, p: Place, year: number | undefined) {
+  const count = (indicator: string) => {
+    const point = latest(ds, p.id, indicator);
+    return point && point.year === year ? formatParts(point.value, indicator, ds).number : null;
+  };
+  return { name: p.name, href: barangayHref(p), population: count("population"), households: count("households") };
 }
