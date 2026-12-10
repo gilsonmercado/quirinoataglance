@@ -11,6 +11,7 @@
     "test": "vitest run",
     "check:data": "tsx scripts/check-data.ts",
     "import:openstat": "tsx scripts/import-openstat.ts",
+    "build:barangay-boundaries": "node scripts/build-barangay-boundaries.mjs",
     "test:launch": "npm run build && vitest run --config vitest.launch.config.ts",
     "report:pending": "tsx scripts/report-pending.ts",
     "typecheck": "tsc --noEmit"
