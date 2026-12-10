@@ -12,7 +12,7 @@ age_under15,Population aged under 15,"The number of people in a place who are yo
 age_15_64,Population aged 15 to 64,"The number of people in a place who are between 15 and 64 years old, the ages when most people study or work. This counts household population, which leaves out people living in places such as institutions."
 age_65plus,Population aged 65 and over,"The number of people in a place who are 65 years old or older. This counts household population, which leaves out people living in places such as institutions."
 gdp,Gross domestic product,"The total value of the goods and services produced in a place in a year. It is a common way to measure the size of an economy."
-gdp_growth,Gross domestic product growth rate,"How much the total value of goods and services produced in a place has risen or fallen compared with the year before, shown as a percentage."
+gdp_growth,Gross domestic product growth rate,"How much the total value of goods and services produced in a place has risen or fallen compared with the year before, after removing the effect of price rises, shown as a percentage."
 gdp_per_person,Gross domestic product per person,"The total value of goods and services produced in a place, divided by the number of people who live there."
 poverty_incidence,Poverty incidence,"The share of people whose income is below the poverty threshold, the amount judged necessary to meet basic food and other needs."
 lgu_income,Local government income,"The money a local government unit (LGU), such as a province or municipality, receives in a year from taxes, national government shares and other sources."

@@ -97,7 +97,14 @@ describe("cells that are not numbers", () => {
   });
   it("throws on a marked number in the industry table", () => {
     const csv = sectorCsv().replace(String(28505750.31 / 16), `${28505750.31 / 16} p`);
-    expect(() => sectorValues(csv, "Quirino", 2025)).toThrow(/Sector 1.*not a number/);
+    expect(() => sectorValues(csv, "Quirino", 2025)).toThrow(/^industry table, "Sector 1.*not a number/);
+  });
+  it("names the table that holds the odd cell", () => {
+    const tables = { gdp: gdpCsv, growth: growthCsv, perPerson: perPersonCsv, sectors: sectorCsv(), poverty: povertyCsv, crops: cropsCsv };
+    const run = (change: Partial<typeof tables>) => () =>
+      economyFigures({ ...tables, ...change }, { province: "Quirino", population2024: 210841, today: "2026-12-10" });
+    expect(run({ poverty: povertyCsv.replace("9.1,10.2", "9.1,n/a") })).toThrow(/^poverty table, "Quirino".*"n\/a" is not a number/);
+    expect(run({ gdp: gdpCsv.replace("28505750.31", "n/a") })).toThrow(/^GDP table, "Quirino".*not a number/);
   });
 });
 
@@ -245,6 +252,9 @@ describe("economy data in the repository", () => {
       expect(ind).toMatchObject({ category: "economic", unit: "PHP million", decimals: "0" });
       expect(sectorIndicatorId(ind.label)).toBe(r.indicator);
     }
+  });
+  it("says in the glossary that growth is after removing price rises", () => {
+    expect(read("glossary.csv").find((g) => g.id === "gdp_growth")!.definition).toContain("after removing the effect of price rises");
   });
   it("has poverty years and whole harvest years only", () => {
     expect(of("poverty_incidence_pct").map((o) => o.year)).toEqual(["2018", "2021", "2023"]);

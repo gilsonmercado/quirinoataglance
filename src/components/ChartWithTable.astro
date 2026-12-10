@@ -61,7 +61,7 @@ const notes = all.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.l
             {notes.map((n) => (
               <li>
                 {all.length > 1 && <span>{n.label}</span>}
-                <SourceNote source={n.source} year={n.years.join(", ")} licence={n.licence} data={data} />
+                <SourceNote source={n.source} years={n.years} licence={n.licence} data={data} />
               </li>
             ))}
           </ul>

@@ -29,10 +29,10 @@ const placeName = (label: string) => label.replace(/^\.+/, "").replace(/(\s+(r\d
 // PSA writes ".." where there is no figure and "/s" where it is suppressed. Anything else that is not a
 // plain number (such as a mark added to one) stops the import, so a year cannot vanish unnoticed.
 const BLANKS = ["", "..", "/s"];
-function numberOrBlank(text: string, where: string): number | null {
+function numberOrBlank(text: string, table: string, where: string): number | null {
   const t = text.trim();
   if (BLANKS.includes(t)) return null;
-  if (!/^-?\d+(\.\d+)?$/.test(t)) throw new Error(`table, ${where}: "${t}" is not a number or a known blank`);
+  if (!/^-?\d+(\.\d+)?$/.test(t)) throw new Error(`${table} table, ${where}: "${t}" is not a number or a known blank`);
   return Number(t);
 }
 
@@ -43,9 +43,10 @@ function column(header: string[], name: string): number {
 }
 
 // One province row of a table with a column per year; `column` captures the year from a column header.
+// `table` is the name used in the message about a cell that cannot be read.
 export function valuesByYear(
   csv: string,
-  opts: { province: string; column: RegExp; key?: { header: string; value: string } },
+  opts: { province: string; column: RegExp; key?: { header: string; value: string }; table?: string },
 ): Map<number, number> {
   const [header, ...body] = records(csv);
   const years = header.flatMap((h, j) => {
@@ -60,7 +61,7 @@ export function valuesByYear(
   if (hits.length !== 1) throw new Error(`table: expected a row for ${what} exactly once, found ${hits.length}`);
   const out = new Map<number, number>();
   for (const { year, j } of years) {
-    const v = numberOrBlank(hits[0][j], `${what}, column "${header[j]}"`);
+    const v = numberOrBlank(hits[0][j], opts.table ?? "yearly", `${what}, column "${header[j]}"`);
     if (v !== null) out.set(year, v);
   }
   return out;
@@ -81,7 +82,7 @@ export function sectorValues(csv: string, province: string, year: number): Secto
     const sector = r[iSector];
     if (seen.has(sector)) throw new Error(`industry table: "${sector}" is listed twice for "${province}"`);
     seen.add(sector);
-    const value = numberOrBlank(r[iYear], `"${sector}", column "${header[iYear]}"`);
+    const value = numberOrBlank(r[iYear], "industry", `"${sector}", column "${header[iYear]}"`);
     return value === null ? [] : [{ sector, value }];
   });
 }
@@ -149,7 +150,7 @@ export function economyFigures(csv: EconomyCsv, opts: { province: string; popula
   const { province } = opts;
   const read = (name: string, text: string, col: RegExp, crop?: string) => {
     const key = crop ? { header: "Ecosystem/Croptype", value: crop } : undefined;
-    const all = valuesByYear(text, { province, column: col, key });
+    const all = valuesByYear(text, { province, column: col, key, table: name });
     const values = crop ? completeYears(all, opts.today) : all;
     if (values.size === 0) throw new Error(`${name}: no figures for ${province}`);
     return values;

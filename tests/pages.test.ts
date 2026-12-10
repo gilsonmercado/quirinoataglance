@@ -123,7 +123,8 @@ describe("homepage tile figures with real data", () => {
     const point = latest(data, provinceOf(data).id, "gdp_current_php")!;
     const fig = doc.querySelector('.tile-band a.tile[href="/data-bank/economic"] .tile-figure')!;
     expect(fig).not.toBeNull();
-    expect(fig.querySelector(".tile-value")?.textContent).toBe(formatValue(point.value, "gdp_current_php", data));
+    // The words after the unit say what the money is, so it is not read as a government budget.
+    expect(fig.querySelector(".tile-value")?.textContent).toBe(`${formatValue(point.value, "gdp_current_php", data)} produced in a year`);
     const note = fig.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ");
     expect(note).toContain(data.sources.find((s) => s.id === point.source)!.short_name);
     expect(note).toContain(String(point.year));

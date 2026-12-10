@@ -85,7 +85,7 @@ const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.fin
           }))}
           sortable
         />
-        <SourceNote source={industrySource.source} year={industryYear} licence={industrySource.licence} data={data} />
+        <SourceNote source={industrySource.source} years={[industryYear]} licence={industrySource.licence} data={data} />
       </>
     ) : (
       <PendingNotice />

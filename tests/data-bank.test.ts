@@ -268,6 +268,14 @@ describe("economy page (real data)", () => {
     }
   });
 
+  it("gives the harvest years as a range that cannot read as the years left out", () => {
+    const years = series(data, place, "palay_production_t").map((p) => p.year);
+    const block = [...doc.querySelectorAll(".chart-with-table")].find((b) => b.querySelector("h3")!.textContent === "Rice (palay) harvest")!;
+    expect(squash(block.querySelector(".source-note")!.textContent)).toContain(
+      `This site leaves out the year still under way. Years: ${years[0]}–${years.at(-1)}. Licence:`,
+    );
+  });
+
   it("shows the 2020 growth with its minus sign", () => {
     const row = rowsOf("Change from the year before").find((r) => r[0] === "2020")!;
     expect(row[1]).toMatch(/^-\d+\.\d%$/);
@@ -316,7 +324,7 @@ describe("economy page (real data)", () => {
     expect(table.querySelector("caption")!.textContent).toContain(String(year));
     const notes = s.querySelectorAll(".source-note");
     expect(notes).toHaveLength(1);
-    expect(squash(notes[0].textContent)).toContain(year + ". Licence: No licence stated by PSA");
+    expect(squash(notes[0].textContent)).toContain(`. Year: ${year}. Licence: No licence stated by PSA`);
   });
 
   it("shows local government money as pending", () => {

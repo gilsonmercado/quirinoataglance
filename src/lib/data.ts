@@ -108,6 +108,17 @@ export function sourceGroups(points: { year: number; value: number | null; sourc
   return [...groups.values()];
 }
 
+// Three or more years in a row read as a range ("1987–2025"); others are listed. Years must be ascending.
+export function formatYears(years: number[]): string {
+  const runs: number[][] = [];
+  for (const y of years) {
+    const run = runs.at(-1);
+    if (run && y === run.at(-1)! + 1) run.push(y);
+    else runs.push([y]);
+  }
+  return runs.map((r) => (r.length > 2 ? `${r[0]}–${r.at(-1)}` : r.join(", "))).join(", ");
+}
+
 // The single province place. validate() guarantees exactly one, so a missing one is a data error.
 export function provinceOf(ds: Dataset): Place {
   const p = ds.places.find((x) => x.type === "province");

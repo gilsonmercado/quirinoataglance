@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
-import { loadData } from "../src/lib/data";
+import { formatYears, loadData } from "../src/lib/data";
 import { sortRows } from "../src/scripts/sortable-table";
 import KeyFigure from "../src/components/KeyFigure.astro";
 import DataTable from "../src/components/DataTable.astro";
@@ -130,6 +130,38 @@ describe("ChartWithTable", () => {
     const html = await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: empty });
     expect(html).toContain("Data pending");
     expect(html).not.toMatch(/NaN|undefined/);
+  });
+});
+
+describe("formatYears", () => {
+  it("shows three or more years in a row as a range", () => {
+    expect(formatYears([1987, 1988, 1989, 1990])).toBe("1987–1990");
+    expect(formatYears([2019, 2020, 2021, 2022, 2023, 2024, 2025])).toBe("2019–2025");
+  });
+  it("keeps gaps and runs of two as separate items", () => {
+    expect(formatYears([2018, 2021, 2023])).toBe("2018, 2021, 2023");
+    expect(formatYears([2015, 2020, 2021])).toBe("2015, 2020, 2021");
+    expect(formatYears([2000, 2007, 2008, 2009, 2015, 2020, 2021, 2022])).toBe("2000, 2007–2009, 2015, 2020–2022");
+    expect(formatYears([2024])).toBe("2024");
+  });
+});
+
+describe("source line of a series", () => {
+  const line = async (years: number[], name = "Test Source. We leave out the year still under way") => {
+    const data = { ...full, sources: full.sources.map((s) => ({ ...s, name })) };
+    const html = await render(SourceNote, { source: "src1", years, licence: "CC BY 4.0", data });
+    return new JSDOM(html).window.document.querySelector("p")!.textContent!.replace(/\s+/g, " ").trim();
+  };
+  it("puts the years in their own sentence, after the source name", async () => {
+    expect(await line([1987, 1988, 1989])).toBe("Source: Test Source. We leave out the year still under way. Years: 1987–1989. Licence: CC BY 4.0");
+    expect(await line([2025])).toBe("Source: Test Source. We leave out the year still under way. Year: 2025. Licence: CC BY 4.0");
+  });
+  it("does not double the full stop of a name that ends with one", async () => {
+    expect(await line([2018, 2021], "Cagayan Valley.")).toBe("Source: Cagayan Valley. Years: 2018, 2021. Licence: CC BY 4.0");
+  });
+  it("is what a chart shows", async () => {
+    const html = await render(ChartWithTable, { title: "T", kind: "line", place: "testprov", indicators: ["population"], data: one });
+    expect(new JSDOM(html).window.document.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ")).toContain(". Year: 2020.");
   });
 });
 

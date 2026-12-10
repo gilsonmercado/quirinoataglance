@@ -1,9 +1,12 @@
 ---
-import { loadData, shortLicence, type Dataset } from "../lib/data";
+import { formatYears, loadData, shortLicence, type Dataset } from "../lib/data";
 
 interface Props {
   source: string;
-  year: number | string;
+  year?: number | string;
+  // The years of a series, ascending. They get a sentence of their own ("Years: 1987–2025."), so they
+  // cannot read as part of what the source name says last. Full citation only.
+  years?: number[];
   licence?: string;
   data?: Dataset;
   // Cards: short name linked to the source's entry on the Sources page, short licence. Tables and
@@ -12,9 +15,12 @@ interface Props {
   // Compact only: show the short name as plain text, for a card that is itself one link.
   plain?: boolean;
 }
-const { source, year, licence, data = loadData(), compact = false, plain = false } = Astro.props;
+const { source, year, years, licence, data = loadData(), compact = false, plain = false } = Astro.props;
 const src = data.sources.find((s) => s.id === source);
 const lic = licence || src?.licence;
+// With years, the name is closed by its own full stop, so one it already ends with is dropped.
+const name = years ? src?.name.replace(/\.$/, "") : src?.name;
+const when = years ? `. ${years.length > 1 ? "Years" : "Year"}: ${formatYears(years)}` : `, ${year}`;
 ---
 
 {
@@ -29,11 +35,11 @@ const lic = licence || src?.licence;
       <p class="source-note">
         Source:{" "}
         {src.url ? (
-          <a href={src.url}>{src.name}</a>
+          <a href={src.url}>{name}</a>
         ) : (
-          src.name
+          name
         )}
-        , {year}
+        {when}
         {lic ? `. Licence: ${lic}` : ""}
       </p>
     )

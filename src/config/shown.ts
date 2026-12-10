@@ -60,7 +60,7 @@ export type TileSpec = {
 export const HOME_TILES: TileSpec[] = [
   { title: "People", href: "/data-bank/social", tone: "people", figures: [{ indicator: "population", noun: "people" }] },
   { title: "Land & Maps", href: "/atlas", tone: "land", figures: [{ indicator: "land_area_km2" }] },
-  { title: "Economy", href: "/data-bank/economic", tone: "economy", figures: [{ indicator: "gdp_current_php" }] },
+  { title: "Economy", href: "/data-bank/economic", tone: "economy", figures: [{ indicator: "gdp_current_php", noun: "PHP million produced in a year" }] },
   {
     title: "Towns & Barangays",
     href: "/towns",
