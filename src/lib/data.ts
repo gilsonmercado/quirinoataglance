@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { parse } from "csv-parse/sync";
 import { checkImages, type ImageCredit } from "./images";
 import { checkHistory, loadHistory } from "./history";
+import { checkStories, loadStories } from "./stories";
 import { checkLeaders, loadLeaders } from "./officials";
 
 // parent is the town id of a barangay; empty (or no column at all) for the province and towns.
@@ -339,6 +340,18 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
       errors.push(...checkHistory(loadHistory(dir), [...sources]));
     } catch (e) {
       errors.push(`history.csv: cannot load: ${(e as Error).message}`);
+    }
+  }
+  // stories.csv: same rule as history.csv.
+  if (!existsSync(join(dir, "stories.csv"))) {
+    if (resolve(dir) === resolve(realDir)) {
+      errors.push("stories.csv: file is missing (it lists the featured places: id, title, text, image, source, source_url)");
+    }
+  } else {
+    try {
+      errors.push(...checkStories(loadStories(dir), ds.images.map((i) => i.id), [...sources]));
+    } catch (e) {
+      errors.push(`stories.csv: cannot load: ${(e as Error).message}`);
     }
   }
   try {

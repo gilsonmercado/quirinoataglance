@@ -31,6 +31,7 @@ describe("site config", () => {
       expect(group("About").items).toEqual([
         { label: "About the project", href: "/about" },
         { label: "History and culture", href: "/history" },
+        { label: "Featured places", href: "/places" },
         { label: "Sources", href: "/sources" },
         { label: "Glossary", href: "/glossary" },
       ]);

@@ -182,6 +182,25 @@ The History and culture page lists the events that made Quirino a province, and 
 
 `npm run check:data` stops, and the build with it, when: the file is missing; a `kind` is not `event` or `culture`; a field is empty; a `source` is not in `sources.csv`; an `event` date is not a real date written YYYY-MM-DD; or the same title appears twice. Then run `npm run build` and look at /history/. The page shows event dates written out (18 June 1966) in date order, and culture dates as you wrote them. The note that culture entries come from news reports and may have changed is in `src/pages/history.astro`. The page is in the About menu and in search.
 
+## Featured places (data/stories.csv)
+
+The Featured places page (/places/) shows three to five short cards: a photo, a title, two or three plain sentences and the source. They come from `data/stories.csv`, one row per card.
+
+| Column | What to put |
+| --- | --- |
+| `id` | A short word for the place, each used once (for example `province-museum`). It is also the link anchor on the page. |
+| `title` | The place's name |
+| `text` | Two or three plain sentences, in your own words, that say only what the source says. Put it in quotes if it has a comma. |
+| `image` | The `id` of a row in `images.csv`. Use ids that start with `place-` (see the photo steps above). |
+| `source` | The `id` of a row in `sources.csv`, for the page you actually opened |
+| `source_url` | The address of that page (the link shown after "Source:") |
+
+**To add a place:** open the source and read it; leave out anything you cannot find in it. Add a photo from Wikimedia Commons with `scripts/fetch-commons-image.ts` (one request at a time, with a pause; the script refuses a licence that is not free), look at the picture, and write a one-sentence `alt` that says what is visible. Do not use a photo whose main subject is a person or a child. Add a row to `sources.csv` for the source (name, the page you opened, its licence as the page states it, or "No licence stated; attributed to the publisher"). Then add the row here. The tests also check the page text for words the site never uses.
+
+A source used only by `stories.csv` is not listed on the Sources page; it is listed under "Sources for this page" on /places/, and the Sources page has a sentence linking there. A featured place photo is credited next to it on /places/, not in the Photo credits list on the Sources page (that page is close to its page-weight limit). The note that the stories are short summaries is in `src/pages/places.astro`.
+
+`npm run check:data` stops, and the build with it, when: the file is missing; a field is empty; an `image` is not in `images.csv`; a `source` is not in `sources.csv`; or an `id` appears twice. Then run `npm run build` and look at /places/. If a photo is flagged as too heavy by `npm run test:launch` (a file over 200 KB), save it narrower, for example 1280 px wide. The page is in the About menu and in search.
+
 ## Barangays
 
 ### Where they show

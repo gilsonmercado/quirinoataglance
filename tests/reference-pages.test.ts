@@ -4,6 +4,7 @@ import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
 import { loadData } from "../src/lib/data";
 import { loadHistory } from "../src/lib/history";
+import { loadStories } from "../src/lib/stories";
 
 const page = (dir: string, name: string) =>
   new JSDOM(readFileSync(`${dir}/${name}/index.html`, "utf8")).window.document;
@@ -76,9 +77,9 @@ describe("Sources", () => {
     const real = page("dist", "sources").getElementById("photo-credits")!;
     expect(real.textContent).not.toContain("No photos are used yet.");
   });
-  it("lists every id in the real sources.csv except those used only by history.csv", () => {
+  it("lists every id in the real sources.csv except those used only by history.csv or stories.csv", () => {
     const d = page("dist", "sources");
-    const historyOnly = new Set(loadHistory("data").map((h) => h.source));
+    const historyOnly = new Set([...loadHistory("data").map((h) => h.source), ...loadStories("data").map((s) => s.source)]);
     const ds = loadData("data");
     for (const id of ds.observations.map((o) => o.source)) historyOnly.delete(id);
     expect(historyOnly.size).toBeGreaterThan(0);

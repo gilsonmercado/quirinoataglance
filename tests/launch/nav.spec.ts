@@ -113,7 +113,7 @@ describe("dropdown menus at desktop width", () => {
       await page.locator("nav summary", { hasText: "About" }).focus();
       await page.keyboard.press("Enter");
       expect(await openGroups(page)).toEqual(["About"]);
-      for (let i = 0; i < 5; i++) await page.keyboard.press("Tab"); // past its three links
+      for (let i = 0; i < 6; i++) await page.keyboard.press("Tab"); // past its five links
       expect(await openGroups(page)).not.toContain("About");
     } finally {
       await close();

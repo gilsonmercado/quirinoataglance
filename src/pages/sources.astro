@@ -4,10 +4,13 @@ import PageBanner from "../components/PageBanner.astro";
 import PhotoCredit from "../components/PhotoCredit.astro";
 import { defaultDir, formatLongDate, loadData, loadLastChecked } from "../lib/data";
 import { loadHistoryOrEmpty } from "../lib/history";
+import { loadStoriesOrEmpty } from "../lib/stories";
 
 const ds = loadData();
-const historyIds = new Set(loadHistoryOrEmpty(defaultDir()).map((h) => h.source));
-// A source used only by history.csv (no observations) is listed on the History page instead.
+const stories = loadStoriesOrEmpty(defaultDir());
+const historyIds = new Set([...loadHistoryOrEmpty(defaultDir()).map((h) => h.source), ...stories.map((s) => s.source)]);
+const storyImageIds = new Set(stories.map((s) => s.image));
+// A source used only by history.csv or stories.csv (no observations) is listed on the History or Featured places page instead; a featured place photo is credited next to it there.
 const sources = ds.sources
   .filter((s) => !historyIds.has(s.id) || ds.observations.some((o) => o.source === s.id))
   .map((s) => ({
@@ -15,6 +18,7 @@ const sources = ds.sources
     figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length,
   }));
 
+const photoCredits = ds.images.filter((i) => !storyImageIds.has(i.id));
 const lastChecked = formatLongDate(loadLastChecked());
 ---
 
@@ -40,11 +44,11 @@ const lastChecked = formatLongDate(loadLastChecked());
   <section aria-labelledby="photo-credits-heading" id="photo-credits">
     <h2 id="photo-credits-heading">Photo credits</h2>
     {
-      ds.images.length === 0 ? (
+      photoCredits.length === 0 ? (
         <p>No photos are used yet.</p>
       ) : (
         <ul class="entries">
-          {ds.images.map((image) => (
+          {photoCredits.map((image) => (
             <li id={`photo-${image.id}`}>
               <PhotoCredit image={image} />
             </li>
@@ -55,7 +59,7 @@ const lastChecked = formatLongDate(loadLastChecked());
   </section>
 
   <p>
-    Reuse and software: see <a href="/credits">Credits</a>. History and culture sources: see <a href="/history">History</a>.
+    Reuse and software: see <a href="/credits">Credits</a>. Sources of the history and of the featured places: see <a href="/history">History</a> and <a href="/places">Featured places</a>.
   </p>
 </Base>
 

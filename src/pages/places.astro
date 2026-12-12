@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
+import Photo from "../components/Photo.astro";
+import { defaultDir, loadData, shortLicence } from "../lib/data";
+import { imageById } from "../lib/images";
+import { loadStoriesOrEmpty } from "../lib/stories";
+
+const data = loadData();
+const stories = loadStoriesOrEmpty(defaultDir());
+const sourceOf = (id: string) => data.sources.find((s) => s.id === id);
+// Every source stories.csv uses, once, in the order the stories first use it.
+const usedIds = [...new Set(stories.map((s) => s.source))];
+const used = usedIds.map((id) => sourceOf(id)).filter((s) => s !== undefined);
+const named = (id: string) => {
+  const s = sourceOf(id)!;
+  return { name: s.short_name || s.name };
+};
+---
+
+<Base title="Featured places" description="A few places in Quirino, each with a photo and a short summary of a cited source.">
+  <PageBanner title="Featured places" lede="A few places in Quirino, with photos and short summaries of where to read more." />
+
+  <section aria-labelledby="places-heading">
+    <h2 id="places-heading">Places</h2>
+    <p>These stories are short summaries of the sources named under each one. Read the source for the full account. For the towns, see <a href="/towns/cabarroguis">Cabarroguis</a> and the other <a href="/towns">town pages</a>.</p>
+    <ul class="entries places">
+      {
+        stories.map((s) => {
+          const image = imageById(data.images, s.image);
+          return (
+            <li id={s.id}>
+              {image && <Photo image={image} sizes="(min-width: 40rem) 640px, 100vw" />}
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <p>Source: <a href={s.source_url}>{named(s.source).name}</a></p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="places-sources-heading">
+    <h2 id="places-sources-heading">Sources for this page</h2>
+    <ul>
+      {
+        used.map((s) => (
+          <li id={s.id}>
+            {s.url ? <a href={s.url}>{s.name}</a> : s.name}. Licence: {shortLicence(s.licence)}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .places :global(.photo) {
+    max-inline-size: 40rem;
+    margin-block-end: var(--space-3);
+  }
+</style>
