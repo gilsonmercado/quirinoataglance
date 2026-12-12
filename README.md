@@ -117,7 +117,7 @@ re-run the import, and what is still missing.
   `data/images.csv`). Photos must be CC BY, CC BY-SA, CC0 or public domain,
   and they keep their own licence. To change one, see
   [docs/UPDATING.md](docs/UPDATING.md).
-- Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Sources
+- Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Credits
   page.
 - Licences for this project: the code is MIT ([LICENSE](LICENSE)). The
   site's own text and compiled tables are CC BY 4.0

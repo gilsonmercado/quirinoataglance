@@ -7,7 +7,7 @@ import { loadData } from "../src/lib/data";
 const page = (dir: string, name: string) =>
   new JSDOM(readFileSync(`${dir}/${name}/index.html`, "utf8")).window.document;
 const main = (d: Document) => d.querySelector("main")!.textContent ?? "";
-const NAMES = ["about", "glossary", "sources", "contact", "plans-and-reports"];
+const NAMES = ["about", "glossary", "sources", "contact", "plans-and-reports", "credits"];
 
 describe("all reference pages", () => {
   for (const n of NAMES) {
@@ -83,7 +83,7 @@ describe("Sources", () => {
 
 describe("Software credits", () => {
   it("names Leaflet, Chart.js, Pagefind and Astro with licence and link", () => {
-    const d = page("dist", "sources");
+    const d = page("dist", "credits");
     const sec = d.querySelector('section[aria-labelledby="credits-heading"]')!;
     expect(sec.querySelector("h2#credits-heading")?.textContent).toBe("Software credits");
     const want: [string, string, string][] = [
@@ -97,6 +97,19 @@ describe("Software credits", () => {
       expect(a?.textContent, name).toBe(name);
       expect(a!.closest("li")!.textContent, name).toContain(`Licence: ${licence}`);
     }
+  });
+});
+
+describe("Credits", () => {
+  it("holds the reuse terms, and Sources only links to it", () => {
+    const t = main(page("dist", "credits")).replace(/\s+/g, " ");
+    expect(t).toContain("CC BY 4.0");
+    expect(t).toContain("The site's code is under the MIT licence.");
+    expect(t).toContain("Software credits");
+    const s = page("dist", "sources");
+    expect(s.querySelector('main a[href="/credits"]')).not.toBeNull();
+    expect(main(s)).not.toContain("Software credits");
+    expect(main(s)).not.toContain("CC BY 4.0");
   });
 });
 
@@ -170,7 +183,8 @@ describe("glossary term weight", () => {
 describe("section headings are unchanged by the page banner", () => {
   const want: Record<string, [string, string[]]> = {
     about: [`About ${site.name}`, ["What this site is for", "Data pending", "Good to know", "Where to look next"]],
-    sources: ["Sources", ["Data sources", "Photo credits", "Using this site's content", "Software credits"]],
+    sources: ["Sources", ["Data sources", "Photo credits"]],
+    credits: ["Credits", ["Using this site's content", "Software credits"]],
     glossary: ["Glossary", ["Terms"]],
     "plans-and-reports": ["Plans & Reports", ["Documents"]],
     contact: ["Contact", ["Get in touch"]],

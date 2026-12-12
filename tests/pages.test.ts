@@ -169,8 +169,8 @@ describe("licence, last-checked date and about notes (built pages)", () => {
     }
     expect(page("dist/sources/index.html").querySelector("main")!.textContent).toContain(phrase);
   });
-  it("Sources explains how the content may be used, without claiming a PSA licence", () => {
-    const t = text(page("dist/sources/index.html"));
+  it("Credits explains how the content may be used, without claiming a PSA licence", () => {
+    const t = text(page("dist/credits/index.html"));
     expect(t).toContain("Using this site's content");
     expect(t).toContain("CC BY 4.0");
     expect(t).toContain("no licence is stated on the OpenSTAT portal");
@@ -182,7 +182,7 @@ describe("licence, last-checked date and about notes (built pages)", () => {
     expect(t).toMatch(/English only/i);
     expect(t).toMatch(/no analytics, cookies or tracking/i);
     expect(t).toMatch(/one person/i);
-    expect(d.querySelector('main a[href="/sources#content-use"]')).not.toBeNull();
+    expect(d.querySelector('main a[href="/credits#content-use"]')).not.toBeNull();
   });
 });
 

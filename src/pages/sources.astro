@@ -11,13 +11,6 @@ const sources = ds.sources.map((s) => ({
 }));
 
 const lastChecked = formatLongDate(loadLastChecked());
-
-const software = [
-  { name: "Leaflet", url: "https://leafletjs.com", licence: "BSD-2-Clause", use: "draws the Atlas map" },
-  { name: "Chart.js", url: "https://www.chartjs.org", licence: "MIT", use: "draws the charts" },
-  { name: "Pagefind", url: "https://pagefind.app", licence: "MIT", use: "powers site search" },
-  { name: "Astro", url: "https://astro.build", licence: "MIT", use: "builds the site" },
-];
 ---
 
 <Base title="Sources">
@@ -56,35 +49,9 @@ const software = [
     }
   </section>
 
-  <section aria-labelledby="content-use-heading" id="content-use">
-    <h2 id="content-use-heading">Using this site's content</h2>
-    <p>
-      The text of this site and the tables compiled here are free to reuse under{" "}
-      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: share and adapt them, and credit this site.
-      The site's code is under the MIT licence.
-    </p>
-    <p>
-      The figures themselves belong to their sources (PSA, DENR, geoBoundaries and others) and keep their own terms.
-      For PSA, no licence is stated on the OpenSTAT portal, so
-      check PSA's terms before reuse.
-    </p>
-  </section>
-
-  <section aria-labelledby="credits-heading">
-    <h2 id="credits-heading">Software credits</h2>
-    <p>This site is built with free software. Each project is used under the licence shown.</p>
-    <ul class="entries">
-      {
-        software.map((s) => (
-          <li>
-            <h3><a href={s.url}>{s.name}</a></h3>
-            <p>Licence: {s.licence}</p>
-            <p>{s.name} {s.use}.</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <p>
+    How to reuse this site's content, and the software it is built with, are on the <a href="/credits">Credits</a> page.
+  </p>
 </Base>
 
 <style is:global>
