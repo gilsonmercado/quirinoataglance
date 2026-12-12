@@ -3,7 +3,7 @@
 // Downloads a 1920 px wide copy (Commons only serves standard thumbnail widths; 2400 is refused) into src/assets/photos/ and appends the credit row to data/images.csv.
 //   npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"
 // lists the files in a Commons category.
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isFreeLicence } from "../src/lib/images";
@@ -76,7 +76,9 @@ export function appendImageRow(csvPath: string, row: string): void {
     mkdirSync(dirname(csvPath), { recursive: true });
     writeFileSync(csvPath, "id,file,title,author,licence,licence_url,source_url,alt\n");
   }
-  appendFileSync(csvPath, row + "\n");
+  const text = readFileSync(csvPath, "utf8");
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  appendFileSync(csvPath, (text === "" || /\r?\n$/.test(text) ? "" : eol) + row + eol);
 }
 
 async function getJson(params: Record<string, string>): Promise<any> {

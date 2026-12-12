@@ -267,7 +267,7 @@ If a value contains a comma, put double quotes around it (Excel does this for yo
 ### Replace it with a photo from Wikimedia Commons
 
 1. Find a wide (landscape) photo on https://commons.wikimedia.org, at least 1600 pixels wide. Note its file name, which starts with `File:`, for example `File:Quirino 1.jpg`.
-2. Open `data/images.csv` and delete the old `hero` row. Keep the first line with the column names, and leave an empty line after it (press Enter at the end of that line), or the new row is added onto the same line.
+2. Open `data/images.csv` and delete the old `hero` row. Keep the first line with the column names. The new row is added on its own line, whatever line endings the file uses.
 3. Run this in the project folder, with your own file name and description:
 
    ```
@@ -293,7 +293,7 @@ Other photos (for example on a town page) are extra rows in `data/images.csv`, w
 - Every row's file must exist in `src/assets/photos/`, the licence must be free, and the author must be filled in.
 - Each `id` is used once. Only `hero` may have an empty `alt`; every other photo needs a short description.
 - Use an id that says where the photo goes, such as `town-cabarroguis` (a photo for that town's page). A town page shows its photo, below the title, when `images.csv` has a row `town-<town id>` (today `town-cabarroguis` and `town-diffun`; the other four towns have none and look as before). Pick a landmark, church, plaza or street scene, not a person. Save the file about 1100 to 1280 pixels wide if the launch test says a size is over 200 KB.
-- The site makes three sizes (480, 960 and 1600 pixels wide) and the launch test refuses a photo if any size is over 200 KB or the 480 pixel one is over 60 KB; every photo below the top of the page loads lazily, with its width and height set.
+- The site makes three sizes (480, 960 and 1600 pixels wide) and the launch test refuses a photo if any size is over 200 KB or the 480 pixel one is over 60 KB; every photo loads lazily except the town page photo, which is near the top of the page, with its width and height set.
 - Do not use a photo whose main subject is a person or a child.
 
 ### Where the credit appears
@@ -301,7 +301,8 @@ Other photos (for example on a town page) are extra rows in `data/images.csv`, w
 You do not write the credit anywhere else. The site builds it from the row, for example "Photo: Quirino 1 by Richardsmarcelo, CC BY-SA 4.0, via Wikimedia Commons":
 
 - at the bottom of the home page photo;
-- on the Sources page, under "Photo credits" (every row in `images.csv` is listed there);
+- beside the photo on its own page: the Cabarroguis and Diffun town pages and the Featured places page. Those photos are not repeated on the Sources page, which is near its page-weight limit;
+- on the Sources page, under "Photo credits", for any other row (today the home page photo);
 - beside a town page photo, on that town's page (town photos are not repeated on the Sources page, which is near its page-weight limit);
 - the "Photo credits" link at the bottom of every page goes to that list.
 

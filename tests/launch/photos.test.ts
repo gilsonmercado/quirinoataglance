@@ -10,7 +10,7 @@ export const PHOTO_480_MAX_BYTES = 60 * 1024;
 
 // Checks every <img> outside the hero: width, height, alt, loading="lazy", and the size of every file in its
 // src and in the srcset of the img and its <source> siblings. `readSize` returns a site path's size in bytes.
-export function checkPageImages(html: string, readSize: (sitePath: string) => number): string[] {
+export function checkPageImages(html: string, readSize: (sitePath: string) => number, eagerOk = false): string[] {
   const doc = new JSDOM(html).window.document;
   const errors: string[] = [];
   const imgs = [...doc.querySelectorAll("img")].filter((i) => !i.closest(".hero"));
@@ -18,7 +18,7 @@ export function checkPageImages(html: string, readSize: (sitePath: string) => nu
     const name = `img ${n + 1} (${img.getAttribute("src") ?? "no src"})`;
     for (const a of ["width", "height"]) if (!img.getAttribute(a)) errors.push(`${name}: no ${a}`);
     if (!img.getAttribute("alt")?.trim()) errors.push(`${name}: alt is missing or empty`);
-    if (img.getAttribute("loading") !== "lazy") errors.push(`${name}: loading is not "lazy"`);
+    if (img.getAttribute("loading") !== "lazy" && !(eagerOk && img.getAttribute("loading") === "eager")) errors.push(`${name}: loading is not "lazy"`);
     const scope = img.parentElement?.tagName === "PICTURE" ? img.parentElement : img;
     const sources = [img, ...scope.querySelectorAll("source")];
     const seen = new Set<string>();
@@ -51,6 +51,11 @@ describe("photo checker can fail", () => {
     expect(checkPageImages(`<div class="hero">${img("")}</div>`, read)).toEqual([]);
     expect(checkPageImages("<p>no images</p>", read)).toEqual([]);
   });
+  it("allows eager only when told (the town page photo)", () => {
+    const eager = img(`width="9" height="9" alt="a" loading="eager"`);
+    expect(checkPageImages(eager, read).join()).toMatch(/loading/);
+    expect(checkPageImages(eager, read, true)).toEqual([]);
+  });
   it("fails on each rule", () => {
     expect(checkPageImages(img(`height="9" alt="a" loading="lazy"`), read).join()).toMatch(/no width/);
     expect(checkPageImages(img(`width="9" alt="a" loading="lazy"`), read).join()).toMatch(/no height/);
@@ -69,7 +74,7 @@ describe("photos on the built pages (every image except the hero)", () => {
     for (const file of builtPages()) {
       const html = readHtml(file);
       found += (html.match(/<img\b/g) ?? []).length;
-      for (const e of checkPageImages(html, onDisk)) problems.push(`${urlOf(file)} ${e}`);
+      for (const e of checkPageImages(html, onDisk, /^\/towns\/[^/]+\/$/.test(urlOf(file)))) problems.push(`${urlOf(file)} ${e}`);
     }
     console.log(`images on built pages (hero included): ${found}`);
     expect(problems).toEqual([]);

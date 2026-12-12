@@ -93,4 +93,19 @@ describe("appendImageRow", () => {
     appendImageRow(csv, "a,b");
     expect(readFileSync(csv, "utf8")).toBe(`${header}\nold,row\na,b\n`);
   });
+  it("uses the file's own CRLF line ending", () => {
+    const csv = join(dir, "images.csv");
+    writeFileSync(csv, `${header}\r\nold,row\r\n`);
+    appendImageRow(csv, "a,b");
+    expect(readFileSync(csv, "utf8")).toBe(`${header}\r\nold,row\r\na,b\r\n`);
+  });
+  it("adds a line break first when the last line has none", () => {
+    const csv = join(dir, "images.csv");
+    writeFileSync(csv, `${header}\r\nold,row`);
+    appendImageRow(csv, "a,b");
+    expect(readFileSync(csv, "utf8")).toBe(`${header}\r\nold,row\r\na,b\r\n`);
+    writeFileSync(csv, header);
+    appendImageRow(csv, "a,b");
+    expect(readFileSync(csv, "utf8")).toBe(`${header}\na,b\n`);
+  });
 });

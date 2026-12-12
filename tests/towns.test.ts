@@ -329,7 +329,7 @@ describe("town photos (real data)", () => {
       const img = figs[0].querySelector("img")!;
       expect(img.getAttribute("alt")).toBe(row.alt);
       expect(row.alt.trim()).not.toBe("");
-      expect(img.getAttribute("loading")).toBe("lazy");
+      expect(img.getAttribute("loading")).toBe("eager");
       const credit = figs[0].querySelector(".photo-credit")!;
       expect(credit.textContent).toContain(row.author);
       expect(credit.querySelector(`a[href="${row.licence_url}"]`)?.textContent).toBe(row.licence);

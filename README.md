@@ -117,9 +117,10 @@ re-run the import, and what is still missing.
   Administrative Boundaries", from NAMRIA and PSA, CC BY-IGO
   (<https://data.humdata.org/dataset/cod-ab-phl>). Simplified by this site; a
   guide, not legal boundaries.
-- Photos: each one's title, author, licence and source are listed under
-  "Photo credits" on the site's Sources page (built from
-  `data/images.csv`). The Cabarroguis and Diffun town pages and the Featured places page credit their photos beside them. Photos must be CC BY, CC BY-SA, CC0 or public domain,
+- Photos: each one's title, author, licence and source come from
+  `data/images.csv`. The credit sits beside each photo (town pages, Featured
+  places); the "Photo credits" list on the Sources page shows only the home
+  page photo. Photos must be CC BY, CC BY-SA, CC0 or public domain,
   and they keep their own licence. To change one, see
   [docs/UPDATING.md](docs/UPDATING.md).
 - Software: Astro, Chart.js, Leaflet and Pagefind, credited on the Credits

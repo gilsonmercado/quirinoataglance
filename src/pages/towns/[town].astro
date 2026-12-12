@@ -57,7 +57,13 @@ const columns = [
     crumbs={[{ label: "All towns", href: "/towns" }]}
   />
 
-  {photo && <Photo image={photo} sizes="(min-width: 40rem) 640px, 100vw" class="town-photo" />}
+  {
+    photo && (
+      <div class="town-photo">
+        <Photo image={photo} sizes="(min-width: 40rem) 640px, 100vw" loading="eager" />
+      </div>
+    )
+  }
 
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
@@ -169,6 +175,6 @@ const columns = [
 <style>
   .town-photo {
     max-inline-size: 40rem;
-    margin-block-end: var(--space-6);
+    margin-block: var(--space-6);
   }
 </style>
