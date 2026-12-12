@@ -75,6 +75,15 @@ describe("Land and climate page (real data)", () => {
     expect(box.textContent).not.toMatch(/\d/);
   });
 
+  it("names the year once in each monthly source note", () => {
+    const notes = [...doc.querySelectorAll(".chart-with-table .sources .source-note")].map((n) => squash(n.textContent));
+    expect(notes).toHaveLength(2);
+    for (const n of notes) {
+      expect(n).toMatch(/Year: \d{4}\./);
+      expect(n).not.toMatch(/(\d{4}), \1/);
+    }
+  });
+
   it("has no raw per-day figures", () => {
     expect(text).not.toMatch(/per day|PRECTOT|T2M|-999/i);
   });
@@ -93,11 +102,16 @@ describe("town pages show their elevation", () => {
       const d = page("dist", `towns/${town.id}`);
       const t = [...d.querySelectorAll("table")].find((t) => t.querySelector("caption")?.textContent === `Height above sea level in ${town.name}`)!;
       expect(t).toBeDefined();
-      const cells = [...t.querySelectorAll("tbody td, tbody th")].map((c) => squash(c.textContent));
+      const rows = [...t.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
       const expected = ["elevation_lowest_m", "elevation_average_m", "elevation_highest_m"].map((id) =>
         latest(data, town.id, id)!.value.toLocaleString("en-US"),
       );
-      expect(cells).toEqual(expected);
+      expect(rows).toEqual([
+        ["Lowest", expected[0]],
+        ["Average", expected[1]],
+        ["Highest", expected[2]],
+      ]);
+      expect(t.querySelector("tbody th")?.textContent).toBe("Lowest");
       expect(squash(d.body.textContent)).toContain("Source:");
     });
   }

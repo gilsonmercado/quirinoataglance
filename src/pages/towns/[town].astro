@@ -110,15 +110,13 @@ const columns = [
           <DataTable
             caption={`Height above sea level in ${name}`}
             columns={[
-              { key: "lowest", label: "Lowest (m)", numeric: true },
-              { key: "average", label: "Average (m)", numeric: true },
-              { key: "highest", label: "Highest (m)", numeric: true },
+              { key: "measure", label: "Measure" },
+              { key: "height", label: "Height (m)", numeric: true },
             ]}
-            rows={[
-              Object.fromEntries(
-                ["lowest", "average", "highest"].map((key, i) => [key, formatParts(elevations[i]!.value, ELEVATION_INDICATORS[i], data).number]),
-              ),
-            ]}
+            rows={["Lowest", "Average", "Highest"].map((measure, i) => ({
+              measure,
+              height: formatParts(elevations[i]!.value, ELEVATION_INDICATORS[i], data).number,
+            }))}
           />
           <p>From a satellite elevation model and this site's simplified town boundary, so values near the edge can differ a little from the government's own maps.</p>
           <SourceNote source={elevation.source} year={elevation.year} licence={elevation.licence} data={data} />
