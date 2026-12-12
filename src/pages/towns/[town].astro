@@ -7,6 +7,8 @@ import DataTable from "../../components/DataTable.astro";
 import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { barangayRow, barangaysOf, censusOf, shareOfTown } from "../../lib/barangays";
+import Photo from "../../components/Photo.astro";
+import { imageById } from "../../lib/images";
 import LeadersTable from "../../components/LeadersTable.astro";
 import LeadersNote from "../../components/LeadersNote.astro";
 import { defaultDir, formatParts, latest, loadData } from "../../lib/data";
@@ -24,6 +26,9 @@ const { name } = Astro.props;
 const data = loadData();
 const leaders = loadLeadersOrEmpty(defaultDir()).filter((l) => l.place === town);
 const province = data.places.find((p) => p.type === "province")?.name ?? "the province";
+
+// A town has a photo only when data/images.csv has a `town-<id>` row.
+const photo = imageById(data.images, `town-${town}`);
 
 const barangays = barangaysOf(data, town as string);
 const census = censusOf(data, barangays);
@@ -51,6 +56,8 @@ const columns = [
     lede={`Population, land and density figures for ${name}, each with its source.`}
     crumbs={[{ label: "All towns", href: "/towns" }]}
   />
+
+  {photo && <Photo image={photo} sizes="(min-width: 40rem) 640px, 100vw" class="town-photo" />}
 
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
@@ -159,4 +166,9 @@ const columns = [
   </section>
 </Base>
 
-
+<style>
+  .town-photo {
+    max-inline-size: 40rem;
+    margin-block-end: var(--space-6);
+  }
+</style>

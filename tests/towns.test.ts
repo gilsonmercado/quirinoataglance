@@ -313,3 +313,39 @@ describe("section headings are unchanged by the page banner", () => {
     }
   });
 });
+
+describe("town photos (real data)", () => {
+  const images = loadData("data").images;
+  const withPhoto = SLUGS.filter((s) => images.some((i) => i.id === `town-${s}`));
+  it("Cabarroguis and Diffun have a photo row", () => {
+    expect(withPhoto).toEqual(["cabarroguis", "diffun"]);
+  });
+  for (const s of ["cabarroguis", "diffun"]) {
+    it(`${s} shows one photo with alt text and a credit with licence and source links`, () => {
+      const row = images.find((i) => i.id === `town-${s}`)!;
+      const d = page("dist", `towns/${s}`);
+      const figs = d.querySelectorAll("main figure.photo");
+      expect(figs).toHaveLength(1);
+      const img = figs[0].querySelector("img")!;
+      expect(img.getAttribute("alt")).toBe(row.alt);
+      expect(row.alt.trim()).not.toBe("");
+      expect(img.getAttribute("loading")).toBe("lazy");
+      const credit = figs[0].querySelector(".photo-credit")!;
+      expect(credit.textContent).toContain(row.author);
+      expect(credit.querySelector(`a[href="${row.licence_url}"]`)?.textContent).toBe(row.licence);
+      expect(credit.querySelector(`a[href="${row.source_url}"]`)).not.toBeNull();
+      expect(d.body.textContent!.toLowerCase()).not.toContain("official");
+    });
+  }
+  for (const s of SLUGS.filter((x) => !["cabarroguis", "diffun"].includes(x))) {
+    it(`${s} has no photo block`, () => {
+      const d = page("dist", `towns/${s}`);
+      expect(d.querySelector("main figure, main img.photo, main .photo")).toBeNull();
+      expect(d.querySelector("main picture")).toBeNull();
+    });
+  }
+  it("town photos are credited on their town page, not on /sources/", () => {
+    const sec = page("dist", "sources").getElementById("photo-credits")!;
+    for (const s of withPhoto) expect(sec.querySelector(`#photo-town-${s}`)).toBeNull();
+  });
+});
