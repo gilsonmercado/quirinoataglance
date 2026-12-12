@@ -7,7 +7,7 @@ import { loadData } from "../src/lib/data";
 import { leaderOf, loadLeaders, loadLeadersOrEmpty } from "../src/lib/officials";
 
 const NOTE =
-  "Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check with the town hall.";
+  "Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the provincial capitol or the town hall.";
 const page = (dist: string, path: string) =>
   new JSDOM(readFileSync(`${dist}/${path}/index.html`, "utf8")).window.document;
 const text = (d: Document) => d.body.textContent!.replace(/\s+/g, " ");
@@ -34,7 +34,10 @@ describe("/government/ (real data)", () => {
       "About these names",
       "Local government money",
     ]);
-    expect(d.querySelector(".page-banner .intro")?.textContent).toBe("Who leads the province and its six towns.");
+    expect(d.querySelector(".page-banner .intro")?.textContent).toBe("Who was elected to lead the province and its six towns.");
+    expect(d.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+      "Who was elected to lead Quirino province and its six towns, with sources.",
+    );
   });
   it("province table lists the three offices with names from the data", () => {
     const t = d.querySelectorAll("table")[0];
@@ -65,7 +68,10 @@ describe("/government/ (real data)", () => {
     const src = data.sources.find((s) => s.id === leaders[0].source)!;
     const credit = section.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ");
     expect(credit).toContain(src.name);
-    expect(credit).toContain(leaders[0].as_of);
+    expect(leaders.every((l) => l.as_of === "2025-05-15")).toBe(true);
+    expect(credit).toContain("results of 15 May 2025");
+    expect(credit).not.toContain("2025-05-15");
+    expect(credit).not.toContain("2026-12-12");
     expect(credit).toContain(src.licence);
   });
   it("lists the three local government money items as pending", () => {
@@ -92,7 +98,7 @@ describe("town pages", () => {
       const v = leaderOf(leaders, t.id, "vice-mayor")!;
       expect(rows).toEqual([["Mayor", m.name, m.party], ["Vice mayor", v.name, v.party]]);
       expect(s.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
-      expect(s.querySelector(".source-note")).not.toBeNull();
+      expect(s.querySelector(".source-note")!.textContent).toContain("results of 15 May 2025");
       expect(text(d)).not.toMatch(/official/i);
     });
   }

@@ -148,11 +148,13 @@ The Government page and the "Local government" section of each town page list th
 | `name` | The person's name, as published. Put it in quotes if it has a comma, for example `"Peña, Jr."`. |
 | `party` | The party, such as `PFP`. May be left empty; the site then shows only the name. |
 | `source` | The `id` of a row in `sources.csv` |
-| `as_of` | The date of the results, written YYYY-MM-DD |
+| `as_of` | The date of the early results the names are taken from (not the day you read them), written YYYY-MM-DD. The pages show it as, for example, "results of 15 May 2025" |
 
-**After an election:** change the rows (the name, party, source and `as_of` of each person who changed), keeping one row for each place and office. If the new names come from a new source, first add it to `sources.csv` (see above) and put its `id` in the `source` column. Update `as_of` to the date of the new results. The page shows the source name, the `as_of` date and the licence under the names. The note on the pages ("Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check with the town hall.") is written in `src/components/LeadersNote.astro`; change it there when the election or the kind of results changes. On the site, call them "elected leaders" and the numbers "early election results".
+**After an election:** change the rows (the name, party, source and `as_of` of each person who changed), keeping one row for each place and office. If the new names come from a new source, first add it to `sources.csv` (see above) and put its `id` in the `source` column. Update `as_of` to the date of the new results. The page shows the source name, the `as_of` date (written out, "results of 15 May 2025") and the licence under the names. The note on the pages ("Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the provincial capitol or the town hall.") is written in `src/components/LeadersNote.astro`; change it there when the election or the kind of results changes. On the site, call them "elected leaders" and the numbers "early election results".
 
 `npm run check:data` stops, and the build with it, when: the file is missing; a `place` or `source` is not in `places.csv` or `sources.csv`; an `office` is not allowed for that place; a name or `as_of` is empty; `as_of` is not a real date written YYYY-MM-DD; the same place and office appears twice; or a town has no mayor or vice mayor, or the province has no governor or vice governor. The representative and the party may be missing. Then run `npm run build` and look at /government/.
+
+The Government page is close to its page-weight limit, so after editing the note or the credit wording, run `npm run test:launch`.
 
 Local government income, expenditure and income class, and the number of registered voters, stay "Data pending": no money, income class or voter figures are on these pages, and there are no votes or percentages.
 
@@ -253,7 +255,7 @@ If there is no `hero` row, the home page shows a plain orange background instead
 
 ## What is still missing
 
-Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, officeholders and other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 
@@ -266,13 +268,13 @@ Each row names the indicator ids in `data/indicators.csv` that the figures belon
 | Number of barangays and municipalities (and the PSGC codes in `places.csv`) | `barangay_count`, `municipality_count` | PSGC, published by PSA |
 | Economic output and poverty | `gdp_current_php`, `gdp_growth_pct`, `gdp_per_person_php`, `poverty_incidence_pct` | PSA |
 | Local government income and spending, income class | `lgu_income_php`, `lgu_expenditure_php`, `income_class_text` | BLGF |
-| Provincial capital, district, governor, vice governor | `capital_text`, `legislative_district_text`, `governor_text`, `vice_governor_text` | DILG. These are text facts, which the site cannot yet show: they stay "Data pending" until text facts are supported |
+| Provincial capital | `capital_text` | DILG. This is a text fact, which the site cannot yet show: it stays "Data pending" until text facts are supported. The governor, vice governor, representative, mayors and vice mayors are not indicators: see "Elected leaders (data/officials.csv)" above |
 | Rainfall, rainy days, temperature | `rainfall_annual_mm`, `rainy_days`, `temperature_mean_c` | PAGASA |
 | Registered voters | `registered_voters` | COMELEC |
 | Public places: government offices, hospitals, health centres, schools, places of worship, markets, stations and terminals, parks | `osm_government_offices`, `osm_hospitals`, `osm_health_centres`, `osm_schools`, `osm_places_of_worship`, `osm_markets`, `osm_stations_terminals`, `osm_parks` | OpenStreetMap |
 | Elevation (lowest, average, highest) and number of rivers | `elevation_lowest_m`, `elevation_average_m`, `elevation_highest_m`, `river_count` | No source chosen yet. Pick a published one and record it in `sources.csv` |
 
-Mayors are **not** in the list above because there is no indicator for them yet. To show them, first add rows for them to `indicators.csv` (and a matching term in `glossary.csv` if needed), then enter their values. The same applies to anything else you want to add.
+Elected leaders are not in the list above: they are kept in `data/officials.csv` (see "Elected leaders (data/officials.csv)" above). For anything else you want to add, first add a row for it to `indicators.csv` (and a matching term in `glossary.csv` if needed), then enter its values.
 
 The town boundaries on the Atlas are already in place (geoBoundaries, 2020), and so are the barangay boundaries (see "Barangays" above). When you add a figure, also add its source to `sources.csv` and the licence to the row.
 

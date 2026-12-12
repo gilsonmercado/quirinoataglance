@@ -1,7 +1,8 @@
 ---
 // The note that goes with every elected-leaders table, then one credit per source and date in the file.
+// The credit says "results of 15 May 2025" (the as_of date), so the note itself does not repeat the date.
 import SourceNote from "./SourceNote.astro";
-import { loadData, type Dataset } from "../lib/data";
+import { formatLongDate, loadData, type Dataset } from "../lib/data";
 import type { Leader } from "../lib/officials";
 
 interface Props {
@@ -13,7 +14,7 @@ const credits = [...new Map(leaders.map((l) => [`${l.source}|${l.as_of}`, l])).v
 ---
 
 <p>
-  Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check
-  with the town hall.
+  Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the
+  provincial capitol or the town hall.
 </p>
-{credits.map((l) => <SourceNote source={l.source} year={l.as_of} data={data} />)}
+{credits.map((l) => <SourceNote source={l.source} year={`results of ${formatLongDate(l.as_of)}`} data={data} />)}
