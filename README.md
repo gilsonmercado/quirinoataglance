@@ -32,7 +32,7 @@ of guessing.
   the mayor and vice mayor of each town, from early 2025 election results
   (`data/officials.csv`). Local government money is still pending.
 - **History and culture** – the laws that made Quirino a province and created
-  its towns, and a few celebrations from news reports (`data/history.csv`).
+  two of its towns, and a few celebrations from news reports (`data/history.csv`).
 - **Barangays** – one page for each of the 132 barangays, with its population,
   households and where it is.
 - **Plans & Reports**, **Glossary**, **Sources**, **About**, **Contact**, and
