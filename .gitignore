@@ -7,3 +7,4 @@ dist-fixture/
 dist-towns/
 dist-reference/
 dist-pending/
+.cache/
