@@ -95,7 +95,7 @@ const META: Record<VitalTable, { title: RegExp; year?: "title" | "description" }
 // Stops when the title or unit changed. Returns the year of a latest-year table.
 export function checkVitalMeta(table: VitalTable, px: string): number | undefined {
   const want = META[table];
-  const title = pxValue(px, "TITLE", `${table}`);
+  const title = pxValue(px, "TITLE", table);
   if (!want.title.test(title)) throw new Error(`${table} table: unexpected title "${title}" (expected to match ${want.title})`);
   const units = pxValue(px, "UNITS", table);
   if (units !== "Counts") throw new Error(`${table} table: unexpected unit "${units}" (expected "Counts")`);
@@ -104,4 +104,12 @@ export function checkVitalMeta(table: VitalTable, px: string): number | undefine
   const m = /Philippines: (\d{4})(?: by |$)/.exec(text);
   if (!m) throw new Error(`${table} table: no year after "Philippines:" in the ${want.year}: "${text}"`);
   return Number(m[1]);
+}
+
+// A warning when the series table already holds the latest year but with another value than the latest-year
+// table's province figure. The series value is kept; null when there is nothing to report.
+export function seriesDisagreement(label: string, series: Map<number, number>, latest: { year: number; value: number }): string | null {
+  const s = series.get(latest.year);
+  if (s === undefined || s === latest.value) return null;
+  return `WARNING ${label} ${latest.year}: the series table says ${s} but the latest-year table says ${latest.value}. The chart and key figure use ${s}; the town table adds up to ${latest.value}. Check with PSA before publishing.`;
 }

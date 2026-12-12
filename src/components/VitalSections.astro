@@ -51,6 +51,7 @@ const credits = [
     <KeyFigure label="Births" place={place} indicator={VITAL.births} data={data} />
     <KeyFigure label="Deaths" place={place} indicator={VITAL.deaths} data={data} />
     <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} />
+    <KeyFigure label="Maternal deaths" place={place} indicator={VITAL.maternal} data={data} />
   </div>
   <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
   {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
@@ -71,7 +72,7 @@ const credits = [
           sortable
         />
         {credits.map((p) => (
-          <SourceNote source={p.source} year={townYear} licence={p.licence} data={data} />
+          <SourceNote source={p.source} years={[townYear]} licence={p.licence} data={data} />
         ))}
       </>
     ) : (

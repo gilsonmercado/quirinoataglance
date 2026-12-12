@@ -395,10 +395,10 @@ describe("People page, births and deaths (real data)", () => {
     expect(squash(indicators.textContent)).toContain("Population");
   });
 
-  it("has three key figures equal to the latest observations, with source and year", () => {
+  it("has four key figures equal to the latest observations, with source and year", () => {
     const figures = [...vital.querySelectorAll(".key-figure")];
-    expect(figures.map((f) => f.querySelector(".label")!.textContent)).toEqual(["Births", "Deaths", "Infant deaths"]);
-    ["births_registered", "deaths_registered", "infant_deaths_registered"].forEach((id, i) => {
+    expect(figures.map((f) => f.querySelector(".label")!.textContent)).toEqual(["Births", "Deaths", "Infant deaths", "Maternal deaths"]);
+    ["births_registered", "deaths_registered", "infant_deaths_registered", "maternal_deaths_registered"].forEach((id, i) => {
       const point = latest(data, place, id)!;
       expect(squash(figures[i].querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data));
       expect(figures[i].querySelector(".year")!.textContent).toBe(String(point.year));
@@ -468,6 +468,14 @@ describe("People page, births and deaths (real data)", () => {
     const notes = [...vital.querySelectorAll(".source-note:not(.compact)")].map((n) => squash(n.textContent));
     expect(notes.some((n) => n.includes("registered births") && n.includes("No licence stated by PSA"))).toBe(true);
     expect(notes.some((n) => n.includes("registered deaths") && n.includes("No licence stated by PSA"))).toBe(true);
+    // The year belongs to the table above, so it reads "Year: 2024", not as the end of the source name.
+    const year = latest(data, towns[0].id, "births_registered")!.year;
+    const townNotes = [...vital.querySelectorAll(":scope > .source-note")].map((n) => squash(n.textContent));
+    expect(townNotes).toHaveLength(2);
+    for (const n of townNotes) {
+      expect(n).toContain(`Year: ${year}`);
+      expect(n).not.toContain(`under way, ${year}`);
+    }
   });
 });
 
@@ -478,7 +486,7 @@ describe("Births and deaths sections with missing figures", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(VitalSections, { props: { data } });
     const doc = new JSDOM(html).window.document;
-    expect(doc.querySelectorAll(".key-figure .pending")).toHaveLength(2);
+    expect(doc.querySelectorAll(".key-figure .pending")).toHaveLength(3);
     expect(html).not.toMatch(/NaN|undefined/);
   });
 });

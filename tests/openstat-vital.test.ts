@@ -4,6 +4,7 @@ import {
   vitalLatest,
   joinYears,
   checkVitalMeta,
+  seriesDisagreement,
   VITAL_SOURCES,
   SRC_BIRTHS,
   SRC_DEATHS,
@@ -169,5 +170,19 @@ describe("sources", () => {
     expect(VITAL_SOURCES[1].name).toBe("PSA OpenSTAT, registered deaths by usual residence, as published. This site leaves out the year still under way");
     expect(SHORT_NAMES[SRC_BIRTHS]).toBe("PSA births");
     expect(SHORT_NAMES[SRC_DEATHS]).toBe("PSA deaths");
+  });
+});
+
+describe("seriesDisagreement", () => {
+  const series = new Map([[2023, 100], [2024, 120]]);
+  it("is silent when the series lacks the latest year", () => {
+    expect(seriesDisagreement("Births", new Map([[2023, 100]]), { year: 2024, value: 120 })).toBeNull();
+  });
+  it("is silent when both agree", () => {
+    expect(seriesDisagreement("Births", series, { year: 2024, value: 120 })).toBeNull();
+  });
+  it("names the indicator, year and both values when they differ", () => {
+    const msg = seriesDisagreement("Births", series, { year: 2024, value: 118 })!;
+    for (const part of ["Births", "2024", "120", "118"]) expect(msg).toContain(part);
   });
 });

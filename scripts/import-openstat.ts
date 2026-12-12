@@ -8,7 +8,7 @@ import { slugify } from "../src/lib/barangays";
 import {
   parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
-import { VITAL_SOURCES, SRC_BIRTHS, SRC_DEATHS, vitalSeries, vitalLatest, joinYears, checkVitalMeta, type VitalTable } from "./openstat-vital";
+import { VITAL_SOURCES, SRC_BIRTHS, SRC_DEATHS, vitalSeries, vitalLatest, joinYears, seriesDisagreement, checkVitalMeta, type VitalTable } from "./openstat-vital";
 import { ECONOMY_SOURCES, checkTableMeta, economyFigures, sectorIndicatorId, type EconomyCsv } from "./openstat-economy";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
@@ -360,6 +360,8 @@ async function main() {
     ["deaths_registered", SRC_DEATHS, vitalSeries(vitalCsv.deathsSeries, "deaths series"), deaths.province.deaths],
   ] as const;
   for (const [indicator, source, series, latest] of joined) {
+    const warning = seriesDisagreement(indicator, series, { year: vitalYear, value: latest });
+    if (warning) console.warn(warning);
     const years = joinYears(series, { year: vitalYear, value: latest }, todayIso());
     for (const [y, v] of years) add(pid, indicator, y, v, source);
     console.log(`${indicator}: ${[...years].map(([y, v]) => `${y} ${v}`).join(", ")}`);
