@@ -178,9 +178,9 @@ The History and culture page lists the events that made Quirino a province, and 
 | `text` | One or two plain sentences that say only what the source says. Put it in quotes if it has a comma. |
 | `source` | The `id` of a row in `sources.csv`, for the page you actually opened |
 
-**To add an entry:** open the source and read it. Add a row to `sources.csv` for it (name, the URL of the page you opened, its licence as the page states it, short name). Then add the row here with that `id`. A source used only by `history.csv` is not listed on the Sources page; it is listed on the History and culture page. Culture entries from news reports may go out of date, so say which year the report is from.
+**To add an entry:** open the source and read it. Add a row to `sources.csv` for it (name, the URL of the page you opened, its licence as the page states it, short name). Then add the row here with that `id`. A source used only by `history.csv` is not listed on the Sources page; it is listed under "Sources for this page" on the History and culture page (/history/), and the Sources page has one sentence linking there. A source that also supplies figures is listed on both. Culture entries from news reports may go out of date, so say which year the report is from.
 
-`npm run check:data` stops, and the build with it, when: the file is missing; a `kind` is not `event` or `culture`; a field is empty; a `source` is not in `sources.csv`; an `event` date is not a real date written YYYY-MM-DD; or the same title appears twice. Then run `npm run build`.
+`npm run check:data` stops, and the build with it, when: the file is missing; a `kind` is not `event` or `culture`; a field is empty; a `source` is not in `sources.csv`; an `event` date is not a real date written YYYY-MM-DD; or the same title appears twice. Then run `npm run build` and look at /history/. The page shows event dates written out (18 June 1966) in date order, and culture dates as you wrote them. The note that culture entries come from news reports and may have changed is in `src/pages/history.astro`. The page is in the About menu and in search.
 
 ## Barangays
 

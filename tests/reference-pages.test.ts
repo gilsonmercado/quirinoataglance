@@ -8,7 +8,7 @@ import { loadHistory } from "../src/lib/history";
 const page = (dir: string, name: string) =>
   new JSDOM(readFileSync(`${dir}/${name}/index.html`, "utf8")).window.document;
 const main = (d: Document) => d.querySelector("main")!.textContent ?? "";
-const NAMES = ["about", "glossary", "sources", "contact", "plans-and-reports", "credits"];
+const NAMES = ["about", "glossary", "sources", "contact", "plans-and-reports", "credits", "history"];
 
 describe("all reference pages", () => {
   for (const n of NAMES) {

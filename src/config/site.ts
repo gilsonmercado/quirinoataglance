@@ -23,6 +23,7 @@ export const site: SiteConfig = {
       label: "About",
       items: [
         { label: "About the project", href: "/about" },
+        { label: "History and culture", href: "/history" },
         { label: "Sources", href: "/sources" },
         { label: "Glossary", href: "/glossary" },
       ],

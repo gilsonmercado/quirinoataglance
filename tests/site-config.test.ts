@@ -30,6 +30,7 @@ describe("site config", () => {
     it("About group", () => {
       expect(group("About").items).toEqual([
         { label: "About the project", href: "/about" },
+        { label: "History and culture", href: "/history" },
         { label: "Sources", href: "/sources" },
         { label: "Glossary", href: "/glossary" },
       ]);
