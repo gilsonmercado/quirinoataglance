@@ -2,13 +2,18 @@
 import Base from "../layouts/Base.astro";
 import PageBanner from "../components/PageBanner.astro";
 import PhotoCredit from "../components/PhotoCredit.astro";
-import { formatLongDate, loadData, loadLastChecked } from "../lib/data";
+import { defaultDir, formatLongDate, loadData, loadLastChecked } from "../lib/data";
+import { loadHistoryOrEmpty } from "../lib/history";
 
 const ds = loadData();
-const sources = ds.sources.map((s) => ({
-  ...s,
-  figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length,
-}));
+const historyIds = new Set(loadHistoryOrEmpty(defaultDir()).map((h) => h.source));
+// A source used only by history.csv (no observations) is listed on the History page instead.
+const sources = ds.sources
+  .filter((s) => !historyIds.has(s.id) || ds.observations.some((o) => o.source === s.id))
+  .map((s) => ({
+    ...s,
+    figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length,
+  }));
 
 const lastChecked = formatLongDate(loadLastChecked());
 ---

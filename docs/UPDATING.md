@@ -166,6 +166,22 @@ The Government page is close to its page-weight limit, so after editing the note
 
 Local government income, expenditure and income class, and the number of registered voters, stay "Data pending": no money, income class or voter figures are on these pages, and there are no votes or percentages.
 
+## History and culture (data/history.csv)
+
+The History and culture page lists the events that made Quirino a province, and a few celebrations. They come from one file, `data/history.csv`, with one row per entry.
+
+| Column | What to put |
+| --- | --- |
+| `kind` | `event` or `culture`. No other words are allowed. |
+| `date` | For an `event`, the date written YYYY-MM-DD, taken from the text of the law or document itself (its approval date), not from a summary. For `culture`, free text such as "Every 10 September" or "23 July 2022 (the first Bugkalot-Ilongot Day)". |
+| `title` | A short plain title. Each title can be used once. |
+| `text` | One or two plain sentences that say only what the source says. Put it in quotes if it has a comma. |
+| `source` | The `id` of a row in `sources.csv`, for the page you actually opened |
+
+**To add an entry:** open the source and read it. Add a row to `sources.csv` for it (name, the URL of the page you opened, its licence as the page states it, short name). Then add the row here with that `id`. A source used only by `history.csv` is not listed on the Sources page; it is listed on the History and culture page. Culture entries from news reports may go out of date, so say which year the report is from.
+
+`npm run check:data` stops, and the build with it, when: the file is missing; a `kind` is not `event` or `culture`; a field is empty; a `source` is not in `sources.csv`; an `event` date is not a real date written YYYY-MM-DD; or the same title appears twice. Then run `npm run build`.
+
 ## Barangays
 
 ### Where they show

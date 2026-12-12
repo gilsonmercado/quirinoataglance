@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { site } from "../src/config/site";
 import { loadData } from "../src/lib/data";
+import { loadHistory } from "../src/lib/history";
 
 const page = (dir: string, name: string) =>
   new JSDOM(readFileSync(`${dir}/${name}/index.html`, "utf8")).window.document;
@@ -75,9 +76,22 @@ describe("Sources", () => {
     const real = page("dist", "sources").getElementById("photo-credits")!;
     expect(real.textContent).not.toContain("No photos are used yet.");
   });
-  it("lists every id in the real sources.csv", () => {
+  it("lists every id in the real sources.csv except those used only by history.csv", () => {
     const d = page("dist", "sources");
-    for (const s of loadData("data").sources) expect(d.getElementById(s.id), s.id).not.toBeNull();
+    const historyOnly = new Set(loadHistory("data").map((h) => h.source));
+    const ds = loadData("data");
+    for (const id of ds.observations.map((o) => o.source)) historyOnly.delete(id);
+    expect(historyOnly.size).toBeGreaterThan(0);
+    for (const s of ds.sources) {
+      if (historyOnly.has(s.id)) expect(d.getElementById(s.id), s.id).toBeNull();
+      else expect(d.getElementById(s.id), s.id).not.toBeNull();
+    }
+  });
+  it("leaves out a source used only by history.csv and keeps a figures source", () => {
+    const d = page("dist-reference", "sources");
+    expect(d.getElementById("histonly")).toBeNull();
+    expect(d.getElementById("used")).not.toBeNull();
+    expect(main(d)).not.toContain("History Only Source");
   });
 });
 

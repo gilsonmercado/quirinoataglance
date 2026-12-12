@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "csv-parse/sync";
 import { isFreeLicence, type ImageCredit } from "./images";
+import { checkHistory, loadHistory } from "./history";
 import { checkLeaders, loadLeaders } from "./officials";
 
 // parent is the town id of a barangay; empty (or no column at all) for the province and towns.
@@ -330,6 +331,18 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
       errors.push(...checkLeaders(loadLeaders(dir), places, [...towns], sources));
     } catch (e) {
       errors.push(`officials.csv: cannot load: ${(e as Error).message}`);
+    }
+  }
+  // history.csv: same rule as officials.csv.
+  if (!existsSync(join(dir, "history.csv"))) {
+    if (resolve(dir) === resolve(realDir)) {
+      errors.push("history.csv: file is missing (it lists history events and culture entries: kind, date, title, text, source)");
+    }
+  } else {
+    try {
+      errors.push(...checkHistory(loadHistory(dir), [...sources]));
+    } catch (e) {
+      errors.push(`history.csv: cannot load: ${(e as Error).message}`);
     }
   }
   try {
