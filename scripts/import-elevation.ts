@@ -14,7 +14,7 @@ const CACHE = ".cache/dem";
 const BASE = "https://copernicus-dem-30m.s3.amazonaws.com";
 const PAGE = "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM";
 const LICENCE =
-  "Free under the Copernicus DEM terms; Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the EU and ESA; all rights reserved";
+  "Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved";
 const TOWNS = ["aglipay", "cabarroguis", "diffun", "maddela", "nagtipunan", "saguday"];
 // Mosaic covering the municipal bounding box (lon 121.28-122.06, lat 15.93-16.64) on the tiles' 1/3600 degree grid.
 const PIXEL = 1 / 3600;
