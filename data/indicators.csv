@@ -48,9 +48,6 @@ rainy_days,environmental,Rainy days per year,days,0,rainy_day
 temperature_mean_c,environmental,Mean annual temperature,°C,1,mean_temperature
 river_count,environmental,Number of main rivers,rivers,0,river
 capital_text,institutional,Provincial capital,text,0,capital
-legislative_district_text,institutional,Legislative district,text,0,legislative_district
-governor_text,institutional,Governor,text,0,governor
-vice_governor_text,institutional,Vice governor,text,0,vice_governor
 osm_government_offices,infrastructure,Government offices,places,0,public_places
 osm_hospitals,infrastructure,Hospitals,places,0,public_places
 osm_health_centres,infrastructure,Health centres and clinics,places,0,public_places

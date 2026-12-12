@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 import { isFreeLicence, type ImageCredit } from "./images";
+import { checkLeaders, loadLeaders } from "./officials";
 
 // parent is the town id of a barangay; empty (or no column at all) for the province and towns.
 export type Place = { id: string; name: string; type: string; psgc: string; parent?: string };
@@ -316,6 +317,14 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
       if (img[f] && !HTTP_RE.test(img[f])) errors.push(`${where}: ${f} must start with http:// or https://`);
     }
   });
+  // officials.csv is checked when present (fixture folders without leaders skip it).
+  if (existsSync(join(dir, "officials.csv"))) {
+    try {
+      errors.push(...checkLeaders(loadLeaders(dir), places, [...towns], sources));
+    } catch (e) {
+      errors.push(`officials.csv: cannot load: ${(e as Error).message}`);
+    }
+  }
   try {
     const problem = lastCheckedProblem(readFileSync(join(dir, "last-checked.txt"), "utf8"));
     if (problem) errors.push(`last-checked.txt: ${problem}`);
