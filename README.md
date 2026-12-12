@@ -18,7 +18,10 @@ of guessing.
   size and growth of the province's economy, its industries, poverty, and the
   rice and corn harvests; local government money is still pending. The People
   page shows registered births and deaths by year and by town (counted by
-  usual residence). Schools are still pending.
+  usual residence). Schools are still pending. The Land and climate page shows
+  satellite-model rain and temperature estimates by month, height above sea
+  level by town, and links to the government's hazard maps; rainy days and
+  rivers are still pending.
 - **Atlas** – a map of the six municipalities, coloured by population, density
   or growth, and a barangay map that shows one town at a time, coloured by
   population. The shapes are a guide, not legal boundaries.

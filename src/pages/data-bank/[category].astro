@@ -5,9 +5,9 @@ import CategoryList from "../../components/CategoryList.astro";
 import { CATEGORIES } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
 
-// The Economy and People pages have their own files (economic.astro, social.astro), so their styles are not sent with the other categories.
+// The Economy, People and Land and climate pages have their own files (economic.astro, social.astro, environmental.astro), so their styles are not sent with the other categories.
 export function getStaticPaths() {
-  return CATEGORIES.filter((category) => category !== "economic" && category !== "social").map((category) => ({ params: { category } }));
+  return CATEGORIES.filter((category) => !["economic", "social", "environmental"].includes(category)).map((category) => ({ params: { category } }));
 }
 
 const { category } = Astro.params;

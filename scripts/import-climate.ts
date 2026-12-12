@@ -55,7 +55,7 @@ async function main() {
   const { from, to } = parsed.period;
   const source: Row = {
     id: SRC_CLIMATE,
-    name: `NASA POWER, modelled monthly rainfall and temperature for a point near ${lat} N, ${lon} E (MERRA-2 satellite-model estimate, ${from}–${to}); not a weather-station reading`,
+    name: `NASA POWER, MERRA-2 satellite-model estimate near ${lat} N, ${lon} E, ${from}–${to}`,
     url: SITE,
     licence: LICENCE,
     short_name: "NASA POWER climate",

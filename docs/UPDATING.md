@@ -261,9 +261,15 @@ You do not write the credit anywhere else. The site builds it from the row, for 
 
 If there is no `hero` row, the home page shows a plain orange background instead of a photo.
 
+## The Land and climate page
+
+`/data-bank/environmental` has its own file (`src/pages/data-bank/environmental.astro`, with `LandSections.astro` and `HazardsBox.astro`), like Economy and People. It shows the land area, annual rainfall, mean temperature and average elevation as key figures; a table and chart of rain and temperature by month (satellite-model estimates, labelled as such); a table of lowest, average and highest height above sea level for each town and the province; the "Know your hazards" box; and "Data pending" for rainy days and rivers. Which indicators it shows is set in `LAND`, `RAIN_MONTHS`, `TEMP_MONTHS` and `ELEVATION_INDICATORS` in `src/config/shown.ts`. Each town page also shows its three elevation figures. The page falls in the chart page-weight tier.
+
+The hazards box shows no figures or ratings of the site's own. It links to Project NOAH (`https://noah.up.edu.ph/know-your-hazards`) and to the geohazard maps page of the Mines and Geosciences Bureau's Cagayan Valley regional office (`https://region2.mgb.gov.ph/geohazard-maps/`). The bureau's national site (mgb.gov.ph) answers scripted requests with a bot challenge, so check any link to it in a browser. To change a link, edit `src/components/HazardsBox.astro`.
+
 ## What is still missing
 
-Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, other text facts, climate, registered voters, public places and elevation. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, other text facts, rainy days and the number of rivers, registered voters and public places. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 
@@ -277,10 +283,12 @@ Each row names the indicator ids in `data/indicators.csv` that the figures belon
 | Economic output and poverty | `gdp_current_php`, `gdp_growth_pct`, `gdp_per_person_php`, `poverty_incidence_pct` | PSA |
 | Local government income and spending, income class | `lgu_income_php`, `lgu_expenditure_php`, `income_class_text` | BLGF |
 | Provincial capital | `capital_text` | DILG. This is a text fact, which the site cannot yet show: it stays "Data pending" until text facts are supported. The governor, vice governor, representative, mayors and vice mayors are not indicators: see "Elected leaders (data/officials.csv)" above |
-| Rainfall, rainy days, temperature | `rainfall_annual_mm`, `rainy_days`, `temperature_mean_c` | PAGASA |
+| Rainfall and temperature (monthly and yearly) | `rainfall_annual_mm`, `temperature_mean_c`, `rainfall_m01_mm` to `rainfall_m12_mm`, `temperature_m01_c` to `temperature_m12_c` | In: NASA POWER, a satellite-model estimate (`npm run import:climate`) |
+| Rainy days | `rainy_days` | No source found yet |
 | Registered voters | `registered_voters` | COMELEC |
 | Public places: government offices, hospitals, health centres, schools, places of worship, markets, stations and terminals, parks | `osm_government_offices`, `osm_hospitals`, `osm_health_centres`, `osm_schools`, `osm_places_of_worship`, `osm_markets`, `osm_stations_terminals`, `osm_parks` | OpenStreetMap |
-| Elevation (lowest, average, highest) and number of rivers | `elevation_lowest_m`, `elevation_average_m`, `elevation_highest_m`, `river_count` | No source chosen yet. Pick a published one and record it in `sources.csv` |
+| Elevation (lowest, average, highest) | `elevation_lowest_m`, `elevation_average_m`, `elevation_highest_m` | In: Copernicus DEM (`npm run import:elevation`) |
+| Number of rivers | `river_count` | No source chosen yet. Pick a published one and record it in `sources.csv` |
 
 Elected leaders are not in the list above: they are kept in `data/officials.csv` (see "Elected leaders (data/officials.csv)" above). For anything else you want to add, first add a row for it to `indicators.csv` (and a matching term in `glossary.csv` if needed), then enter its values.
 

@@ -9,9 +9,9 @@ import SourceNote from "../../components/SourceNote.astro";
 import { barangayRow, barangaysOf, censusOf, shareOfTown } from "../../lib/barangays";
 import LeadersTable from "../../components/LeadersTable.astro";
 import LeadersNote from "../../components/LeadersNote.astro";
-import { defaultDir, loadData } from "../../lib/data";
+import { defaultDir, formatParts, latest, loadData } from "../../lib/data";
 import { loadLeadersOrEmpty } from "../../lib/officials";
-import { TOWN, VITAL } from "../../config/shown";
+import { ELEVATION_INDICATORS, TOWN, VITAL } from "../../config/shown";
 
 export function getStaticPaths() {
   return loadData()
@@ -35,6 +35,8 @@ const rows = barangays.map((b) => {
     share: share && share.year === census?.year ? share.percent.toFixed(1) : null,
   };
 });
+const elevations = ELEVATION_INDICATORS.map((id) => latest(data, town as string, id));
+const elevation = elevations.every((p) => p !== undefined) ? elevations[0] : undefined;
 const columns = [
   { key: "name", label: "Barangay", hrefKey: "href" },
   { key: "population", label: "Population", numeric: true },
@@ -98,6 +100,33 @@ const columns = [
       <KeyFigure label="Land area" place={town as string} indicator={TOWN.area} data={data} />
       <KeyFigure label="People per square kilometre" place={town as string} indicator={TOWN.density} data={data} />
     </div>
+  </section>
+
+  <section aria-labelledby="elevation-heading">
+    <h2 id="elevation-heading">Height above sea level</h2>
+    {
+      elevation ? (
+        <>
+          <DataTable
+            caption={`Height above sea level in ${name}`}
+            columns={[
+              { key: "lowest", label: "Lowest (m)", numeric: true },
+              { key: "average", label: "Average (m)", numeric: true },
+              { key: "highest", label: "Highest (m)", numeric: true },
+            ]}
+            rows={[
+              Object.fromEntries(
+                ["lowest", "average", "highest"].map((key, i) => [key, formatParts(elevations[i]!.value, ELEVATION_INDICATORS[i], data).number]),
+              ),
+            ]}
+          />
+          <p>From a satellite elevation model and this site's simplified town boundary, so values near the edge can differ a little from the government's own maps.</p>
+          <SourceNote source={elevation.source} year={elevation.year} licence={elevation.licence} data={data} />
+        </>
+      ) : (
+        <PendingNotice />
+      )
+    }
   </section>
 
   <section aria-labelledby="vital-heading">

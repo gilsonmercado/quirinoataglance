@@ -305,6 +305,7 @@ describe("section headings are unchanged by the page banner", () => {
         "Census history",
         "Share of Quirino",
         "Land and density",
+        "Height above sea level",
         "Births and deaths",
         "Local government",
       ]);

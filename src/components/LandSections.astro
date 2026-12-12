@@ -1,0 +1,98 @@
+---
+// The body of the Land and climate page (/data-bank/environmental). Which indicators it shows is set in config/shown.ts.
+import KeyFigure from "./KeyFigure.astro";
+import ChartWithTable from "./ChartWithTable.astro";
+import DataTable from "./DataTable.astro";
+import HazardsBox from "./HazardsBox.astro";
+import PendingNotice from "./PendingNotice.astro";
+import SourceNote from "./SourceNote.astro";
+import { ELEVATION_INDICATORS, LAND, LAND_PENDING, RAIN_MONTHS, TEMP_MONTHS } from "../config/shown";
+import { formatParts, latest, loadData, provinceOf, type Dataset } from "../lib/data";
+
+interface Props {
+  data?: Dataset;
+}
+const { data = loadData() } = Astro.props;
+const place = provinceOf(data).id;
+
+// The elevation table: the towns in name order, then the province. Cells show the bare number; the headings give the unit.
+const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
+const elevationRows = [...towns, provinceOf(data)].map((p) => ({
+  place: p.name,
+  ...Object.fromEntries(
+    ELEVATION_INDICATORS.map((id) => [id, formatParts(latest(data, p.id, id)?.value ?? null, id, data).number]),
+  ),
+}));
+const elevation = latest(data, place, LAND.elevationAverage);
+const pending = LAND_PENDING.map((id) => data.indicators.find((i) => i.id === id)).filter((i) => i !== undefined);
+---
+
+<section aria-labelledby="figures-heading">
+  <h2 id="figures-heading">Key figures</h2>
+  <div class="figures">
+    <KeyFigure label="Rain in a year (estimate)" place={place} indicator={LAND.rainfall} data={data} />
+    <KeyFigure label="Average temperature (estimate)" place={place} indicator={LAND.temperature} data={data} />
+    <KeyFigure label="Average height above sea level" place={place} indicator={LAND.elevationAverage} data={data} />
+    <KeyFigure label="Land area" place={place} indicator={LAND.area} data={data} />
+  </div>
+</section>
+
+<section aria-labelledby="climate-heading">
+  <h2 id="climate-heading">Rain and temperature through the year</h2>
+  <p>
+    These are satellite-model estimates for one point near the middle of the province, not weather-station readings.
+    They show the usual pattern, so the lowlands and the mountains cannot be told apart.
+  </p>
+  <ChartWithTable
+    title="Rain and temperature by month"
+    kind="bar"
+    place={place}
+    monthly={[
+      { label: "Rain", ids: RAIN_MONTHS },
+      { label: "Temperature", ids: TEMP_MONTHS, chart: false },
+    ]}
+    plainNumbers
+    data={data}
+  />
+</section>
+
+<section aria-labelledby="elevation-heading">
+  <h2 id="elevation-heading">Height above sea level</h2>
+  <p>
+    Heights come from a 30 metre satellite elevation model, worked out with this site's simplified town boundaries.
+    Near a boundary they can differ a little from the government's own maps.
+  </p>
+  {
+    elevation ? (
+      <>
+        <DataTable
+          caption="Lowest, average and highest height above sea level, by town"
+          columns={[
+            { key: "place", label: "Place" },
+            { key: LAND.elevationLowest, label: "Lowest (m)", numeric: true },
+            { key: LAND.elevationAverage, label: "Average (m)", numeric: true },
+            { key: LAND.elevationHighest, label: "Highest (m)", numeric: true },
+          ]}
+          rows={elevationRows}
+        />
+        <SourceNote source={elevation.source} year={elevation.year} licence={elevation.licence} data={data} />
+      </>
+    ) : (
+      <PendingNotice />
+    )
+  }
+</section>
+
+<HazardsBox />
+
+<section aria-labelledby="pending-heading">
+  <h2 id="pending-heading">Not yet available</h2>
+  {
+    pending.map((ind) => (
+      <>
+        <h3>{ind.label}</h3>
+        <PendingNotice />
+      </>
+    ))
+  }
+</section>

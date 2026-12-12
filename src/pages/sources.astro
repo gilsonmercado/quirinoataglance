@@ -22,7 +22,7 @@ const software = [
 
 <Base title="Sources">
   <PageBanner title="Sources" lede="Where the data on this site comes from, with each source's licence." />
-  <p class="checked">Figures last checked on {lastChecked}</p>
+  <p class="sources-checked">Figures last checked on {lastChecked}</p>
 
   <section aria-labelledby="sources-heading">
     <h2 id="sources-heading">Data sources</h2>
@@ -87,8 +87,9 @@ const software = [
   </section>
 </Base>
 
-<style>
-  .checked {
+<style is:global>
+  /* Global, so the page does not carry a scope class on every element (page-weight budget). */
+  .sources-checked {
     margin: var(--space-3) 0 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);

@@ -14,7 +14,7 @@ const CACHE = ".cache/dem";
 const BASE = "https://copernicus-dem-30m.s3.amazonaws.com";
 const PAGE = "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM";
 const LICENCE =
-  "Free licence under the Copernicus DEM terms; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved";
+  "Free under the Copernicus DEM terms; Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the EU and ESA; all rights reserved";
 const TOWNS = ["aglipay", "cabarroguis", "diffun", "maddela", "nagtipunan", "saguday"];
 // Mosaic covering the municipal bounding box (lon 121.28-122.06, lat 15.93-16.64) on the tiles' 1/3600 degree grid.
 const PIXEL = 1 / 3600;
@@ -114,7 +114,7 @@ async function main() {
 
   const source: Row = {
     id: SRC_ELEVATION,
-    name: "Copernicus DEM GLO-30, a 30 metre satellite elevation model, summarised for each town by this site using its own simplified municipal boundaries, so values near the edges can differ a little from the government's own",
+    name: "Copernicus DEM GLO-30, a 30 metre satellite elevation model, summarised with this site's simplified town boundaries",
     url: PAGE,
     licence: LICENCE,
     short_name: "Copernicus DEM",

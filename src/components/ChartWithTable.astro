@@ -1,5 +1,5 @@
 ---
-import { formatParts, formatValue, loadData, series, sourceGroups, type Dataset } from "../lib/data";
+import { formatParts, formatValue, latest, loadData, series, sourceGroups, type Dataset } from "../lib/data";
 import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
 import SourceNote from "./SourceNote.astro";
@@ -8,42 +8,62 @@ interface Props {
   title: string;
   kind: "line" | "bar";
   place: string;
-  indicators: string[];
+  indicators?: string[];
   data?: Dataset;
   // Table only: list the newest year first. The chart always runs from oldest to newest.
   newestFirst?: boolean;
   // Table only: cells show the bare number and the unit moves to the column heading, so narrow screens fit more columns.
   plainNumbers?: boolean;
+  // Opt in to a table and chart by month (January to December) instead of by year. Each entry is one column
+  // and lists its twelve indicator ids, January first; `indicators` is then ignored. A column with
+  // chart: false is in the table only.
+  monthly?: { label: string; ids: string[]; chart?: boolean }[];
 }
-const { title, kind, place, indicators, data = loadData(), newestFirst = false, plainNumbers = false } = Astro.props;
+const { title, kind, place, indicators = [], data = loadData(), newestFirst = false, plainNumbers = false, monthly } = Astro.props;
 
-const all = indicators.map((id) => ({
-  id,
-  label: data.indicators.find((i) => i.id === id)?.label ?? id,
-  unit: data.indicators.find((i) => i.id === id)?.unit ?? "",
-  points: series(data, place, id),
-}));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const meta = (id: string) => data.indicators.find((i) => i.id === id);
+// A monthly column is twelve indicators: its points are numbered 1 to 12 (the month) and keep their observation year for the source note.
+const all = monthly
+  ? monthly.map((m) => ({
+      id: m.ids[0],
+      label: m.label,
+      unit: meta(m.ids[0])?.unit ?? "",
+      plot: m.chart !== false,
+      points: m.ids.flatMap((id, i) => {
+        const p = latest(data, place, id);
+        return p ? [{ ...p, year: i + 1, observed: p.year }] : [];
+      }),
+    }))
+  : indicators.map((id) => ({
+      id,
+      label: meta(id)?.label ?? id,
+      unit: meta(id)?.unit ?? "",
+      plot: true,
+      points: series(data, place, id).map((p) => ({ ...p, observed: p.year })),
+    }));
 const years = [...new Set(all.flatMap((s) => s.points.map((p) => p.year)))].sort((a, b) => a - b);
 const valueAt = (s: (typeof all)[number], y: number) => s.points.find((p) => p.year === y)?.value ?? null;
 
+const rowLabel = (y: number) => (monthly ? MONTHS[y - 1] : y);
 const columns = [
-  { key: "year", label: "Year" },
+  { key: "year", label: monthly ? "Month" : "Year" },
   ...all.map((s) => ({ key: s.id, label: plainNumbers && s.unit ? `${s.label} (${s.unit})` : s.label, numeric: true })),
 ];
 const rows = (newestFirst ? [...years].reverse() : years).map((y) => ({
-  year: y,
+  year: rowLabel(y),
   ...Object.fromEntries(all.map((s) => [s.id, plainNumbers ? formatParts(valueAt(s, y), s.id, data).number : formatValue(valueAt(s, y), s.id, data)])),
 }));
 
 // Every year in the table is on the chart axis. A pending year stays as a gap (null), never joined over.
-const hasValues = all.some((s) => s.points.some((p) => p.value !== null));
+const hasValues = all.some((s) => s.plot) && all.filter((s) => s.plot).some((s) => s.points.some((p) => p.value !== null));
 const spec = {
   kind,
-  labels: years.map(String),
-  datasets: all.map((s) => ({ label: s.label, data: years.map((y) => valueAt(s, y)) })),
+  labels: years.map((y) => String(rowLabel(y))),
+  datasets: all.filter((s) => s.plot).map((s) => ({ label: s.label, data: years.map((y) => valueAt(s, y)) })),
 };
 // Each year with a value shows its own source, grouped so a shared source is named once with its years.
-const notes = all.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.label, ...g })));
+const notes = all.flatMap((s) => sourceGroups(s.points.map((p) => ({ ...p, year: p.observed }))).map((g) => ({ label: s.label, ...g })));
 ---
 
 <section class="chart-with-table">

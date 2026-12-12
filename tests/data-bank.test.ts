@@ -150,10 +150,11 @@ describe("data bank, fixture build", () => {
     }
   });
 
-  it("plots a two-year series", () => {
+  it("shows the newest annual rainfall as a key figure, with months and other figures pending", () => {
     const doc = page("dist-fixture", "data-bank/environmental");
-    expect(doc.querySelectorAll(".chart")).toHaveLength(1);
+    expect(doc.querySelectorAll(".chart")).toHaveLength(0);
     expect(doc.body.textContent).toContain("2,200 mm");
+    expect(doc.querySelectorAll(".pending").length).toBeGreaterThan(0);
   });
 
   it("index counts indicators from the data", () => {
@@ -193,10 +194,11 @@ describe("section headings are unchanged by the page banner", () => {
       expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent), path).toEqual(sections);
     };
     check("data-bank", ["Categories"]);
-    for (const c of CATEGORIES.filter((c) => c !== "economic" && c !== "social")) check(`data-bank/${c}`, ["Indicators"]);
+    for (const c of CATEGORIES.filter((c) => c !== "economic" && c !== "social" && c !== "environmental")) check(`data-bank/${c}`, ["Indicators"]);
     // The population sections keep their place; Births and deaths follows them.
     check("data-bank/social", ["Indicators", "Births and deaths"]);
     check("data-bank/economic", ECONOMY_HEADINGS);
+    check("data-bank/environmental", ["Key figures", "Rain and temperature through the year", "Height above sea level", "Know your hazards", "Not yet available"]);
   });
 });
 
