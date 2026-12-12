@@ -81,3 +81,8 @@ export const HOME_TILES: TileSpec[] = [
     ],
   },
 ];
+
+// Monthly climate figures (January first) and every climate indicator the Land and climate page shows.
+export const RAIN_MONTHS: string[] = Array.from({ length: 12 }, (_, i) => `rainfall_m${String(i + 1).padStart(2, "0")}_mm`);
+export const TEMP_MONTHS: string[] = Array.from({ length: 12 }, (_, i) => `temperature_m${String(i + 1).padStart(2, "0")}_c`);
+export const CLIMATE_INDICATORS: string[] = [...RAIN_MONTHS, ...TEMP_MONTHS, "rainfall_annual_mm", "temperature_mean_c"];

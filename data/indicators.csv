@@ -61,3 +61,27 @@ births_registered,social,Registered births,persons,0,registered_birth
 deaths_registered,social,Registered deaths,persons,0,registered_death
 infant_deaths_registered,social,Registered infant deaths,persons,0,infant_death
 maternal_deaths_registered,social,Registered maternal deaths,persons,0,maternal_death
+rainfall_m01_mm,environmental,Rainfall in January,mm,0,rainfall
+temperature_m01_c,environmental,Mean temperature in January,°C,1,mean_temperature
+rainfall_m02_mm,environmental,Rainfall in February,mm,0,rainfall
+temperature_m02_c,environmental,Mean temperature in February,°C,1,mean_temperature
+rainfall_m03_mm,environmental,Rainfall in March,mm,0,rainfall
+temperature_m03_c,environmental,Mean temperature in March,°C,1,mean_temperature
+rainfall_m04_mm,environmental,Rainfall in April,mm,0,rainfall
+temperature_m04_c,environmental,Mean temperature in April,°C,1,mean_temperature
+rainfall_m05_mm,environmental,Rainfall in May,mm,0,rainfall
+temperature_m05_c,environmental,Mean temperature in May,°C,1,mean_temperature
+rainfall_m06_mm,environmental,Rainfall in June,mm,0,rainfall
+temperature_m06_c,environmental,Mean temperature in June,°C,1,mean_temperature
+rainfall_m07_mm,environmental,Rainfall in July,mm,0,rainfall
+temperature_m07_c,environmental,Mean temperature in July,°C,1,mean_temperature
+rainfall_m08_mm,environmental,Rainfall in August,mm,0,rainfall
+temperature_m08_c,environmental,Mean temperature in August,°C,1,mean_temperature
+rainfall_m09_mm,environmental,Rainfall in September,mm,0,rainfall
+temperature_m09_c,environmental,Mean temperature in September,°C,1,mean_temperature
+rainfall_m10_mm,environmental,Rainfall in October,mm,0,rainfall
+temperature_m10_c,environmental,Mean temperature in October,°C,1,mean_temperature
+rainfall_m11_mm,environmental,Rainfall in November,mm,0,rainfall
+temperature_m11_c,environmental,Mean temperature in November,°C,1,mean_temperature
+rainfall_m12_mm,environmental,Rainfall in December,mm,0,rainfall
+temperature_m12_c,environmental,Mean temperature in December,°C,1,mean_temperature

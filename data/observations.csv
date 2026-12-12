@@ -500,3 +500,29 @@ nagtipunan,maternal_deaths_registered,2024,0,psa-openstat-deaths,No licence stat
 saguday,deaths_registered,2024,112,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
 saguday,infant_deaths_registered,2024,2,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
 saguday,maternal_deaths_registered,2024,0,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
+quirino,rainfall_m01_mm,2025,135,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m02_mm,2025,117,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m03_mm,2025,129,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m04_mm,2025,105,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m05_mm,2025,227,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m06_mm,2025,238,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m07_mm,2025,335,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m08_mm,2025,320,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m09_mm,2025,291,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m10_mm,2025,349,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m11_mm,2025,383,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m12_mm,2025,364,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m01_c,2025,21.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m02_c,2025,22.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m03_c,2025,24.09,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m04_c,2025,25.99,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m05_c,2025,26.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m06_c,2025,26.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m07_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m08_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m09_c,2025,25.94,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m10_c,2025,24.89,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m11_c,2025,24.21,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m12_c,2025,22.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_annual_mm,2025,2993,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_mean_c,2025,24.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
