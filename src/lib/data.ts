@@ -1,7 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "csv-parse/sync";
-import { isFreeLicence, type ImageCredit } from "./images";
+import { checkImages, type ImageCredit } from "./images";
 import { checkHistory, loadHistory } from "./history";
 import { checkLeaders, loadLeaders } from "./officials";
 
@@ -310,17 +310,13 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
     const where = `images.csv row ${i + 1} (${img.file || "no file"})`;
     if (!img.file) errors.push(`${where}: file is empty`);
     else if (/[/\\]|\.\./.test(img.file)) errors.push(`${where}: file must be a plain file name (no "/", "\\" or ".."): ${img.file}`);
-    else if (!existsSync(join(photosDir, img.file))) errors.push(`${where}: file not found in ${photosDir}`);
-    for (const f of ["author", "licence", "licence_url", "source_url"] as const) {
-      if (!img[f]) errors.push(`${where}: ${f} is empty`);
-    }
-    if (img.licence && !isFreeLicence(img.licence)) {
-      errors.push(`${where}: licence "${img.licence}" is not free (CC BY, CC BY-SA, CC0 or Public domain only)`);
-    }
     for (const f of ["licence_url", "source_url"] as const) {
-      if (img[f] && !HTTP_RE.test(img[f])) errors.push(`${where}: ${f} must start with http:// or https://`);
+      if (!img[f]) errors.push(`${where}: ${f} is empty`);
+      else if (!HTTP_RE.test(img[f])) errors.push(`${where}: ${f} must start with http:// or https://`);
     }
   });
+  // File present, free licence, author, alt and unique ids.
+  errors.push(...checkImages(ds.images, existsSync(photosDir) ? readdirSync(photosDir) : []));
   // officials.csv is checked when present; only the real data folder must have it (fixture folders skip it).
   if (!existsSync(join(dir, "officials.csv"))) {
     if (resolve(dir) === resolve(realDir)) {

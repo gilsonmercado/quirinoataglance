@@ -1,0 +1,54 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageCredit } from "../lib/images";
+import PhotoCredit from "./PhotoCredit.astro";
+
+interface Props {
+  image: ImageCredit;
+  sizes: string;
+  loading?: "lazy" | "eager";
+  class?: string;
+}
+const { image, sizes, loading = "lazy", class: className } = Astro.props;
+
+// The photo file named in data/images.csv is looked up among src/assets/photos; no path is written here.
+const photos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
+const photo = Object.entries(photos).find(([path]) => path.split("/").pop() === image.file)?.[1].default;
+---
+
+{
+  photo && (
+    <figure class:list={["photo", className]}>
+      <Picture
+        src={photo}
+        alt={image.alt}
+        width={1600}
+        height={Math.round((1600 * photo.height) / photo.width)}
+        widths={[480, 960, 1600]}
+        sizes={sizes}
+        formats={["avif", "webp"]}
+        fallbackFormat="jpg"
+        quality={50}
+        loading={loading}
+        decoding="async"
+      />
+      <figcaption><PhotoCredit image={image} /></figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .photo {
+    margin: 0;
+  }
+  .photo :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-md);
+  }
+  .photo :global(.photo-credit) {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+  }
+</style>

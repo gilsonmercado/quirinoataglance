@@ -267,6 +267,16 @@ To list the photos in a Commons category: `npx tsx scripts/fetch-commons-image.t
 
 Only if you took it or have written permission to publish it under one of the licences above. Copy the file (`.jpg`, `.jpeg`, `.png` or `.webp`) into `src/assets/photos/`, change the `hero` row by hand (every required column, including a web page for the licence and one for the source), then do steps 5 to 7.
 
+### Add a photo other than the home page one
+
+Other photos (for example on a town page) are extra rows in `data/images.csv`, with the same columns and the same licence rules as above. Rules the checks enforce (`npm run check:data`):
+
+- Every row's file must exist in `src/assets/photos/`, the licence must be free, and the author must be filled in.
+- Each `id` is used once. Only `hero` may have an empty `alt`; every other photo needs a short description.
+- Use an id that says where the photo goes, such as `town-cabarroguis` (a photo for that town's page).
+- The site makes three sizes (480, 960 and 1600 pixels wide) and the launch test refuses a photo if any size is over 200 KB or the 480 pixel one is over 60 KB; every photo below the top of the page loads lazily, with its width and height set.
+- Do not use a photo whose main subject is a person or a child.
+
 ### Where the credit appears
 
 You do not write the credit anywhere else. The site builds it from the row, for example "Photo: Quirino 1 by Richardsmarcelo, CC BY-SA 4.0, via Wikimedia Commons":
