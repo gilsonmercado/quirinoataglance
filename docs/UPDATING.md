@@ -137,6 +137,25 @@ It stops with an error, and writes nothing, if there are not exactly 132 baranga
 
 **Licence concern:** the OpenSTAT portal states no licence. The source links point to the OpenSTAT home page, https://openstat.psa.gov.ph/ (the table pages could not be opened with curl, which gets HTTP 403, so no deeper readable page was verified), and each census source name gives the table title. The three economy source names do not: to trace one of those figures to its PSA table, look up the table's path in the `T_ECONOMY` list in `scripts/import-openstat.ts`, and the title the import expects it to have in the `TABLE_META` list in `scripts/openstat-economy.ts`. Rows carry the text "No licence stated by PSA; attributed to PSA". Check PSA's terms of use and change the licence text in `scripts/import-openstat.ts` if they say otherwise. (The descriptions of the three economy sources are in `scripts/openstat-economy.ts`.)
 
+## Elected leaders (data/officials.csv)
+
+The Government page and the "Local government" section of each town page list the elected leaders. They come from one file, `data/officials.csv`, with one row per person.
+
+| Column | What to put |
+| --- | --- |
+| `place` | `quirino` for the province, or the town id: `aglipay`, `cabarroguis`, `diffun`, `maddela`, `nagtipunan`, `saguday` |
+| `office` | For `quirino`: `governor`, `vice-governor` or `representative`. For a town: `mayor` or `vice-mayor`. No other words are allowed. |
+| `name` | The person's name, as published. Put it in quotes if it has a comma, for example `"Peña, Jr."`. |
+| `party` | The party, such as `PFP`. May be left empty; the site then shows only the name. |
+| `source` | The `id` of a row in `sources.csv` |
+| `as_of` | The date of the results, written YYYY-MM-DD |
+
+**After an election:** change the rows (the name, party, source and `as_of` of each person who changed), keeping one row for each place and office. If the new names come from a new source, first add it to `sources.csv` (see above) and put its `id` in the `source` column. Update `as_of` to the date of the new results. The page shows the source name, the `as_of` date and the licence under the names. The note on the pages ("Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check with the town hall.") is written in `src/components/LeadersNote.astro`; change it there when the election or the kind of results changes. On the site, call them "elected leaders" and the numbers "early election results".
+
+`npm run check:data` stops, and the build with it, when: the file is missing; a `place` or `source` is not in `places.csv` or `sources.csv`; an `office` is not allowed for that place; a name or `as_of` is empty; `as_of` is not a real date written YYYY-MM-DD; the same place and office appears twice; or a town has no mayor or vice mayor, or the province has no governor or vice governor. The representative and the party may be missing. Then run `npm run build` and look at /government/.
+
+Local government income, expenditure and income class, and the number of registered voters, stay "Data pending": no money, income class or voter figures are on these pages, and there are no votes or percentages.
+
 ## Barangays
 
 ### Where they show

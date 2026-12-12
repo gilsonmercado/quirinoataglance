@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 
@@ -24,6 +24,11 @@ export function loadLeaders(dir: string): Leader[] {
   } catch (e) {
     throw new Error(`officials.csv: ${(e as Error).message}`);
   }
+}
+
+// For pages: a data folder without officials.csv simply has no leaders yet.
+export function loadLeadersOrEmpty(dir: string): Leader[] {
+  return existsSync(join(dir, "officials.csv")) ? loadLeaders(dir) : [];
 }
 
 export function leaderOf(leaders: Leader[], place: string, office: string): Leader | undefined {

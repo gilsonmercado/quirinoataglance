@@ -1,0 +1,54 @@
+---
+// Elected leaders of one place as a table: Office, Name, Party. A missing leader shows "Data pending".
+import DataTable from "./DataTable.astro";
+import { leaderOf, type Leader } from "../lib/officials";
+
+interface Props {
+  caption: string;
+  leaders: Leader[];
+  place: string;
+  offices: { id: string; label: string }[];
+}
+const { caption, leaders, place, offices } = Astro.props;
+const rows = offices.map((o) => {
+  const l = leaderOf(leaders, place, o.id);
+  return { office: o.label, name: l?.name ?? null, party: l?.party ?? null };
+});
+---
+
+<div class="leaders">
+  <DataTable
+    caption={caption}
+    columns={[
+      { key: "office", label: "Office" },
+      { key: "name", label: "Name" },
+      { key: "party", label: "Party" },
+    ]}
+    rows={rows}
+  />
+</div>
+
+<style is:global>
+  /* Names wrap between words, with tighter side padding, so on a phone every column stays on screen instead of
+     scrolling out of sight. Used by the Government page and the town pages; DataTable supplies the rest. */
+  .leaders .table-block th,
+  .leaders .table-block td {
+    white-space: normal;
+    padding-inline: var(--space-2);
+  }
+  .leaders .table-block th:has(> button) {
+    padding: 0;
+  }
+  .leaders .table-block button,
+  .leaders .table-block th:last-child button {
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+  }
+  /* Seven rows at most: no inner scrolling, so no name is ever below the fold of the box. */
+  .leaders .table-block .table-wrap {
+    max-block-size: none;
+  }
+  .leaders .table-block tbody th:first-child {
+    white-space: nowrap;
+  }
+</style>

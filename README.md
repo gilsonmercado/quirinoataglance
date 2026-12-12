@@ -23,7 +23,11 @@ of guessing.
   or growth, and a barangay map that shows one town at a time, coloured by
   population. The shapes are a guide, not legal boundaries.
 - **Towns** – one page for each of Aglipay, Cabarroguis, Diffun, Maddela,
-  Nagtipunan and Saguday, with a table of its barangays.
+  Nagtipunan and Saguday, with a table of its barangays and its elected
+  mayor and vice mayor.
+- **Government** – the elected governor, vice governor and representative, and
+  the mayor and vice mayor of each town, from early 2025 election results
+  (`data/officials.csv`). Local government money is still pending.
 - **Barangays** – one page for each of the 132 barangays, with its population,
   households and where it is.
 - **Plans & Reports**, **Glossary**, **Sources**, **About**, **Contact**, and
@@ -90,7 +94,8 @@ npm run preview    # serve the built site
 ## Updating the data
 
 Read [docs/UPDATING.md](docs/UPDATING.md). It explains the data files, how to
-add a figure, how to re-run the import, and what is still missing.
+add a figure, how to change the elected leaders after an election, how to
+re-run the import, and what is still missing.
 
 ## Data and credits
 

@@ -7,7 +7,10 @@ import DataTable from "../../components/DataTable.astro";
 import PendingNotice from "../../components/PendingNotice.astro";
 import SourceNote from "../../components/SourceNote.astro";
 import { barangayRow, barangaysOf, censusOf, shareOfTown } from "../../lib/barangays";
-import { loadData } from "../../lib/data";
+import LeadersTable from "../../components/LeadersTable.astro";
+import LeadersNote from "../../components/LeadersNote.astro";
+import { defaultDir, loadData } from "../../lib/data";
+import { loadLeadersOrEmpty } from "../../lib/officials";
 import { TOWN, VITAL } from "../../config/shown";
 
 export function getStaticPaths() {
@@ -19,6 +22,7 @@ export function getStaticPaths() {
 const { town } = Astro.params;
 const { name } = Astro.props;
 const data = loadData();
+const leaders = loadLeadersOrEmpty(defaultDir()).filter((l) => l.place === town);
 const province = data.places.find((p) => p.type === "province")?.name ?? "the province";
 
 const barangays = barangaysOf(data, town as string);
@@ -103,6 +107,28 @@ const columns = [
       <KeyFigure label="Deaths" place={town as string} indicator={VITAL.deaths} data={data} />
     </div>
     <p>Registered births and deaths; the latest year can still rise as late registrations come in.</p>
+  </section>
+
+  <section aria-labelledby="leaders-heading">
+    <h2 id="leaders-heading">Local government</h2>
+    {
+      leaders.length > 0 ? (
+        <>
+          <LeadersTable
+            caption={`Elected leaders of ${name}`}
+            leaders={leaders}
+            place={town as string}
+            offices={[
+              { id: "mayor", label: "Mayor" },
+              { id: "vice-mayor", label: "Vice mayor" },
+            ]}
+          />
+          <LeadersNote leaders={leaders} data={data} />
+        </>
+      ) : (
+        <PendingNotice />
+      )
+    }
   </section>
 </Base>
 

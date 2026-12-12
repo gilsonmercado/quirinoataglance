@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { site } from "../src/config/site";
+import { buildNav, flatLinks } from "../src/lib/nav";
+import { loadData } from "../src/lib/data";
+import { leaderOf, loadLeaders, loadLeadersOrEmpty } from "../src/lib/officials";
+
+const NOTE =
+  "Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check with the town hall.";
+const page = (dist: string, path: string) =>
+  new JSDOM(readFileSync(`${dist}/${path}/index.html`, "utf8")).window.document;
+const text = (d: Document) => d.body.textContent!.replace(/\s+/g, " ");
+const data = loadData("data");
+const leaders = loadLeaders("data");
+const towns = data.places.filter((p) => p.type === "municipality");
+const shown = (l: { name: string; party: string } | undefined) => (l ? (l.party ? `${l.name} (${l.party})` : l.name) : "");
+
+describe("loadLeadersOrEmpty", () => {
+  it("returns no leaders when the file is missing", () => {
+    expect(loadLeadersOrEmpty("tests/fixtures/valid")).toEqual([]);
+    expect(loadLeadersOrEmpty("data")).toHaveLength(15);
+  });
+});
+
+describe("/government/ (real data)", () => {
+  const d = page("dist", "government");
+  it("has the four h2 in order under one h1", () => {
+    expect(d.querySelectorAll("h1")).toHaveLength(1);
+    expect(d.querySelector("h1")?.textContent).toBe("Government");
+    expect([...d.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      "Province",
+      "Towns",
+      "About these names",
+      "Local government money",
+    ]);
+    expect(d.querySelector(".page-banner .intro")?.textContent).toBe("Who leads the province and its six towns.");
+  });
+  it("province table lists the three offices with names from the data", () => {
+    const t = d.querySelectorAll("table")[0];
+    expect([...t.querySelectorAll("thead th")].map((h) => h.textContent!.trim())).toEqual(["Office", "Name", "Party"]);
+    const rows = [...t.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent!.trim()));
+    expect(rows).toEqual(
+      [["Governor", "governor"], ["Vice governor", "vice-governor"], ["Representative", "representative"]].map(([o, k]) => {
+        const l = leaderOf(leaders, "quirino", k)!;
+        return [o, l.name, l.party];
+      }),
+    );
+    expect(rows.map((r) => r[1])).toEqual(["Dakila Cua", "Jojo Vaquilar", "Midy Cua"]);
+  });
+  it("towns table has six rows in town-name order with mayors from the data", () => {
+    const t = d.querySelectorAll("table")[1];
+    expect(t.hasAttribute("data-sortable")).toBe(true);
+    expect([...t.querySelectorAll("thead th")].map((h) => h.textContent!.trim())).toEqual(["Town", "Mayor", "Vice mayor"]);
+    const rows = [...t.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent!.trim()));
+    const sorted = [...towns].sort((a, b) => a.name.localeCompare(b.name));
+    expect(rows).toEqual(
+      sorted.map((p) => [p.name, shown(leaderOf(leaders, p.id, "mayor")), shown(leaderOf(leaders, p.id, "vice-mayor"))]),
+    );
+    expect(rows).toHaveLength(6);
+  });
+  it("has the note verbatim and the source credit", () => {
+    const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "About these names")!;
+    expect(section.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
+    const src = data.sources.find((s) => s.id === leaders[0].source)!;
+    const credit = section.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ");
+    expect(credit).toContain(src.name);
+    expect(credit).toContain(leaders[0].as_of);
+    expect(credit).toContain(src.licence);
+  });
+  it("lists the three local government money items as pending", () => {
+    const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "Local government money")!;
+    expect(section.querySelectorAll(".pending")).toHaveLength(3);
+    expect(section.querySelectorAll("h3")).toHaveLength(3);
+  });
+  it("never uses the letters 'official' in text, title or description", () => {
+    expect(text(d)).not.toMatch(/official/i);
+    expect(d.title).not.toMatch(/official/i);
+    expect(d.querySelector('meta[name="description"]')?.getAttribute("content")).not.toMatch(/official/i);
+  });
+});
+
+describe("town pages", () => {
+  for (const t of towns) {
+    it(`${t.name} shows its mayor, vice mayor and the note`, () => {
+      const d = page("dist", `towns/${t.id}`);
+      const h2s = [...d.querySelectorAll("h2")].map((h) => h.textContent);
+      expect(h2s[h2s.length - 1]).toBe("Local government");
+      const s = [...d.querySelectorAll("section")].find((x) => x.querySelector("h2")?.textContent === "Local government")!;
+      const rows = [...s.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent!.trim()));
+      const m = leaderOf(leaders, t.id, "mayor")!;
+      const v = leaderOf(leaders, t.id, "vice-mayor")!;
+      expect(rows).toEqual([["Mayor", m.name, m.party], ["Vice mayor", v.name, v.party]]);
+      expect(s.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
+      expect(s.querySelector(".source-note")).not.toBeNull();
+      expect(text(d)).not.toMatch(/official/i);
+    });
+  }
+});
+
+describe("menu", () => {
+  it("links to the Government page, and the page exists", () => {
+    const nav = buildNav(site.nav, data);
+    expect(flatLinks(nav).find((l) => l.href === "/government")?.label).toBe("Elected leaders");
+    expect(existsSync("dist/government/index.html")).toBe(true);
+    expect(page("dist", "government").querySelector('header nav a[href="/government"]')).not.toBeNull();
+    for (const l of flatLinks(nav)) expect(l.label + (site.name)).not.toMatch(/official/i);
+  });
+});
+
+describe("Data Bank Government page", () => {
+  it("links to the Government page", () => {
+    expect(page("dist", "data-bank/institutional").querySelector('main a[href="/government"]')).not.toBeNull();
+  });
+});
+
+describe("builds without leaders", () => {
+  for (const [name, dist] of [["an empty officials file", "dist-pending"], ["no officials file", "dist-towns"]]) {
+    it(`/government/ shows Data pending, not a crash, with ${name}`, () => {
+      const d = page(dist, "government");
+      expect(d.querySelectorAll("h2")).toHaveLength(4);
+      expect(d.querySelectorAll("table")).toHaveLength(0);
+      expect(d.querySelectorAll(".pending").length).toBeGreaterThanOrEqual(3);
+    });
+    it(`a town page shows Data pending for its leaders with ${name}`, () => {
+      const d = page(dist, "towns/aglipay");
+      const s = [...d.querySelectorAll("section")].find((x) => x.querySelector("h2")?.textContent === "Local government")!;
+      expect(s.querySelector(".pending")).not.toBeNull();
+      expect(s.querySelector("table")).toBeNull();
+    });
+  }
+});

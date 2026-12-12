@@ -1,0 +1,93 @@
+---
+import Base from "../layouts/Base.astro";
+import PageBanner from "../components/PageBanner.astro";
+import DataTable from "../components/DataTable.astro";
+import LeadersTable from "../components/LeadersTable.astro";
+import LeadersNote from "../components/LeadersNote.astro";
+import PendingNotice from "../components/PendingNotice.astro";
+import { ECONOMY_LOCAL_GOVERNMENT } from "../config/shown";
+import { defaultDir, loadData } from "../lib/data";
+import { leaderOf, loadLeadersOrEmpty } from "../lib/officials";
+
+const data = loadData();
+const leaders = loadLeadersOrEmpty(defaultDir());
+const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
+const province = data.places.find((p) => p.type === "province");
+// Name, with the party in brackets when the file has one.
+const shown = (place: string, office: string) => {
+  const l = leaderOf(leaders, place, office);
+  return l ? (l.party ? `${l.name} (${l.party})` : l.name) : null;
+};
+const rows = towns.map((t) => ({
+  town: t.name,
+  href: `/towns/${t.id}`,
+  mayor: shown(t.id, "mayor"),
+  viceMayor: shown(t.id, "vice-mayor"),
+}));
+const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.find((i) => i.id === id)).filter(
+  (i) => i !== undefined,
+);
+---
+
+<Base title="Government" description="Who leads Quirino province and its six towns, with sources.">
+  <PageBanner title="Government" lede="Who leads the province and its six towns." />
+
+  <section aria-labelledby="province-heading">
+    <h2 id="province-heading">Province</h2>
+    {
+      leaders.length > 0 && province ? (
+        <LeadersTable
+          caption="Leaders of the province"
+          leaders={leaders}
+          place={province.id}
+          offices={[
+            { id: "governor", label: "Governor" },
+            { id: "vice-governor", label: "Vice governor" },
+            { id: "representative", label: "Representative" },
+          ]}
+        />
+      ) : (
+        <PendingNotice />
+      )
+    }
+  </section>
+
+  <section aria-labelledby="towns-heading">
+    <h2 id="towns-heading">Towns</h2>
+    {
+      leaders.length > 0 ? (
+        <div class="leaders">
+        <DataTable
+          caption="Mayors and vice mayors of the towns"
+          sortable
+          columns={[
+            { key: "town", label: "Town", hrefKey: "href" },
+            { key: "mayor", label: "Mayor" },
+            { key: "viceMayor", label: "Vice mayor" },
+          ]}
+          rows={rows}
+        />
+        </div>
+      ) : (
+        <PendingNotice />
+      )
+    }
+  </section>
+
+  <section aria-labelledby="names-heading">
+    <h2 id="names-heading">About these names</h2>
+    {leaders.length > 0 ? <LeadersNote leaders={leaders} data={data} /> : <PendingNotice />}
+  </section>
+
+  <section aria-labelledby="money-heading">
+    <h2 id="money-heading">Local government money</h2>
+    {
+      localGovernment.map((ind) => (
+        <>
+          <h3>{ind.label}</h3>
+          <PendingNotice />
+        </>
+      ))
+    }
+  </section>
+</Base>

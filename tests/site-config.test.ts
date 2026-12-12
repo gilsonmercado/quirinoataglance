@@ -40,12 +40,13 @@ describe("site config", () => {
       expect(items.slice(1).map((i) => i.label)).toEqual(Object.values(categoryInfo).map((c) => c.title));
       expect(items.slice(1).map((i) => i.href)).toEqual(Object.keys(categoryInfo).map((k) => `/data-bank/${k}`));
     });
-    it("Towns group is the overview plus the six municipalities from places.csv", () => {
+    it("Towns group is the overview, the six municipalities from places.csv, then the elected leaders page", () => {
       const items = group("Towns").items;
       expect(items[0]).toEqual({ label: "Towns overview", href: "/towns" });
       const towns = loadData().places.filter((p) => p.type === "municipality");
       expect(towns).toHaveLength(6);
-      expect(items.slice(1)).toEqual(towns.map((t) => ({ label: t.name, href: `/towns/${t.id}` })));
+      expect(items.slice(1, -1)).toEqual(towns.map((t) => ({ label: t.name, href: `/towns/${t.id}` })));
+      expect(items[items.length - 1]).toEqual({ label: "Elected leaders", href: "/government" });
     });
     it("Atlas group is the town map and the barangay map", () => {
       expect(group("Atlas").items).toEqual([

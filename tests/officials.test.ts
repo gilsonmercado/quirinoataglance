@@ -115,3 +115,25 @@ describe("validate() reads officials.csv", () => {
     expect(errs).toMatch(/officials\.csv.*"quirino" has no governor/);
   });
 });
+
+describe("validate() on the real data folder", () => {
+  const make = (withFile: boolean) => {
+    const dir = mkdtempSync(join(tmpdir(), "leaders-real-"));
+    for (const f of ["places", "indicators", "sources", "images", "observations", "glossary", "documents"]) {
+      cpSync(`tests/fixtures/valid/${f}.csv`, join(dir, `${f}.csv`));
+    }
+    cpSync("tests/fixtures/valid/last-checked.txt", join(dir, "last-checked.txt"));
+    if (withFile) writeFileSync(join(dir, "officials.csv"), "place,office,name,party,source,as_of\n");
+    return dir;
+  };
+  it("stops when the file is missing from the folder named as the real one", () => {
+    const dir = make(false);
+    expect(validate(dir, undefined, dir).join("\n")).toMatch(/officials\.csv: file is missing/);
+  });
+  it("passes a fixture folder without the file", () => {
+    expect(validate(make(false))).toEqual([]);
+  });
+  it("the real data folder has the file", () => {
+    expect(validate("data")).toEqual([]);
+  });
+});

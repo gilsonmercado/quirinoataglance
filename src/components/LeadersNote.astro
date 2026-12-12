@@ -1,0 +1,19 @@
+---
+// The note that goes with every elected-leaders table, then one credit per source and date in the file.
+import SourceNote from "./SourceNote.astro";
+import { loadData, type Dataset } from "../lib/data";
+import type { Leader } from "../lib/officials";
+
+interface Props {
+  leaders: Leader[];
+  data?: Dataset;
+}
+const { leaders, data = loadData() } = Astro.props;
+const credits = [...new Map(leaders.map((l) => [`${l.source}|${l.as_of}`, l])).values()];
+---
+
+<p>
+  Elected 12 May 2025. Names come from early election results (15 May 2025), not from a list of those proclaimed. Check
+  with the town hall.
+</p>
+{credits.map((l) => <SourceNote source={l.source} year={l.as_of} data={data} />)}

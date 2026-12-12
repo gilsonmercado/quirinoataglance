@@ -25,6 +25,8 @@ export function buildNav(spec: NavSpec[], data: Dataset): NavItem[] {
         items: [
           { label: "Towns overview", href: "/towns" },
           ...data.places.filter((p) => p.type === "municipality").map((p) => ({ label: p.name, href: `/towns/${p.id}` })),
+          // The header has no room for another top-level link, so the leaders page sits with the towns.
+          { label: "Elected leaders", href: "/government" },
         ],
       };
     }

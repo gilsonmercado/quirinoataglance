@@ -17,4 +17,5 @@ const info = categoryInfo[category as string];
 <Base title={info.title} description={info.text}>
   <PageBanner title={info.title} lede={info.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
   <CategoryList category={category as string} />
+  {category === "institutional" && <p><a href="/government">Who leads the province and its towns</a></p>}
 </Base>
