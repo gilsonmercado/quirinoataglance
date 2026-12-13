@@ -29,4 +29,16 @@ describe("tab bar on built pages", () => {
       expect(page(path).querySelectorAll("nav.tab-bar"), path || "home").toHaveLength(0);
     }
   });
+  it("does not send the tab bar's styles to a category page without the bar", () => {
+    for (const path of ["data-bank/institutional", "data-bank/other"]) {
+      const doc = page(path);
+      const sheets = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => readFileSync(`dist${l.getAttribute("href")}`, "utf8"));
+      const inline = [...doc.querySelectorAll("style")].map((el) => el.textContent);
+      expect([...sheets, ...inline].join(""), path).not.toContain(".tab-bar");
+    }
+  });
+  it("draws the focus ring inside the link, so the scrolling list does not clip it", () => {
+    const src = readFileSync("src/components/TabBar.astro", "utf8");
+    expect(src).toMatch(/\.tab-bar a:focus-visible\s*\{\s*outline-offset:\s*calc\(-1 \* var\(--focus-ring-width\)\);/);
+  });
 });

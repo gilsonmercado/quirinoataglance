@@ -1,14 +1,14 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
-import TabBar from "../../components/TabBar.astro";
 import CategoryList from "../../components/CategoryList.astro";
 import { CATEGORIES } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
 
-// The Economy, People and Land and climate pages have their own files (economic.astro, social.astro, environmental.astro), so their styles are not sent with the other categories.
+// The Economy, People, Land and climate and Infrastructure pages have their own files (economic.astro, social.astro, environmental.astro,
+// infrastructure.astro), so their styles (the tab bar's among them) are not sent with the other categories.
 export function getStaticPaths() {
-  return CATEGORIES.filter((category) => !["economic", "social", "environmental"].includes(category)).map((category) => ({ params: { category } }));
+  return CATEGORIES.filter((category) => !["economic", "social", "environmental", "infrastructure"].includes(category)).map((category) => ({ params: { category } }));
 }
 
 const { category } = Astro.params;
@@ -17,7 +17,6 @@ const info = categoryInfo[category as string];
 
 <Base title={info.title} description={info.text}>
   <PageBanner title={info.title} lede={info.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
-  {category === "infrastructure" && <TabBar current="places" />}
   <CategoryList category={category as string} />
   {category === "institutional" && <p><a href="/government">Who leads the province and its towns</a></p>}
 </Base>

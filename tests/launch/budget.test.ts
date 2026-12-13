@@ -115,6 +115,7 @@ describe("page weight (gzip)", () => {
     expect(tierFor("/government/", '<nav class="tab-bar astro-x" aria-label="Data Bank sections">')).toBe("tabbed");
     expect(TABBED_BUDGET_BYTES).toBe(9216);
     expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);
+    expect(check("/government/", '<nav class="tab-bar">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     expect(HOME_BUDGET_BYTES).toBe(10240);
     expect(check("/", "<p>x</p>", { total: HOME_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(check("/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);

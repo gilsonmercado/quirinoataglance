@@ -16,5 +16,6 @@ const { current } = Astro.props;
   .tab-bar ul { display: flex; gap: var(--space-4); margin: 0 0 var(--space-6); padding: 0; list-style: none; overflow-x: auto; border-bottom: var(--border-width) solid var(--color-border); }
   .tab-bar li { flex: none; }
   .tab-bar a { display: block; padding: var(--space-2) var(--space-1); white-space: nowrap; text-decoration: none; color: var(--color-text); border-bottom: var(--border-width-accent) solid transparent; }
+  .tab-bar a:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
   .tab-bar a[aria-current] { color: var(--color-accent-600); font-weight: var(--weight-semibold); border-bottom-color: var(--color-accent-600); }
 </style>
