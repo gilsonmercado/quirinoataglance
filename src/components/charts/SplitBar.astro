@@ -1,0 +1,37 @@
+---
+interface Part { label: string; value: number; display: string }
+interface Props { parts: Part[]; label: string }
+const { label } = Astro.props;
+const parts = Astro.props.parts.slice(0, 8);
+const total = parts.reduce((s, p) => s + p.value, 0);
+const widths = parts.map((p) => (total > 0 ? (p.value / total) * 100 : 0));
+const w = (n: number) => `${Math.round(widths[n] * 100) / 100}%`;
+---
+
+<div class="split" role="group" aria-label={label}>
+  <div class="bar" aria-hidden="true">
+    {parts.map((_, n) => <span class={`s s${n}`} style={`width:${w(n)}`}></span>)}
+  </div>
+  <ul>
+    {parts.map((p, n) => (
+      <li><span class={`sw s${n}`} aria-hidden="true"></span><span class="lab">{p.label}</span> <span class="val">{p.display}</span></li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .bar { display: flex; height: 1.5rem; overflow: hidden; }
+  .s { display: block; height: 100%; }
+  ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+  li { display: flex; gap: var(--space-2); align-items: center; }
+  .sw { flex: none; width: 1rem; height: 1rem; }
+  .val { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .s0 { background: var(--color-primary-600); }
+  .s1 { background: var(--color-accent-500); }
+  .s2 { background: var(--color-water-500); }
+  .s3 { background: var(--color-gold-500); }
+  .s4 { background: var(--color-neutral-500); }
+  .s5 { background: var(--color-primary-300); }
+  .s6 { background: var(--color-accent-200); }
+  .s7 { background: var(--color-water-300); }
+</style>

@@ -1,0 +1,13 @@
+---
+import { shortLicence, type Source } from "../lib/data";
+interface Props { items: { n: number; source: Source; years?: string }[] }
+const { items } = Astro.props;
+---
+
+<ol class="refs">
+  {items.map(({ n, source, years }) => (
+    <li id={`ref-${n}`} value={n}>
+      <a href={source.url}>{source.name}</a>{years && <>, {years}</>}. Licence: {shortLicence(source.licence)}.
+    </li>
+  ))}
+</ol>

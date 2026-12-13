@@ -1,0 +1,33 @@
+---
+interface Row { band: string; men: number; women: number }
+interface Props { rows: Row[] }
+// Oldest band on top whatever order the rows arrive in (sorted by the band's first number).
+const start = (b: string) => Number(b.match(/\d+/)?.[0] ?? 0);
+const rows = [...Astro.props.rows].sort((a, b) => start(b.band) - start(a.band));
+const max = Math.max(0, ...rows.flatMap((r) => [r.men, r.women]));
+const w = (v: number) => (max > 0 ? `${Math.round((v / max) * 1000) / 10}%` : "0%");
+---
+
+<div class="pyramid" aria-hidden="true">
+  <div class="row head"><span class="side">Men</span><span class="mid"></span><span class="side">Women</span></div>
+  {rows.map((r) => (
+    <div class="row">
+      <span class="side men"><span class="bar" style={`width:${w(r.men)}`}></span></span>
+      <span class="mid">{r.band}</span>
+      <span class="side women"><span class="bar" style={`width:${w(r.women)}`}></span></span>
+    </div>
+  ))}
+</div>
+
+<style>
+  .row { display: grid; grid-template-columns: 1fr 3.5rem 1fr; gap: var(--space-1); align-items: center; }
+  .row.head { font-weight: var(--weight-semibold); }
+  .row.head .side:first-child { text-align: right; }
+  .mid { text-align: center; font-size: var(--text-sm, 0.875rem); font-variant-numeric: tabular-nums; }
+  .side { display: flex; height: 0.9rem; margin: 1px 0; }
+  .head .side { height: auto; }
+  .men { justify-content: flex-end; }
+  .bar { display: block; height: 100%; }
+  .men .bar { background: var(--color-primary-500); }
+  .women .bar { background: var(--color-brand); }
+</style>

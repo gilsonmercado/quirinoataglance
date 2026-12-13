@@ -124,6 +124,7 @@ describe("UI component and graphic contrast (3:1)", () => {
     ["--color-border-control", "--color-surface"],
     ["--color-brand", "--color-bg"],
     ["--color-primary-500", "--color-bg"], // green bars on white (later tasks)
+    ["--color-accent-500", "--color-bg"], // orange bars and swatches on white
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-bg"] as [string, string]),
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-surface-raised"] as [string, string]),
   ];
