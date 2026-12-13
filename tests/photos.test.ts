@@ -5,7 +5,7 @@ import Photo from "../src/components/Photo.astro";
 
 const good: ImageCredit = {
   id: "town-x",
-  file: "hero-river.jpg",
+  file: "quirino-province-museum.jpg",
   title: "A river",
   author: "A. Author",
   licence: "CC BY-SA 4.0",
@@ -13,7 +13,7 @@ const good: ImageCredit = {
   source_url: "https://commons.wikimedia.org/wiki/File:A.jpg",
   alt: "A river between green hills",
 };
-const files = ["hero-river.jpg"];
+const files = ["quirino-province-museum.jpg"];
 
 describe("checkImages", () => {
   it("accepts a valid list, and a hero row with an empty alt", () => {

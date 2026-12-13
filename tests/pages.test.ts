@@ -22,7 +22,7 @@ describe("homepage (built dist/index.html)", () => {
   });
 
   it("shows five key figures, each with a value and source note or the pending notice", () => {
-    const figs = [...doc.querySelectorAll(".key-figure")];
+    const figs = [...doc.querySelectorAll(".overview .stats li")];
     expect(figs).toHaveLength(5);
     for (const f of figs) {
       const pending = f.querySelector(".pending");
@@ -54,7 +54,7 @@ describe("homepage (built dist/index.html)", () => {
 
   it("uses site config text and has no download links", () => {
     expect(doc.querySelector("h1")?.textContent).toBe(site.name);
-    expect(doc.querySelector(".hero")?.textContent).toContain("Open data, maps and facts on Quirino province, in plain words.");
+    expect(doc.querySelector(".home-head")?.textContent).toContain("Open data, maps and facts on Quirino province, in plain words.");
     expect(doc.querySelectorAll("[download]")).toHaveLength(0);
   });
 
@@ -62,25 +62,26 @@ describe("homepage (built dist/index.html)", () => {
     expect(doc.querySelector("h2")?.textContent).toBe("Key figures");
   });
 
-  it("hero is the only h1, with subtitle, Data Bank CTA, photo with srcset and credit", () => {
-    const hero = doc.querySelector("main .hero")!;
-    expect(hero).not.toBeNull();
-    expect(hero.querySelectorAll("h1")).toHaveLength(1);
+  it("has one h1, the subtitle, the Data Bank button, and the photo with its credit beside the figures", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
-    const cta = hero.querySelector('a[href="/data-bank"]')!;
-    expect(cta.textContent?.trim()).toBe("Explore the Data Bank");
-    const img = hero.querySelector("img")!;
-    expect(img).not.toBeNull();
-    const srcset = img.getAttribute("srcset") ?? hero.querySelector("source")?.getAttribute("srcset");
-    expect(srcset).toBeTruthy();
+    expect(doc.querySelector('.home-head a[href="/data-bank"]')?.textContent?.trim()).toBe("Explore the Data Bank");
+    const photo = doc.querySelector("main .overview-photo")!;
+    const img = photo.querySelector("img")!;
+    expect(img.getAttribute("srcset") ?? photo.querySelector("source")?.getAttribute("srcset")).toBeTruthy();
     expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
     expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
-    expect(img.getAttribute("fetchpriority")).toBe("high");
     expect(img.getAttribute("loading")).toBe("eager");
+    expect(img.getAttribute("alt")).toBeTruthy();
+    expect(photo.querySelector(".caption")?.textContent).toBe(site.homeCaption);
     // The author comes from the data, so replacing the photo does not break this test.
     const author = loadData("data").images.find((i) => i.id === "hero")!.author;
-    expect(author).toBeTruthy();
-    expect(hero.querySelector(".photo-credit")?.textContent).toContain(author);
+    expect(photo.querySelector(".photo-credit")?.textContent).toContain(author);
+  });
+
+  it("shows the key figures as five cards, each with its source", () => {
+    const cards = [...doc.querySelectorAll(".overview .stats li")];
+    expect(cards.map((c) => c.querySelector("h3")?.textContent)).toEqual(["People", "Towns", "Homes", "Land", "Town living"]);
+    for (const c of cards) expect(c.querySelector(".source-note"), c.textContent ?? "").not.toBeNull();
   });
 
   it("has four tiles, each a single link, in order, with no 'official'", () => {
@@ -96,14 +97,12 @@ describe("homepage (built dist/index.html)", () => {
 
 describe("homepage with fixture data (dist-fixture, no images.csv rows)", () => {
   const fx = new JSDOM(readFileSync("dist-fixture/index.html", "utf8")).window.document;
-  it("renders the hero without an img, on the fallback background, with title, subtitle and CTA", () => {
-    const hero = fx.querySelector("main .hero")!;
-    expect(hero.querySelector("img")).toBeNull();
-    expect(hero.querySelector("picture")).toBeNull();
-    expect(hero.classList.contains("hero-fallback")).toBe(true);
-    expect(hero.querySelector("h1")?.textContent).toBe(site.name);
-    expect(hero.textContent).toContain("Open data, maps and facts");
-    expect(hero.querySelector('a[href="/data-bank"]')).not.toBeNull();
+  it("renders the heading and figures without a photo, with title, subtitle and button", () => {
+    expect(fx.querySelector("main .overview-photo")).toBeNull();
+    expect(fx.querySelector("main h1")?.textContent).toBe(site.name);
+    expect(fx.querySelector(".home-head")?.textContent).toContain("Open data, maps and facts");
+    expect(fx.querySelector('.home-head a[href="/data-bank"]')).not.toBeNull();
+    expect(fx.querySelector(".overview .stats")).not.toBeNull();
   });
   it("tile figures show a value with source and year, or the pending notice", () => {
     expect(fx.querySelectorAll(".tile-band a.tile")).toHaveLength(4);
@@ -142,8 +141,8 @@ describe("homepage tile figures with real data", () => {
 });
 
 describe("homepage components", () => {
-  it("hero and tile CSS use token variables only (no literal minmax widths or 2px)", () => {
-    for (const f of ["src/components/Hero.astro", "src/components/TileBand.astro"]) {
+  it("overview and tile CSS use token variables only (no literal minmax widths or 2px)", () => {
+    for (const f of ["src/components/HomeOverview.astro", "src/components/TileBand.astro"]) {
       const css = readFileSync(f, "utf8").match(/<style>([\s\S]*?)<\/style>/)![1];
       expect(css, f).not.toMatch(/minmax\(\s*[\d.]/);
       expect(css, f).not.toMatch(/\b2px\b/);
@@ -196,7 +195,7 @@ describe("page banners and footer credits (every built page)", () => {
     expect(files.length).toBeGreaterThanOrEqual(22);
   });
 
-  it("each page has exactly one h1, inside .page-banner in main; the homepage keeps its hero instead", () => {
+  it("each page has exactly one h1, inside .page-banner in main; the homepage has its own heading instead", () => {
     for (const [f, d] of pages) {
       expect(d.querySelectorAll("h1"), f).toHaveLength(1);
       if (f === "index.html") {

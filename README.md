@@ -44,7 +44,7 @@ of guessing.
 ## The look
 
 The brand colour is the orange of the logo. The menu groups pages under About,
-Data, Atlas and Towns, the home page opens with a photo, and every other page starts
+Data, Atlas and Towns, the home page opens with a photo beside the key figures, and every other page starts
 with an orange title banner. All colours are defined in
 [`src/styles/tokens.css`](src/styles/tokens.css), and the tests check their
 contrast.

@@ -67,14 +67,14 @@ describe("photo checker can fail", () => {
   });
 });
 
-describe("photos on the built pages (every image except the hero)", () => {
+describe("photos on the built pages (the first photo on the home page and on town pages may load eagerly)", () => {
   it("are lazy, sized, described and light", () => {
     const problems: string[] = [];
     let found = 0;
     for (const file of builtPages()) {
       const html = readHtml(file);
       found += (html.match(/<img\b/g) ?? []).length;
-      for (const e of checkPageImages(html, onDisk, /^\/towns\/[^/]+\/$/.test(urlOf(file)))) problems.push(`${urlOf(file)} ${e}`);
+      for (const e of checkPageImages(html, onDisk, /^\/(towns\/[^/]+\/)?$/.test(urlOf(file)))) problems.push(`${urlOf(file)} ${e}`);
     }
     console.log(`images on built pages (hero included): ${found}`);
     expect(problems).toEqual([]);

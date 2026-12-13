@@ -243,7 +243,7 @@ The shapes are a guide only, not legal boundaries, and the site says so next to 
 
 ## Add or replace the home page photo
 
-The large photo at the top of the home page is the file named in the `hero` row of `data/images.csv`. The file itself is in `src/assets/photos/`.
+The photo at the top of the home page, beside the key figure cards, is the file named in the `hero` row of `data/images.csv`. The file itself is in `src/assets/photos/`. The line of text under it is `homeCaption` in `src/config/site.ts`: change it when you change the photo, so it still describes what is shown.
 
 ### Which licences are allowed
 
@@ -254,7 +254,7 @@ Only photos that anyone may reuse: **CC BY**, **CC BY-SA**, **CC0** or **Public 
 | Column | What to put | Required |
 | --- | --- | --- |
 | `id` | What the photo is for. The home page photo is `hero`. Use each id once: if two rows say `hero`, only the first is shown | Yes, for the photo to be used |
-| `file` | The file name only, such as `hero-river.jpg`, with no folder. The file must be in `src/assets/photos/` | Yes |
+| `file` | The file name only, such as `home-quirino-letters.jpg`, with no folder. The file must be in `src/assets/photos/` | Yes |
 | `title` | The photo's title, shown in the credit | No, but the credit reads oddly without it |
 | `author` | Who took it, shown in the credit | Yes |
 | `licence` | One of the licences above | Yes |
@@ -277,8 +277,8 @@ If a value contains a comma, put double quotes around it (Excel does this for yo
    The four parts are: the Commons file name, the id (`hero`), the name to save the file as (it must end in `.jpg` or `.jpeg`, with no spaces), and the description (`""` for none). The script checks the licence, downloads a copy into `src/assets/photos/` and adds the credit row to `data/images.csv`. It refuses a photo whose licence is not free or that has no author. For some CC0 and public domain photos Commons gives no licence web address: if step 5 says `licence_url is empty`, fill in that column of the new row by hand.
 4. If the new file has a different name from the old one, delete the old file from `src/assets/photos/`.
 5. Run `npm run check:data`. It must print "Data OK".
-6. Run `npm run test:launch`. It builds the site and checks, among other things, that the photo file is not too heavy for a phone and that the white text on it can still be read. If it fails on the photo, pick another one.
-7. Run `npm run preview` and look at the home page on a wide and a narrow window. The sides and top of a photo are cropped to fit.
+6. Run `npm run test:launch`. It builds the site and checks, among other things, that the photo file is not too heavy for a phone. If it fails on the photo, make the file smaller (about 1200 pixels wide is enough) or pick another one.
+7. Run `npm run preview` and look at the home page on a wide and a narrow window. The whole photo is shown, with its credit under it.
 
 To list the photos in a Commons category: `npx tsx scripts/fetch-commons-image.ts --category "Category:Quirino Provincial Capitol"`.
 
@@ -300,13 +300,13 @@ Other photos (for example on a town page) are extra rows in `data/images.csv`, w
 
 You do not write the credit anywhere else. The site builds it from the row, for example "Photo: Quirino 1 by Richardsmarcelo, CC BY-SA 4.0, via Wikimedia Commons":
 
-- at the bottom of the home page photo;
+- under the home page photo;
 - beside the photo on its own page: the Cabarroguis and Diffun town pages and the Featured places page. Those photos are not repeated on the Sources page, which is near its page-weight limit;
 - on the Sources page, under "Photo credits", for any other row (today the home page photo);
 - beside a town page photo, on that town's page (town photos are not repeated on the Sources page, which is near its page-weight limit);
 - the "Photo credits" link at the bottom of every page goes to that list.
 
-If there is no `hero` row, the home page shows a plain orange background instead of a photo.
+If there is no `hero` row, the home page shows the key figure cards across the full width instead.
 
 ## The Land and climate page
 

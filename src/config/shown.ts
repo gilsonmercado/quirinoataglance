@@ -33,13 +33,17 @@ export const ATLAS_MEASURES = [
   { key: "growth", indicator: TOWN.growth, label: "Growth per year" },
 ];
 
-// Homepage key figures, always for the province.
+// Homepage key figures, always for the province: the figure cards beside the home page photo (HomeOverview.astro).
 export const HOME_FIGURES = [
-  { label: "People living in Quirino", indicator: "population" },
+  { label: "People", indicator: "population" },
+  { label: "Population growth per year", indicator: "population_growth_pa" },
   { label: "Municipalities", indicator: "municipality_count" },
   { label: "Barangays", indicator: "barangay_count" },
+  { label: "Households", indicator: "households" },
+  { label: "People per household", indicator: "persons_per_household" },
   { label: "Land area", indicator: "land_area_km2" },
   { label: "People per square kilometre", indicator: "density_per_km2" },
+  { label: "Urban population", indicator: "urban_population_pct" },
 ];
 
 // What the Economy page (/data-bank/economic) shows, always for the province: these series, every industry

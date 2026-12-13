@@ -1,10 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
-import KeyFigure from "../components/KeyFigure.astro";
-import Hero from "../components/Hero.astro";
+import HomeHead from "../components/HomeHead.astro";
+import HomeOverview from "../components/HomeOverview.astro";
 import TileBand from "../components/TileBand.astro";
 import { site } from "../config/site";
-import { HOME_FIGURES, HOME_TILES } from "../config/shown";
+import { HOME_TILES } from "../config/shown";
 import { loadData, provinceOf } from "../lib/data";
 
 const data = loadData();
@@ -14,21 +14,11 @@ const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ .
 ---
 
 <Base title={site.name}>
-  <Hero
-    title={site.name}
-    subtitle="Open data, maps and facts on Quirino province, in plain words."
-    cta={{ label: "Explore the Data Bank", href: "/data-bank" }}
-    image={heroImage}
-  />
+  <HomeHead title={site.name} />
+
+  <HomeOverview place={province} data={data} image={heroImage} />
 
   <TileBand tiles={tiles} data={data} />
-
-  <section aria-labelledby="figures-heading">
-    <h2 id="figures-heading">Key figures</h2>
-    <div class="figures">
-      {HOME_FIGURES.map((f) => <KeyFigure label={f.label} place={province} indicator={f.indicator} data={data} />)}
-    </div>
-  </section>
 
   <section aria-labelledby="search-heading">
     <h2 id="search-heading">Search the site</h2>
@@ -41,3 +31,4 @@ const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ .
     </form>
   </section>
 </Base>
+

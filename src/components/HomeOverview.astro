@@ -1,0 +1,231 @@
+---
+import { formatParts, formatValue, latest, series, type Dataset } from "../lib/data";
+import type { ImageCredit } from "../lib/images";
+import { site } from "../config/site";
+import Photo from "./Photo.astro";
+import SourceNote from "./SourceNote.astro";
+import PendingNotice from "./PendingNotice.astro";
+
+interface Props {
+  place: string;
+  data: Dataset;
+  image?: ImageCredit;
+}
+const { place, data, image } = Astro.props;
+
+const of = (indicator: string) => latest(data, place, indicator);
+const number = (p: ReturnType<typeof of>, indicator: string) => (p ? formatParts(p.value, indicator, data).number : "");
+const population = of("population");
+const growth = of("population_growth_pa");
+const towns = of("municipality_count");
+const barangays = of("barangay_count");
+const homes = of("households");
+const size = of("persons_per_household");
+const land = of("land_area_km2");
+const density = of("density_per_km2");
+const urban = of("urban_population_pct");
+
+// The census counts as a small line. It only repeats figures, so it is hidden from screen readers;
+// the sentence under it gives the first and last count.
+const counts = series(data, place, "population").filter((p) => p.value !== null);
+const W = 300;
+const H = 40;
+let line = "";
+if (counts.length > 1) {
+  const values = counts.map((p) => p.value as number);
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const first = counts[0].year;
+  const years = counts[counts.length - 1].year - first || 1;
+  line = counts
+    .map((p) => `${(4 + ((p.year - first) / years) * (W - 8)).toFixed(1)},${(H - 4 - (((p.value as number) - min) / span) * (H - 8)).toFixed(1)}`)
+    .join(" ");
+}
+---
+
+<div class="overview">
+  {
+    image && (
+      <div class="overview-photo">
+        <Photo image={image} sizes="(min-width: 56rem) 36rem, 100vw" loading="eager" caption={site.homeCaption} />
+      </div>
+    )
+  }
+  <section class="stats" aria-labelledby="figures-heading">
+    <h2 id="figures-heading">Key figures</h2>
+    <ul>
+      <li class="wide">
+        <h3>People</h3>
+        {
+          population ? (
+            <>
+              <p class="value">{number(population, "population")}</p>
+              <p>people counted in the {population.year} census</p>
+              {line && (
+                <>
+                  <svg class="trend" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+                    <polyline points={line} vector-effect="non-scaling-stroke" />
+                  </svg>
+                  <p class="more">{formatParts(counts[0].value, "population", data).number} people in {counts[0].year}</p>
+                </>
+              )}
+              {growth && <p class="more">Growing {formatValue(growth.value, "population_growth_pa", data)} a year ({growth.year})</p>}
+              <SourceNote source={population.source} year={population.year} licence={population.licence} data={data} compact />
+            </>
+          ) : (
+            <PendingNotice />
+          )
+        }
+      </li>
+      <li>
+        <h3>Towns</h3>
+        {
+          towns ? (
+            <>
+              <p class="value">{number(towns, "municipality_count")}</p>
+              <p>municipalities</p>
+              {barangays && <p class="more">{number(barangays, "barangay_count")} barangays</p>}
+              <SourceNote source={towns.source} year={towns.year} licence={towns.licence} data={data} compact />
+            </>
+          ) : (
+            <PendingNotice />
+          )
+        }
+      </li>
+      <li>
+        <h3>Homes</h3>
+        {
+          homes ? (
+            <>
+              <p class="value">{number(homes, "households")}</p>
+              <p>households in {homes.year}</p>
+              {size && <p class="more">{number(size, "persons_per_household")} people in each, on average, in {size.year}</p>}
+              <SourceNote source={homes.source} year={homes.year} licence={homes.licence} data={data} compact />
+            </>
+          ) : (
+            <PendingNotice />
+          )
+        }
+      </li>
+      <li>
+        <h3>Land</h3>
+        {
+          land ? (
+            <>
+              <p class="value">{number(land, "land_area_km2")} <span class="unit">km²</span></p>
+              <p>of land, {land.year}</p>
+              <SourceNote source={land.source} year={land.year} licence={land.licence} data={data} compact />
+              {density && (
+                <>
+                  <p class="more">{number(density, "density_per_km2")} people per km² in {density.year}</p>
+                  <SourceNote source={density.source} year={density.year} licence={density.licence} data={data} compact />
+                </>
+              )}
+            </>
+          ) : (
+            <PendingNotice />
+          )
+        }
+      </li>
+      <li>
+        <h3>Town living</h3>
+        {
+          urban ? (
+            <>
+              <p class="value">{number(urban, "urban_population_pct")}%</p>
+              <p>of people lived in urban barangays in {urban.year}</p>
+              <div class="bar" aria-hidden="true">
+                <span style={`inline-size:${urban.value}%`} />
+              </div>
+              <SourceNote source={urban.source} year={urban.year} licence={urban.licence} data={data} compact />
+            </>
+          ) : (
+            <PendingNotice />
+          )
+        }
+      </li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .overview {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-start: var(--space-6);
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .overview {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .overview > .stats:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  .stats {
+    margin: 0;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-figure-min)), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: var(--space-4);
+    background: var(--color-surface-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-block-start: var(--border-width-accent) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  p {
+    margin: 0 0 var(--space-2);
+  }
+  .value {
+    margin: 0;
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-height-heading);
+    color: var(--color-brand-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    font-size: var(--text-base);
+    color: var(--color-text-muted);
+  }
+  .more {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .trend {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--space-10);
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 2;
+  }
+  .bar {
+    block-size: var(--space-2);
+    margin-block-end: var(--space-3);
+    background: var(--color-surface-sunken);
+  }
+  .bar span {
+    display: block;
+    block-size: 100%;
+    background: var(--color-brand);
+  }
+</style>

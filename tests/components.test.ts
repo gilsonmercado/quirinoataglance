@@ -9,7 +9,6 @@ import ChartWithTable from "../src/components/ChartWithTable.astro";
 import SourceNote from "../src/components/SourceNote.astro";
 import PendingNotice from "../src/components/PendingNotice.astro";
 import PhotoCredit from "../src/components/PhotoCredit.astro";
-import Hero from "../src/components/Hero.astro";
 import TileBand from "../src/components/TileBand.astro";
 
 const full = loadData("tests/fixtures/valid");
@@ -237,38 +236,6 @@ describe("PhotoCredit", () => {
     const html = await render(PhotoCredit, { image: { ...image, source_url: "https://example.org/p/1" } });
     expect(html).toMatch(/>example\.org<\/a>/);
     expect(html).not.toContain(">source<");
-  });
-});
-
-describe("Hero", () => {
-  // The real hero row, so replacing the photo (docs/UPDATING.md) does not break these tests.
-  const image = loadData("data").images.find((i) => i.id === "hero")!;
-  const props = { title: "T", subtitle: "S sub", cta: { label: "Go", href: "/go" } };
-  it("renders a responsive eager high-priority image, the overlay and the credit", async () => {
-    const html = await render(Hero, { ...props, image });
-    expect(html).toMatch(/<img[^>]*srcset=/);
-    expect(html).toMatch(/<img[^>]*width="\d+"/);
-    expect(html).toMatch(/<img[^>]*height="\d+"/);
-    expect(html).toMatch(/<img[^>]*loading="eager"/);
-    expect(html).toMatch(/<img[^>]*fetchpriority="high"/);
-    expect(html).toContain('sizes="100vw"');
-    expect(html).toContain("hero-overlay");
-    expect(image.author).toBeTruthy();
-    expect(new JSDOM(html).window.document.body.textContent).toContain(image.author);
-    expect(html).not.toContain("hero-fallback");
-  });
-  it("without an image renders no img, keeps the fallback class, title, subtitle and CTA", async () => {
-    const html = await render(Hero, props);
-    expect(html).not.toContain("<img");
-    expect(html).toContain("hero-fallback");
-    expect(html).toContain("<h1");
-    expect(html).toContain("S sub");
-    expect(html).toContain('href="/go"');
-  });
-  it("without a photo file for the row renders as the fallback (no broken img)", async () => {
-    const html = await render(Hero, { ...props, image: { ...image, file: "missing.jpg" } });
-    expect(html).not.toContain("<img");
-    expect(html).toContain("hero-fallback");
   });
 });
 

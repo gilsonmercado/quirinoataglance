@@ -155,7 +155,7 @@ describe("the pages the browser checks visit", () => {
   });
 });
 
-// Hero photo budget, separate from the 8 KB HTML/CSS/JS budget above (images never count towards that one).
+// Home page photo budget (the first photo on /), separate from the 8 KB HTML/CSS/JS budget above (images never count towards that one).
 // Every candidate of the hero srcset (all formats) is measured on disk from the build, not gzipped:
 // photos are already compressed.
 export const IMAGE_SMALLEST_MAX_BYTES = 80 * 1024;
