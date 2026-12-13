@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageBanner from "../components/PageBanner.astro";
+import TabBar from "../components/TabBar.astro";
 import PhotoCredit from "../components/PhotoCredit.astro";
 import { defaultDir, formatLongDate, loadData, loadLastChecked } from "../lib/data";
 import { loadHistoryOrEmpty } from "../lib/history";
@@ -24,6 +25,7 @@ const lastChecked = formatLongDate(loadLastChecked());
 
 <Base title="Sources">
   <PageBanner title="Sources" lede="Where this site's data comes from, with each licence." />
+  <TabBar current="sources" />
   <p class="sources-checked">Figures last checked on {lastChecked}</p>
 
   <section aria-labelledby="sources-heading">

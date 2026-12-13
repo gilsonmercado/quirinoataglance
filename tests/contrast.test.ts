@@ -102,6 +102,8 @@ describe("text contrast (4.5:1)", () => {
     ["--color-link-hover", "--banner-bg"], // hovered breadcrumb
     ["--color-white", "--hero-overlay"], // hero text; overlay treated as opaque worst case
     ["--color-white", "--hero-fallback-bg"],
+    ["--color-accent-600", "--color-bg"], // current tab text
+    ["--color-primary-600", "--color-bg"], // green text on white (later tasks)
   ];
   for (const [fg, bg] of pairs) {
     it(`${fg} on ${bg}`, () => {
@@ -121,6 +123,7 @@ describe("UI component and graphic contrast (3:1)", () => {
     ["--color-border-control", "--color-bg"],
     ["--color-border-control", "--color-surface"],
     ["--color-brand", "--color-bg"],
+    ["--color-primary-500", "--color-bg"], // green bars on white (later tasks)
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-bg"] as [string, string]),
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-surface-raised"] as [string, string]),
   ];

@@ -1,0 +1,20 @@
+---
+import { TABS, type TabId } from "../config/tabs";
+interface Props {
+  current: TabId;
+}
+const { current } = Astro.props;
+---
+
+<nav class="tab-bar" aria-label="Data Bank sections">
+  <ul>
+    {TABS.map((t) => <li><a href={t.href} aria-current={t.id === current ? "page" : undefined}>{t.label}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  .tab-bar ul { display: flex; gap: var(--space-4); margin: 0 0 var(--space-6); padding: 0; list-style: none; overflow-x: auto; border-bottom: var(--border-width) solid var(--color-border); }
+  .tab-bar li { flex: none; }
+  .tab-bar a { display: block; padding: var(--space-2) var(--space-1); white-space: nowrap; text-decoration: none; color: var(--color-text); border-bottom: var(--border-width-accent) solid transparent; }
+  .tab-bar a[aria-current] { color: var(--color-accent-600); font-weight: var(--weight-semibold); border-bottom-color: var(--color-accent-600); }
+</style>

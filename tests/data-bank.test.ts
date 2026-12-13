@@ -36,7 +36,7 @@ for (const [name, root] of [
         expect(a, c).not.toBeNull();
         expect(a!.closest("li")!.textContent).toMatch(/\d+ indicators?/);
       }
-      expect(doc.querySelectorAll("main ul a")).toHaveLength(6);
+      expect(doc.querySelectorAll("main ul:not(.tab-bar ul) a")).toHaveLength(6);
     });
 
     it("builds six category pages, each with one h1 and ordered headings", () => {

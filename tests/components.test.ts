@@ -11,6 +11,7 @@ import PendingNotice from "../src/components/PendingNotice.astro";
 import PhotoCredit from "../src/components/PhotoCredit.astro";
 import TileBand from "../src/components/TileBand.astro";
 import ReportForm from "../src/components/ReportForm.astro";
+import TabBar from "../src/components/TabBar.astro";
 
 const full = loadData("tests/fixtures/valid");
 const empty = loadData("tests/fixtures/empty");
@@ -319,5 +320,31 @@ describe("ReportForm", () => {
     expect(trap.getAttribute("tabindex")).toBe("-1");
     expect(f.querySelector('a[href^="mailto:"]')).toBeNull();
     expect(f.outerHTML).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  });
+});
+
+describe("TabBar", () => {
+  const doc = async (current: string) => new JSDOM(await render(TabBar, { current })).window.document;
+  it("lists the tabs in order with their addresses", async () => {
+    const links = [...(await doc("overview")).querySelectorAll("nav.tab-bar li a")];
+    expect(links.map((a) => a.textContent?.trim())).toEqual(["Overview", "People", "Places", "Land", "Economy", "Government", "History", "Sources"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/data-bank/",
+      "/data-bank/social/",
+      "/data-bank/infrastructure/",
+      "/data-bank/environmental/",
+      "/data-bank/economic/",
+      "/government/",
+      "/history/",
+      "/sources/",
+    ]);
+  });
+  it("marks only the current tab", async () => {
+    const current = (await doc("people")).querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent?.trim()).toBe("People");
+  });
+  it("is a labelled nav", async () => {
+    expect((await doc("land")).querySelector('nav[aria-label="Data Bank sections"]')).not.toBeNull();
   });
 });

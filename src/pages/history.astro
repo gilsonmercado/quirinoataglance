@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageBanner from "../components/PageBanner.astro";
+import TabBar from "../components/TabBar.astro";
 import { defaultDir, formatLongDate, loadData, shortLicence } from "../lib/data";
 import { loadHistoryOrEmpty } from "../lib/history";
 
@@ -20,6 +21,7 @@ const named = (id: string) => {
 
 <Base title="History and culture" description="How Quirino became a province, and some of its celebrations, with sources.">
   <PageBanner title="History and culture" lede="How Quirino became a province, and a few of its celebrations." />
+  <TabBar current="history" />
 
   <section aria-labelledby="events-heading">
     <h2 id="events-heading">How Quirino became a province</h2>

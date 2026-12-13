@@ -28,6 +28,8 @@ import { loadData } from "../../src/lib/data";
 //  - HOME, 10 KB: the home page (/) only, agreed with the owner on 13 December 2026 so it can show three of his
 //    photos. Each photo's list of sizes (srcset) is long and does not compress. Measured that day: 8469 bytes.
 //    No chart, map or other library is allowed there.
+//  - TABBED, 9 KB: pages that show the Data Bank tab bar, agreed with the owner on 13 December 2026. The bar took
+//    /government/ to 8465 and /sources/ to 8295 bytes gzip.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
 export const ORDINARY_BUDGET_BYTES = 8 * 1024;
@@ -35,18 +37,21 @@ export const TOWN_BUDGET_BYTES = 8.5 * 1024;
 export const ATLAS_BUDGET_BYTES = 70 * 1024;
 export const CHART_BUDGET_BYTES = 90 * 1024;
 export const HOME_BUDGET_BYTES = 10 * 1024;
-export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home";
+export const TABBED_BUDGET_BYTES = 9 * 1024;
+export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tabbed";
 export const BUDGETS: Record<Tier, number> = {
   ordinary: ORDINARY_BUDGET_BYTES,
   town: TOWN_BUDGET_BYTES,
   atlas: ATLAS_BUDGET_BYTES,
   chart: CHART_BUDGET_BYTES,
   home: HOME_BUDGET_BYTES,
+  tabbed: TABBED_BUDGET_BYTES,
 };
 // The town list and the town pages; barangay pages are one level deeper and stay ordinary.
 const TOWN_PATH = /^\/towns\/([^/]+\/)?$/;
+const TAB_BAR = /<nav[^>]*class="[^"]*\btab-bar\b/;
 export const tierFor = (path: string, html: string): Tier =>
-  path.startsWith("/atlas/") ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : path === "/" ? "home" : "ordinary";
+  path.startsWith("/atlas/") ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : path === "/" ? "home" : TAB_BAR.test(html) ? "tabbed" : "ordinary";
 // The Chart.js library chunk is /_astro/chart.<hash>.js; the small ChartWithTable script is not the library.
 const CHARTJS = /\/chart\.[\w-]+\.js$/;
 const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).some((f) => re.test(f));
@@ -56,7 +61,7 @@ export function check(path: string, html: string, w: { total: number; files: Rec
   const problems: string[] = [];
   if (w.total >= BUDGETS[tier]) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${BUDGETS[tier]}`);
   if (tier !== "atlas" && loads(w.files, /leaflet/i)) problems.push(`${path}: loads Leaflet outside the Atlas`);
-  if ((tier === "ordinary" || tier === "town" || tier === "home") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
+  if ((tier === "ordinary" || tier === "town" || tier === "home" || tier === "tabbed") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
   return problems;
 }
 
@@ -106,6 +111,10 @@ describe("page weight (gzip)", () => {
     expect(tierFor("/", '<div data-chart="{}">')).toBe("chart");
     expect(tierFor("/", "<p>x</p>")).toBe("home");
     expect(tierFor("/about/", "<p>x</p>")).toBe("ordinary");
+    expect(tierFor("/government/", '<nav class="tab-bar" aria-label="Data Bank sections">')).toBe("tabbed");
+    expect(tierFor("/government/", '<nav class="tab-bar astro-x" aria-label="Data Bank sections">')).toBe("tabbed");
+    expect(TABBED_BUDGET_BYTES).toBe(9216);
+    expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(HOME_BUDGET_BYTES).toBe(10240);
     expect(check("/", "<p>x</p>", { total: HOME_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(check("/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);

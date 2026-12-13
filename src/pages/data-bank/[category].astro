@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
+import TabBar from "../../components/TabBar.astro";
 import CategoryList from "../../components/CategoryList.astro";
 import { CATEGORIES } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
@@ -16,6 +17,7 @@ const info = categoryInfo[category as string];
 
 <Base title={info.title} description={info.text}>
   <PageBanner title={info.title} lede={info.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
+  {category === "infrastructure" && <TabBar current="places" />}
   <CategoryList category={category as string} />
   {category === "institutional" && <p><a href="/government">Who leads the province and its towns</a></p>}
 </Base>
