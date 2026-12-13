@@ -547,3 +547,18 @@ saguday,elevation_highest_m,2026,136,copernicus-dem-30m,Free licence under the C
 quirino,elevation_lowest_m,2026,78,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
 quirino,elevation_average_m,2026,561,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
 quirino,elevation_highest_m,2026,1767,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+quirino,population,1939,3923,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1948,2520,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1960,24266,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1970,49767,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1975,65763,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1980,83230,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1990,114132,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1995,131119,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+batanes,population,2024,18937,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+cagayan,population,2024,1284676,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+isabela,population,2024,1733048,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+nueva-vizcaya,population,2024,530106,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,household_population,2024,210616,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,household_population,2020,203530,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,registered_voters,2025,130307,comelec-2025-nle-voters,No licence stated by COMELEC; attributed to COMELEC

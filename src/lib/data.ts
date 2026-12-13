@@ -357,15 +357,15 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
     }
   }
   // age-sex.csv and voters.csv are optional: without them the loaders give no rows and the site says "Data pending".
+  const figure = (indicator: string) => (place: string, year: number) =>
+    ds.observations.find((o) => o.place === place && o.indicator === indicator && o.year === year)?.value ?? null;
   try {
-    errors.push(...checkAgeSex(loadAgeSex(dir), places, sources));
+    errors.push(...checkAgeSex(loadAgeSex(dir), places, sources, figure("household_population")));
   } catch (e) {
     errors.push(`age-sex.csv: cannot load: ${(e as Error).message}`);
   }
   try {
-    const registered = (place: string, year: number) =>
-      ds.observations.find((o) => o.place === place && o.indicator === "registered_voters" && o.year === year)?.value ?? null;
-    errors.push(...checkVoters(loadVoters(dir), places, sources, registered));
+    errors.push(...checkVoters(loadVoters(dir), places, sources, figure("registered_voters")));
   } catch (e) {
     errors.push(`voters.csv: cannot load: ${(e as Error).message}`);
   }

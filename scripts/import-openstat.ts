@@ -126,7 +126,7 @@ const sources: Row[] = [
   },
   {
     id: SRC_AGE24,
-    name: "PSA OpenSTAT, Household Population by Age Group, Sex, Region, Province, and Highly Urbanized City: Philippines, 2024. Household population (not total population) of the province, both sexes, summed by this site from the published five-year age groups into under 15, 15 to 64 and 65 and over",
+    name: "PSA OpenSTAT, Household Population by Age Group, Sex, Region, Province, and Highly Urbanized City: Philippines, 2024. Household population (not total population) of the province, both sexes, summed by this site from the published five-year age groups into under 15, 15 to 64 and 65 and over. The counts of men and women in each five-year group are as published",
     url: PORTAL,
     licence: LICENCE,
   },

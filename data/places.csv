@@ -6,6 +6,10 @@ diffun,Diffun,municipality,0205703000,
 maddela,Maddela,municipality,0205704000,
 nagtipunan,Nagtipunan,municipality,0205706000,
 saguday,Saguday,municipality,0205705000,
+batanes,Batanes,other_province,0200900000,
+cagayan,Cagayan,other_province,0201500000,
+isabela,Isabela,other_province,0203100000,
+nueva-vizcaya,Nueva Vizcaya,other_province,0205000000,
 aglipay-dagupan,Dagupan,barangay,0205701001,aglipay
 aglipay-dumabel,Dumabel,barangay,0205701002,aglipay
 aglipay-dungo,Dungo,barangay,0205701003,aglipay

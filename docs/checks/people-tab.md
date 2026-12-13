@@ -1,0 +1,70 @@
+# People tab: checks of the new numbers
+
+Checked on 13 December 2026. Every number below was read by us in the original publication, never taken from scene.ph. scene.ph's values come only from the design notes (Appendix A of `docs/superpowers/specs/2026-12-13-quirino-tabs-design.md` and the inventory made from it) and are used only to compare. Where the notes carry no scene figure, the result says so; that is not a match.
+
+Results: `match` (our value equals scene's), `differs`, `not reachable` (original source could not be read, so the value is not in `data/`), `no scene figure` (read in the original source; the notes hold no scene figure to compare).
+
+## To decide
+
+1. **Rank among all provinces: held back (differs).** The PSA 2024 table (OpenSTAT `PO_2024/0191A6DTHP8.px`, "Total Population, Household Population, Number of Households and Average Household Size by Region, Province, and Highly Urbanized City: Philippines, 2024") lists 83 rows that are not cities. One of them, "Special Geographic Area" (214,703 people), is footnoted `8**`, and the table's notes say `** Not a Province/HUC`. Its other notes say "Population counts for the provinces exclude the counts of Highly Urbanized Cities" (so Metro Manila's cities and the other highly urbanized cities are not provinces in this table). Counting only the 82 real provinces, ranked by total population, Quirino (210,841) is **73rd of 82**. scene.ph says 74th of 83, which counts the Special Geographic Area as a province. Both numbers are left out of `data/` (indicators `population_rank_ph` and `province_count_ph` exist but have no values, so the page will say "Data pending"). The owner can choose to publish "73rd of 82" with the note that the table's own footnote excludes the Special Geographic Area; the table is PSA's own classification.
+2. **People living in households, 2015 (188,724 per scene) and households 2015 (43,506 per scene): not reachable.** PSA's 2015 provincial table of household population is not on PSA OpenSTAT (the 2015 folder has only the total-population table), psa.gov.ph answers HTTP 403 to automated requests, and no Internet Archive copy of the 2015 provincial household table could be found. The 2015 total population (188,991) was already in the data. Left out; shown as "Data pending".
+3. **PSA licence (report only; no licence text was changed).** PSA's terms of use say the statistical tables are Creative Commons Attribution (CC BY). Exact wording is quoted below. Our sources still say "No licence stated by PSA; attributed to PSA", and the new PSA source rows use that same wording for consistency. The owner decides whether to correct every PSA source row. Two cautions: the page was read from the Internet Archive copy taken on 21 November 2026 (psa.gov.ph answered 403 to our request), and the terms say they cover material "on this site", so the OpenSTAT site's own terms were not read.
+4. **The 1939 to 1995 counts come from a copy held by the Internet Archive.** The workbook (item `PhilippinesCensusofPopulationLGUs19032007`) is PSA's 2007 census Table 1; the item lists the Philippine Statistics Authority as creator but a private person uploaded it in 2017. PSA's own copy could not be reached (psa.gov.ph 403). Reasons to trust it: the 2000 and 2007 figures in it (148,575 and 163,610) equal the PSA OpenSTAT figures already in `data/`; and the six towns add up to the province in 1960 (24,266), 1990 (114,132) and 1995 (131,119). Owner may prefer to keep these counts out until PSA's own file is seen.
+5. **Glossary:** `/glossary/` is at 8,171 of 8,192 bytes, so only one glossary entry was added (`household_population`). The two rank indicators point at the existing `population` entry. If a precise "rank" entry is wanted, the glossary page budget needs the owner.
+6. Proclamation No. 973 (declaring the 2024 counts) was not opened. The 2024 numbers come from PSA's OpenSTAT 2024 census tables.
+
+## Terms of use of PSA (quoted)
+
+Page: https://psa.gov.ph/terms-of-use, read in the Internet Archive copy `web.archive.org/web/20261121193559/https://psa.gov.ph/terms-of-use`.
+
+> The statistical tables (or datasets) including documents (collectively as material) on this site are classified under Open Data with Creative Commons Attribution License (cc-by). This means that you are free to share (copy and redistribute) the material in any medium or format; remix, transform and build upon the material for any purpose, non-commercial and even commercially under the following conditions:
+> 1. Attribution - you must give appropriate credit by acknowledging the Philippine Statistics Authority (PSA) or the source agency as indicated in the datasets, provide a link to this page, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the PSA or the source agency endorses you or your use. In addition, all technical notes or explanations needed for better understanding the data should be incorporated.
+> 2. No additional restrictions - you may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+Footer of the same page: "All data and content on this website are licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License, unless otherwise stated."
+
+## How the sources were read
+
+- **PSA OpenSTAT** (`https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/...`), the same interface `scripts/import-openstat.ts` uses: tables `PO_2024/0191A6DTHP8.px` (provinces 2024), `PO_2024/0021A6DTPH1.px` (Cagayan Valley 2024), `PO_2024/0201A6DPAG0.px` (household population by age group and sex 2024), `PO_2020/0011A6DPHH0.px` (2020), `PO_2024/0211A6DAPG0.px` (census dates in column titles). Downloaded as CSV; notes read from the `px` form of the tables.
+- **PSA 2007 Census of Population, Table 1, "Population Enumerated in Various Censuses ... 1903 to 2007"**: Internet Archive item `PhilippinesCensusofPopulationLGUs19032007`; files "Region 2 Cagayan Valley Philippines Census of Population 1903 - 2007.xls" (sheet "Region 2", row "QUIRINO", and sheet "Quirino", row 10) and "Philippines Census of Population 1903 - 2007.xls" (sheet "By_Province", row 34). The three places agree for every year used.
+- **COMELEC**, "Data on the Number of Registered Voters by Single-Year Age and Sex, May 12, 2025 National, Local and BARMM Parliamentary Elections, Based on Data from EBAD as of January 23, 2025", file `02072025_DataNumRegVote_AgeSex.xlsx` linked from `https://comelec.gov.ph/?r=2025NLE/Statistics`, sheet `RV_Province`, row 27 "QUIRINO", and again sheet `RV_City-Mun`, row 360. curl got HTTP 403 from comelec.gov.ph; the file was served to the web fetch tool and read from that download. The single ages 18 to 59 and "60 and above" were added into five bands by us (check: bands add up to the all-ages row, and male plus female equals both sexes for every age). A second COMELEC workbook (`CONSOLIDATED_2025_Number_Of_Registered_Voters.xlsx`, Internet Archive copy of 18 August 2025, sheet "NLE", Quirino row) gives the same total, 130,307, and the six towns add up to it (19,431 + 21,631 + 32,761 + 26,037 + 19,251 + 11,196).
+- Census dates: the header rows of the 1903 to 2007 workbook (Jan. 1, Oct. 1, Feb. 15, May 6, May 1, May 1, May 1, Sept. 1, May 1, Aug. 1 for 1939 to 2007) and the column titles of table `PO_2024/0211A6DAPG0.px` (01 May 2010, 01 August 2015, 01 May 2020, 01 July 2024). All 14 dates equal the plan's list and are in `src/config/census.ts`.
+
+## Figures
+
+| Figure | Our value | scene.ph | Source and where in it | Result |
+|---|---|---|---|---|
+| Quirino population 1939 (1 Jan 1939) | 3,923 | 3,923 | 1903-2007 workbook, sheet "Region 2" row QUIRINO, column 1939 (also sheets "Quirino" and "By_Province"). Only Maddela had people counted then; the province did not yet exist | match |
+| Quirino population 1948 (1 Oct 1948) | 2,520 | 2,520 | same row, column 1948 | match |
+| Quirino population 1960 (15 Feb 1960) | 24,266 | 24,266 | same row, column 1960 (four towns add up to it) | match |
+| Quirino population 1970 (6 May 1970) | 49,767 | not in notes | same row, column 1970 | no scene figure |
+| Quirino population 1975 (1 May 1975) | 65,763 | not in notes | same row, column 1975 | no scene figure |
+| Quirino population 1980 (1 May 1980) | 83,230 | not in notes | same row, column 1980 | no scene figure |
+| Quirino population 1990 (1 May 1990) | 114,132 | not in notes | same row, column 1990 (six towns add up to it) | no scene figure |
+| Quirino population 1995 (1 Sept 1995) | 131,119 | not in notes | same row, column 1995 (six towns add up to it) | no scene figure |
+| Batanes population 2024 | 18,937 | 18,937 | PSA 2024 table `0191A6DTHP8.px`, row "Batanes", column Total Population (same in `0021A6DTPH1.px`) | match |
+| Cagayan population 2024 | 1,284,676 | 1,284,676 | same table, row "Cagayan" | match |
+| Isabela population 2024 | 1,733,048 | 1,733,048 | same table, row "Isabela" | match |
+| Nueva Vizcaya population 2024 | 530,106 | 530,106 | same table, row "Nueva Vizcaya" | match |
+| Quirino household population 2024 | 210,616 | 210,616 | same table, row "Quirino", column Household Population (also `0021A6DTPH1.px`; also the "All Ages" row of the age table) | match |
+| Quirino household population 2020 | 203,530 | 203,530 | PSA 2020 table `PO_2020/0011A6DPHH0.px`, row "Quirino", column Household Population | match |
+| Quirino household population 2015 | left out | 188,724 | no PSA table reached (see To decide 2) | not reachable |
+| Rank among provinces, 2024 | left out | 74th | PSA 2024 table `0191A6DTHP8.px`; ours would be 73rd (see To decide 1) | differs |
+| Number of provinces in the table, 2024 | left out | 83 | same table; ours would be 82 (the 83rd row is "Special Geographic Area", marked "Not a Province/HUC") | differs |
+| Age by sex 2024, under 5 | men 8,301, women 7,668 (15,969) | 8,301 / 7,668 (15,969) | PSA 2024 table `PO_2024/0201A6DPAG0.px`, row "Quirino", age group "Under 5" | match |
+| Age by sex 2024, 10 to 14 | men 10,825, women 9,941 (20,766) | 10,825 / 9,941 (20,766) | same table, age group "10 - 14" | match |
+| Age by sex 2024, all ages | men 108,457, women 102,159 | 108,457 / 102,159 | same table, age group "All Ages" | match |
+| Age by sex 2024, other 16 bands | in `data/age-sex.csv` | not in notes | same table, one row per five-year group; men plus women equals the table's "Both Sexes" in every band | no scene figure |
+| Age bands add up to household population | 210,616 = 210,616 | n/a | sum of all 18 bands equals household population 2024 above; now enforced by `check:data` | match |
+| Registered voters 2025: total, men, women | 130,307; 67,618; 62,689 | 130,307; 67,618; 62,689 | COMELEC workbook, sheet RV_Province row 27, "All Ages" (list of 23 January 2025) | match |
+| Voters 18 to 24 | 21,778 (men 11,018, women 10,760) | 21,778 | ages 18 to 24 added up, same row | match |
+| Voters 25 to 34 | 30,623 (15,992; 14,631) | 30,623 | ages 25 to 34 added up | match |
+| Voters 35 to 49 | 36,363 (19,934; 16,429) | 36,363 (19,934 / 16,429) | ages 35 to 49 added up | match |
+| Voters 50 to 59 | 18,935 (10,025; 8,910) | 18,935 | ages 50 to 59 added up | match |
+| Voters 60 and over | 22,608 (10,649; 11,959) | 22,608 | column "60 Years Old & Above" | match |
+| Voters, men and women of bands other than 35 to 49 | in `data/voters.csv` | not in notes | same row | no scene figure |
+| Census dates (14) | in `src/config/census.ts` | not in notes | workbook header rows and OpenSTAT column titles (see above) | no scene figure |
+
+Counts (table rows): 19 match, 2 differs, 1 not reachable, 8 with no scene figure to compare (several rows cover more than one number).
+
+Existing figures left as they were: 2000, 2007, 2010, 2015, 2020 and 2024 population, households 2020 and 2024.

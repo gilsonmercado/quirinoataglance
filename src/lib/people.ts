@@ -93,12 +93,26 @@ function checkBands<T extends BandRow>(
 }
 
 // Error messages, empty when the file is fine.
-export function checkAgeSex(rows: AgeSexRow[], placeIds: Set<string>, sourceIds: Set<string>): string[] {
+// `household` is the household_population of a place and year, or null when there is no figure (then the total is not checked).
+export function checkAgeSex(
+  rows: AgeSexRow[],
+  placeIds: Set<string>,
+  sourceIds: Set<string>,
+  household: (place: string, year: number) => number | null = () => null,
+): string[] {
   const errors: string[] = [];
   rows.forEach((r, i) => {
     if (!/^\d{4}$/.test(String(r.year))) errors.push(`age-sex.csv row ${i + 1}: year must be four digits`);
   });
-  checkBands("age-sex.csv", rows, (r) => String(r.year), AGE_BANDS, placeIds, sourceIds, errors);
+  for (const set of checkBands("age-sex.csv", rows, (r) => String(r.year), AGE_BANDS, placeIds, sourceIds, errors)) {
+    const { place, year } = set[0];
+    if (!Number.isInteger(year)) continue;
+    const total = household(place, year);
+    const sum = set.reduce((n, r) => n + r.men + r.women, 0);
+    if (total !== null && sum !== total) {
+      errors.push(`age-sex.csv: "${place}" ${year}: men and women of all bands add up to ${sum}, but household_population for ${year} is ${total}`);
+    }
+  }
   return errors;
 }
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validate } from "../src/lib/data";
+import { latest, loadData, provinceOf, validate } from "../src/lib/data";
+import { shownPairs } from "../src/lib/shown";
 import {
   AGE_BANDS,
   VOTER_BANDS,
@@ -25,7 +26,8 @@ const ages = (): AgeSexRow[] => AGE_BANDS.map((band) => ({ place: "testprov", ye
 // Men and women of the five bands add up to 130,307 (or to 130,306 with `short`).
 const voters = (short = 0): VoterRow[] =>
   VOTER_BANDS.map((band, i) => ({ place: "testprov", as_of: "2025-05-12", band, men: 13000, women: i === 0 ? 13307 - short : 13000, source: "src1" }));
-const ageErrors = (rows: AgeSexRow[]) => checkAgeSex(rows, places, sources).join("\n");
+const ageErrors = (rows: AgeSexRow[], household: (p: string, y: number) => number | null = none) =>
+  checkAgeSex(rows, places, sources, household).join("\n");
 const voterErrors = (rows: VoterRow[], registered: (p: string, y: number) => number | null = none) =>
   checkVoters(rows, places, sources, registered).join("\n");
 
@@ -78,6 +80,27 @@ describe("checkAgeSex", () => {
     expect(withRow({ year: Number.NaN })).toMatch(/row 2.*year/);
     expect(withRow({ place: "nowhere" })).toContain('unknown place "nowhere"');
     expect(withRow({ source: "nope" })).toContain('unknown source "nope"');
+  });
+});
+
+describe("checkAgeSex against household_population", () => {
+  // ages() gives 18 bands of 10 men and 11 women: 378 people.
+  it("accepts bands that add up to the household population of that place and year", () => {
+    const asked: [string, number][] = [];
+    expect(ageErrors(ages(), (p, y) => (asked.push([p, y]), 378))).toBe("");
+    expect(asked).toEqual([["testprov", 2020]]);
+  });
+  it("rejects bands that do not add up, naming both numbers", () => {
+    const errs = ageErrors(ages(), () => 400);
+    expect(errs).toContain("378");
+    expect(errs).toContain("400");
+    expect(errs).toMatch(/age-sex\.csv.*"testprov" 2020.*household_population/);
+  });
+  it("skips the check when there is no household_population figure", () => {
+    expect(ageErrors(ages(), none)).toBe("");
+  });
+  it("does not add up an incomplete set", () => {
+    expect(ageErrors(ages().slice(0, 17), () => 400)).not.toContain("household_population");
   });
 });
 
@@ -141,6 +164,17 @@ describe("validate() with the age and voter files", () => {
     expect(validate(folder(validDir, 170))).toEqual([]);
     expect(validate(folder(validDir, 171)).join("\n")).toMatch(/voters\.csv.*170.*171/);
   });
+  it("takes the age total from the household_population observation of the same year", () => {
+    const withHousehold = (value: number) => {
+      const dir = folder(validDir);
+      writeFileSync(join(dir, "indicators.csv"), "id,category,label,unit,decimals,glossary_id\nhousehold_population,social,People in households,persons,0,\n");
+      writeFileSync(join(dir, "observations.csv"), `place,indicator,year,value,source,licence\ntestprov,household_population,2020,${value},src1,L\n`);
+      return dir;
+    };
+    // The fixture's 18 bands add up to 3,726 people.
+    expect(validate(withHousehold(3726))).toEqual([]);
+    expect(validate(withHousehold(3727)).join("\n")).toMatch(/age-sex\.csv.*3726.*3727/);
+  });
   it("reports problems in both files", () => {
     const errs = validate(folder(badDir)).join("\n");
     expect(errs).toMatch(/age-sex\.csv.*missing band "85\+"/);
@@ -150,5 +184,24 @@ describe("validate() with the age and voter files", () => {
     const dir = folder(validDir);
     writeFileSync(join(dir, "voters.csv"), 'place,as_of,band,men,women,source\n"testprov,2025\n');
     expect(validate(dir).join("\n")).toMatch(/voters\.csv: cannot load/);
+  });
+});
+
+describe("other provinces in the real data (comparison only)", () => {
+  const ds = loadData("data");
+  const others = ds.places.filter((p) => p.type === "other_province");
+
+  it("has the four other Cagayan Valley provinces, each with its 2024 count", () => {
+    expect(others.map((p) => p.id).sort()).toEqual(["batanes", "cagayan", "isabela", "nueva-vizcaya"]);
+    for (const p of others) expect(latest(ds, p.id, "population")?.year, p.id).toBe(2024);
+  });
+  it("leaves them out of every list a page builds from places (no page, not part of Quirino)", () => {
+    const ids = new Set(others.map((p) => p.id));
+    expect(shownPairs(ds).filter((x) => ids.has(x.place.id))).toEqual([]);
+    expect(provinceOf(ds).id).toBe("quirino");
+    const towns = ds.places.filter((p) => p.type === "municipality");
+    expect(towns).toHaveLength(6);
+    const townTotal = towns.reduce((n, t) => n + (latest(ds, t.id, "population")?.value ?? 0), 0);
+    expect(townTotal).toBe(latest(ds, "quirino", "population")?.value);
   });
 });

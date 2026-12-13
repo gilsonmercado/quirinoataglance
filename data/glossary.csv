@@ -38,3 +38,4 @@ registered_death,Registered death,"A death that was recorded with the civil regi
 infant_death,Infant death,"The death of a baby before its first birthday. It is counted among a place's registered deaths, under the baby's usual residence."
 maternal_death,Maternal death,"The death of a woman from causes linked to pregnancy, childbirth or the weeks after. It is counted among a place's registered deaths, under her usual residence."
 usual_residence,Usual residence,"The place where a person normally lives, whether or not they were there when the event happened. Births are counted by the mother's usual residence and deaths by the usual residence of the person who died, so a town with a hospital does not show other towns' births or deaths."
+household_population,Household population,People who live in private households. It leaves out people in institutions.
