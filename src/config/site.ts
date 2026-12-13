@@ -10,12 +10,17 @@ type SiteConfig = {
   searchHref: string;
   // One line under the home page photo. Change it when the photo in data/images.csv changes.
   homeCaption?: string;
-  // Optional: add `contact: { email: "..." }` once the owner supplies one.
-  contact?: { email?: string };
+  // Optional contact details. `email` is shown on the Contact page, so leave it out to keep an address private.
+  // `formKey` is the Web3Forms access key: it turns on the "Report a mistake" form (Contact page) and its footer
+  // link. Reports go by email to the address the key was made with; the key is public and does not reveal it.
+  contact?: { email?: string; formKey?: string };
+  // The live address, used where a full https:// link is needed (the form's thank-you page).
+  url: string;
 };
 
 export const site: SiteConfig = {
   name: "Quirino at a Glance",
+  url: "https://quirinoataglance.vercel.app",
   homeCaption: "The Government Center.",
   tagline: "Data, maps and plans for Quirino province, in plain language.",
   disclaimer:

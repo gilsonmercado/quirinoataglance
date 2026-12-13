@@ -10,6 +10,7 @@ import SourceNote from "../src/components/SourceNote.astro";
 import PendingNotice from "../src/components/PendingNotice.astro";
 import PhotoCredit from "../src/components/PhotoCredit.astro";
 import TileBand from "../src/components/TileBand.astro";
+import ReportForm from "../src/components/ReportForm.astro";
 
 const full = loadData("tests/fixtures/valid");
 const empty = loadData("tests/fixtures/empty");
@@ -276,5 +277,47 @@ describe("TileBand", () => {
     ] }];
     const html = await render(TileBand, { tiles: two, data: full });
     expect(html).toMatch(/300 towns · 300 barangays/);
+  });
+});
+
+describe("ReportForm", () => {
+  const props = { formKey: "test-key-123", thanksUrl: "https://quirinoataglance.vercel.app/contact/thanks/" };
+  const form = async () =>
+    new JSDOM(await render(ReportForm, props)).window.document.querySelector("form") as HTMLFormElement;
+
+  it("posts to Web3Forms with the key, subject, sender name and the thank-you page", async () => {
+    const f = await form();
+    expect(f.getAttribute("action")).toBe("https://api.web3forms.com/submit");
+    expect(f.getAttribute("method")?.toLowerCase()).toBe("post");
+    const hidden = (n: string) => f.querySelector(`input[type="hidden"][name="${n}"]`)?.getAttribute("value");
+    expect(hidden("access_key")).toBe("test-key-123");
+    expect(hidden("subject")).toBe("Quirino at a Glance: mistake report");
+    expect(hidden("from_name")).toBe("Quirino at a Glance");
+    expect(hidden("redirect")).toBe(props.thanksUrl);
+  });
+
+  it("has three labelled fields: a required message, an optional page and an optional email", async () => {
+    const f = await form();
+    const what = f.querySelector('textarea[name="message"]') as HTMLTextAreaElement;
+    const where = f.querySelector('input[name="page"]') as HTMLInputElement;
+    const email = f.querySelector('input[name="email"]') as HTMLInputElement;
+    for (const el of [what, where, email]) {
+      expect(el).not.toBeNull();
+      expect(f.querySelector(`label[for="${el.id}"]`)).not.toBeNull();
+    }
+    expect(what.required).toBe(true);
+    expect(where.required).toBe(false);
+    expect(email.required).toBe(false);
+    expect(email.type).toBe("email");
+    expect(f.querySelector('button[type="submit"]')?.textContent).toBe("Send report");
+  });
+
+  it("hides the robot trap from people and keyboards, and shows no email address", async () => {
+    const f = await form();
+    const trap = f.querySelector('input[name="botcheck"]') as HTMLInputElement;
+    expect(trap.hidden).toBe(true);
+    expect(trap.getAttribute("tabindex")).toBe("-1");
+    expect(f.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(f.outerHTML).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });
 });

@@ -1,0 +1,57 @@
+---
+// "Report a mistake" form. A plain HTML form, no JavaScript: Web3Forms emails each report to the
+// owner. The page holds only the public access key, never the owner's address.
+interface Props {
+  /** Web3Forms access key (public by design). */
+  formKey: string;
+  /** Absolute https:// address of the thank-you page; Web3Forms' free plan needs the same domain. */
+  thanksUrl: string;
+}
+const { formKey, thanksUrl } = Astro.props;
+---
+
+<form class="report-form" action="https://api.web3forms.com/submit" method="post">
+  <input type="hidden" name="access_key" value={formKey} />
+  <input type="hidden" name="subject" value="Quirino at a Glance: mistake report" />
+  <input type="hidden" name="from_name" value="Quirino at a Glance" />
+  <input type="hidden" name="redirect" value={thanksUrl} />
+  <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
+  <p>
+    <label for="report-what">What's wrong?</label>
+    <textarea id="report-what" name="message" rows="5" required></textarea>
+  </p>
+  <p>
+    <label for="report-where">Which page or figure? (optional)</label>
+    <input id="report-where" type="text" name="page" />
+  </p>
+  <p>
+    <label for="report-email">Your email, if you'd like a reply (optional)</label>
+    <input id="report-email" type="email" name="email" autocomplete="email" />
+  </p>
+  <button class="btn" type="submit">Send report</button>
+</form>
+
+<style>
+  .report-form {
+    max-width: var(--measure);
+  }
+  .report-form p {
+    margin: 0 0 var(--space-4);
+  }
+  label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-weight: var(--weight-semibold);
+  }
+  textarea,
+  input {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border: var(--border-width-control) solid var(--color-border-control);
+    border-radius: var(--radius-md);
+  }
+</style>

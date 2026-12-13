@@ -1,9 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageBanner from "../components/PageBanner.astro";
+import ReportForm from "../components/ReportForm.astro";
 import { site } from "../config/site";
 
 const email = site.contact?.email;
+const formKey = site.contact?.formKey;
 ---
 
 <Base title="Contact">
@@ -16,9 +18,20 @@ const email = site.contact?.email;
         <p>
           Email: <a href={`mailto:${email}`}>{email}</a>
         </p>
+      ) : formKey ? (
+        <p>Found a wrong figure, a typo or a broken link? Tell us with the form below.</p>
       ) : (
         <p>Contact details have not been added yet.</p>
       )
     }
   </section>
+
+  {
+    formKey && (
+      <section id="report" aria-labelledby="report-heading">
+        <h2 id="report-heading">Report a mistake</h2>
+        <ReportForm formKey={formKey} thanksUrl={`${site.url}/contact/thanks/`} />
+      </section>
+    )
+  }
 </Base>

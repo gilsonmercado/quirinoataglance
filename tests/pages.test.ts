@@ -213,6 +213,10 @@ describe("page banners and footer credits (every built page)", () => {
       expect(d.querySelectorAll("header"), f).toHaveLength(1);
       expect(d.querySelectorAll("footer"), f).toHaveLength(1);
       expect(d.querySelector('footer a[href="/sources#photo-credits"]')?.textContent, f).toBe("Photo credits");
+      // The Report a mistake link appears only once a Web3Forms key turns the form on.
+      const report = d.querySelector('footer a[href="/contact#report"]');
+      if (site.contact?.formKey) expect(report?.textContent, f).toBe("Report a mistake");
+      else expect(report, f).toBeNull();
     }
   });
 

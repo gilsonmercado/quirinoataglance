@@ -79,7 +79,8 @@ GitHub Pages and Cloudflare Pages also work with the same `dist` folder.
 Open `src/config/site.ts` in Notepad.
 
 - Site name: change the text after `name:`.
-- Contact email: inside the `site` block, add a line `contact: { email: "you@yourdomain" },` (the file has a comment showing where). Until then the Contact page says no public email is set.
+- Report a mistake form (keeps your email private): get a free access key at web3forms.com using your email; they email you the key. Inside the `site` block, add a line `contact: { formKey: "your-key" },`. The Contact page then shows the form, and every page's footer links to it. Reports arrive in your inbox with the subject "Quirino at a Glance: mistake report"; press Reply to answer a visitor who left their email. The key is public by design and does not show your address. Without a key the form and the footer link stay hidden.
+- Contact email (shown publicly): add `email: "you@yourdomain"` inside the same `contact: { … }` braces. Leave it out to keep your address off the site. With neither set, the Contact page says contact details have not been added yet.
 
 Then run the check and build again.
 

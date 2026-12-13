@@ -135,10 +135,31 @@ describe("Contact", () => {
     if (email) {
       expect(d.querySelector(`a[href="mailto:${email}"]`)).not.toBeNull();
       expect(main(d)).not.toContain("Contact details have not been added yet.");
+    } else if (site.contact?.formKey) {
+      expect(main(d)).not.toContain("Contact details have not been added yet.");
+      expect(d.querySelector('a[href^="mailto:"]')).toBeNull();
     } else {
       expect(main(d)).toContain("Contact details have not been added yet.");
       expect(d.querySelector('a[href^="mailto:"]')).toBeNull();
     }
+  });
+
+  it("shows the Report a mistake form only when a form key is set, sending visitors back to this site", () => {
+    const d = page("dist", "contact");
+    const form = d.querySelector("#report form");
+    if (site.contact?.formKey) {
+      expect(form?.getAttribute("action")).toBe("https://api.web3forms.com/submit");
+      expect(form?.querySelector('input[name="redirect"]')?.getAttribute("value")).toBe(`${site.url}/contact/thanks/`);
+    } else {
+      expect(d.querySelector("form")).toBeNull();
+    }
+  });
+
+  it("has a thank-you page that leads back home", () => {
+    const d = page("dist", "contact/thanks");
+    expect(d.querySelector(".page-banner h1")?.textContent).toBe("Thank you");
+    expect(main(d)).toContain("Your report was sent");
+    expect(d.querySelector('main a[href="/"]')).not.toBeNull();
   });
 });
 
@@ -202,7 +223,7 @@ describe("section headings are unchanged by the page banner", () => {
     credits: ["Credits", ["Using this site's content", "Software credits"]],
     glossary: ["Glossary", ["Terms"]],
     "plans-and-reports": ["Plans & Reports", ["Documents"]],
-    contact: ["Contact", ["Get in touch"]],
+    contact: ["Contact", site.contact?.formKey ? ["Get in touch", "Report a mistake"] : ["Get in touch"]],
   };
   for (const [name, [title, sections]] of Object.entries(want)) {
     it(name, () => {

@@ -10,7 +10,7 @@ const lastChecked = formatLongDate(loadLastChecked());
   <div class="inner">
     <p class="name"><LogoMark /><span>{site.name}</span></p>
     <p class="disclaimer">{site.disclaimer}</p>
-    <p class="checked">Figures last checked on {lastChecked}. <a href="/sources#photo-credits">Photo credits</a></p>
+    <p class="checked">Figures last checked on {lastChecked}. <a href="/sources#photo-credits">Photo credits</a>{site.contact?.formKey && <> · <a href="/contact#report">Report a mistake</a></>}</p>
   </div>
 </footer>
 

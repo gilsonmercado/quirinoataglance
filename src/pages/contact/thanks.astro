@@ -1,0 +1,15 @@
+---
+// Where Web3Forms sends a visitor after a "Report a mistake" form is sent (see ReportForm.astro).
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+---
+
+<Base title="Report sent">
+  <PageBanner title="Thank you" />
+
+  <section aria-labelledby="sent-heading" data-pagefind-ignore>
+    <h2 id="sent-heading">Your report was sent</h2>
+    <p>Thank you for helping keep this site right. If you left your email, you may get a reply.</p>
+    <p><a href="/">Back to the home page</a></p>
+  </section>
+</Base>
