@@ -157,11 +157,14 @@ if (counts.length > 1) {
   }
   @media (min-width: 56rem) {
     .overview {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: 1fr 1fr;
     }
     .overview > .stats:only-child {
       grid-column: 1 / -1;
     }
+  }
+  .overview > * {
+    min-inline-size: 0;
   }
   .stats {
     margin: 0;
