@@ -1,0 +1,34 @@
+---
+import type { ImageCredit } from "../lib/images";
+import Photo from "./Photo.astro";
+
+interface Props {
+  images: ImageCredit[];
+}
+const { images } = Astro.props;
+---
+
+{
+  images.length > 0 && (
+    <div class="home-photos">
+      {images.map((image) => (
+        <Photo image={image} sizes="(min-width: 40rem) 50vw, 100vw" caption={image.title} widths={[480, 960]} />
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .home-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+    gap: var(--space-5);
+    align-items: start;
+    margin-block-start: var(--space-8);
+  }
+  /* Same shape side by side: a tall photo is cropped to the shape of a wide one. */
+  .home-photos :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+</style>

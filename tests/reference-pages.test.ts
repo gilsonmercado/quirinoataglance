@@ -124,7 +124,7 @@ describe("Credits", () => {
     const s = page("dist", "sources");
     expect(s.querySelector('main a[href="/credits"]')).not.toBeNull();
     expect(main(s)).not.toContain("Software credits");
-    expect(main(s)).not.toContain("CC BY 4.0");
+    expect(main(s)).not.toContain("share and adapt them");
   });
 });
 

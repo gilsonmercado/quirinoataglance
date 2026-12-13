@@ -6,12 +6,15 @@ interface Props {
 }
 const { image } = Astro.props;
 let sourceName = "source";
+// Photos taken for this site point to its own About page: the credit then needs no "via".
+let own = false;
 try {
   const host = new URL(image.source_url).hostname;
   sourceName = host === "commons.wikimedia.org" ? "Wikimedia Commons" : host;
+  own = host === "quirinoataglance.vercel.app";
 } catch {}
 ---
 
 <p class="photo-credit">
-  Photo: {image.title} by {image.author}, <a href={image.licence_url}>{image.licence}</a>, via <a href={image.source_url}>{sourceName}</a>
+  Photo: {image.title} by {image.author}, <a href={image.licence_url}>{image.licence}</a>{!own && <>, via <a href={image.source_url}>{sourceName}</a></>}
 </p>

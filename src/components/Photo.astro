@@ -10,8 +10,10 @@ interface Props {
   class?: string;
   // One line about what the photo shows, above the credit.
   caption?: string;
+  // Fewer widths for small photos keep the page light.
+  widths?: number[];
 }
-const { image, sizes, loading = "lazy", class: className, caption } = Astro.props;
+const { image, sizes, loading = "lazy", class: className, caption, widths = [480, 960, 1600] } = Astro.props;
 
 // The photo file named in data/images.csv is looked up among src/assets/photos; no path is written here.
 const photos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
@@ -26,7 +28,7 @@ const photo = Object.entries(photos).find(([path]) => path.split("/").pop() === 
         alt={image.alt}
         width={1600}
         height={Math.round((1600 * photo.height) / photo.width)}
-        widths={[480, 960, 1600]}
+        widths={widths}
         sizes={sizes}
         formats={["avif", "webp"]}
         fallbackFormat="jpg"

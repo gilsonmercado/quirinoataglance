@@ -16,7 +16,7 @@ type SiteConfig = {
 
 export const site: SiteConfig = {
   name: "Quirino at a Glance",
-  homeCaption: "The province's name in letters outside the Quirino Province Museum and Library, in Cabarroguis.",
+  homeCaption: "The Government Center.",
   tagline: "Data, maps and plans for Quirino province, in plain language.",
   disclaimer:
     "Quirino at a Glance is an independent project. It is not run by, or affiliated with, any government office. Figures are compiled from public sources listed on the Sources page.",

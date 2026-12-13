@@ -245,6 +245,8 @@ The shapes are a guide only, not legal boundaries, and the site says so next to 
 
 The photo at the top of the home page, beside the key figure cards, is the file named in the `hero` row of `data/images.csv`. The file itself is in `src/assets/photos/`. The line of text under it is `homeCaption` in `src/config/site.ts`: change it when you change the photo, so it still describes what is shown.
 
+More photos sit in a row under the key figure cards: every row whose `id` starts with `home-` (for example `home-dome`, `home-field`), in the order they appear in the file. Their `title` is shown as the caption, so write it as the place's name. Photos you took yourself use your name as `author`, `CC BY 4.0` with `https://creativecommons.org/licenses/by/4.0/` as the licence, and `https://quirinoataglance.vercel.app/about/` as `source_url`; their credit then reads "Photo: <title> by <author>, CC BY 4.0". Resize a phone photo to about 1200 pixels wide before adding it. The home page has its own size limit of 10 KB (every other ordinary page has 8 KB), so three photos fit there; a fourth may not.
+
 ### Which licences are allowed
 
 Only photos that anyone may reuse: **CC BY**, **CC BY-SA**, **CC0** or **Public domain**. Write the licence exactly like these examples: `CC BY 4.0`, `CC BY-SA 4.0`, `CC BY 3.0 IGO`, `CC0`, `Public domain`. CC BY and CC BY-SA need the version number. Anything marked NC (non-commercial) or ND (no changes), "Fair use" or "All rights reserved" is refused. A photo you found on a website or on social media is not free just because you can download it.

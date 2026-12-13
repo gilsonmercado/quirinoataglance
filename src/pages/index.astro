@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import HomeHead from "../components/HomeHead.astro";
 import HomeOverview from "../components/HomeOverview.astro";
+import HomePhotos from "../components/HomePhotos.astro";
 import TileBand from "../components/TileBand.astro";
 import { site } from "../config/site";
 import { HOME_TILES } from "../config/shown";
@@ -10,6 +11,8 @@ import { loadData, provinceOf } from "../lib/data";
 const data = loadData();
 const province = provinceOf(data).id;
 const heroImage = data.images.find((i) => i.id === "hero");
+// More photos under the figures: every images.csv row whose id starts with "home-", in file order.
+const morePhotos = data.images.filter((i) => i.id.startsWith("home-"));
 const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ ...f, place: province })) }));
 ---
 
@@ -17,6 +20,8 @@ const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ .
   <HomeHead title={site.name} />
 
   <HomeOverview place={province} data={data} image={heroImage} />
+
+  <HomePhotos images={morePhotos} />
 
   <TileBand tiles={tiles} data={data} />
 
@@ -30,5 +35,6 @@ const tiles = HOME_TILES.map((t) => ({ ...t, figures: t.figures?.map((f) => ({ .
       </div>
     </form>
   </section>
+
 </Base>
 
