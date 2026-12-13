@@ -81,3 +81,34 @@ describe("Pyramid", () => {
     expect(html).not.toContain("data-chart");
   });
 });
+
+describe("LineSvg uneven years", () => {
+  const years = [1939, 1948, 2024];
+  const series = [{ label: "Q", points: years.map((x, i) => ({ x, y: 10 * (i + 1) })) }];
+  it("positions path points and labels in proportion to the year", async () => {
+    const { doc } = await render(LineSvg, { series, xLabels: [1939, 1948, 2024], label: "Pop" });
+    const nums = doc.querySelector("svg path")!.getAttribute("d")!.match(/-?\d+(\.\d+)?/g)!.map(Number);
+    const xs = [nums[0], nums[2], nums[4]];
+    const frac = (x: number) => (x - xs[0]) / (xs[2] - xs[0]);
+    expect(frac(xs[1])).toBeCloseTo((1948 - 1939) / (2024 - 1939), 2);
+    const lefts = [...doc.querySelectorAll(".xl span")].map((e) => parseFloat(e.getAttribute("style")!.match(/left:([\d.]+)%/)![1]));
+    expect((lefts[1] - lefts[0]) / (lefts[2] - lefts[0])).toBeCloseTo((1948 - 1939) / (2024 - 1939), 2);
+    expect(lefts[0]).toBeCloseTo(xs[0], 1);
+  });
+  it("end values use the series' own first and last x, not xLabels", async () => {
+    const { doc } = await render(LineSvg, { series, xLabels: [1950, 2000], label: "Pop" });
+    const ends = doc.querySelector(".ends")!.textContent!;
+    expect(ends).toContain("1939");
+    expect(ends).toContain("2024");
+    expect(ends).not.toContain("1950");
+  });
+});
+
+describe("NaN guards", () => {
+  it("BarList and SplitBar give 0% for NaN", async () => {
+    const b = await render(BarList, { items: [{ label: "a", value: 5, display: "5" }, { label: "b", value: NaN, display: "n/a" }], label: "x" });
+    expect(b.html).not.toContain("NaN");
+    const s = await render(SplitBar, { parts: [{ label: "a", value: NaN, display: "n/a" }, { label: "b", value: 2, display: "2" }], label: "x" });
+    expect(s.html).not.toContain("NaN");
+  });
+});

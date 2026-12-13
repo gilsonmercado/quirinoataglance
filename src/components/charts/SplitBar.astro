@@ -3,8 +3,8 @@ interface Part { label: string; value: number; display: string }
 interface Props { parts: Part[]; label: string }
 const { label } = Astro.props;
 const parts = Astro.props.parts.slice(0, 8);
-const total = parts.reduce((s, p) => s + p.value, 0);
-const widths = parts.map((p) => (total > 0 ? (p.value / total) * 100 : 0));
+const total = parts.reduce((s, p) => s + (Number.isFinite(p.value) ? p.value : 0), 0);
+const widths = parts.map((p) => (total > 0 && Number.isFinite(p.value) ? (p.value / total) * 100 : 0));
 const w = (n: number) => `${Math.round(widths[n] * 100) / 100}%`;
 ---
 
@@ -27,11 +27,11 @@ const w = (n: number) => `${Math.round(widths[n] * 100) / 100}%`;
   .sw { flex: none; width: 1rem; height: 1rem; }
   .val { margin-left: auto; font-variant-numeric: tabular-nums; }
   .s0 { background: var(--color-primary-600); }
-  .s1 { background: var(--color-accent-500); }
-  .s2 { background: var(--color-water-500); }
-  .s3 { background: var(--color-gold-500); }
+  .s1 { background: var(--color-accent-400); }
+  .s2 { background: var(--color-water-600); }
+  .s3 { background: var(--color-gold-600); }
   .s4 { background: var(--color-neutral-500); }
-  .s5 { background: var(--color-primary-300); }
-  .s6 { background: var(--color-accent-200); }
-  .s7 { background: var(--color-water-300); }
+  .s5 { background: var(--color-primary-800); }
+  .s6 { background: var(--color-accent-700); }
+  .s7 { background: var(--color-water-800); }
 </style>

@@ -125,6 +125,7 @@ describe("UI component and graphic contrast (3:1)", () => {
     ["--color-brand", "--color-bg"],
     ["--color-primary-500", "--color-bg"], // green bars on white (later tasks)
     ["--color-accent-500", "--color-bg"], // orange bars and swatches on white
+    ...["primary-600", "accent-400", "water-600", "gold-600", "neutral-500", "primary-800", "accent-700", "water-800"].map((n) => [`--color-${n}`, "--color-bg"] as [string, string]), // SplitBar swatches
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-bg"] as [string, string]),
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-surface-raised"] as [string, string]),
   ];

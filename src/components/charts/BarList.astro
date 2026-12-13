@@ -3,7 +3,7 @@ interface Item { label: string; value: number; display: string; highlight?: bool
 interface Props { items: Item[]; label: string }
 const { items, label } = Astro.props;
 const max = Math.max(0, ...items.map((i) => i.value));
-const pct = (v: number) => (max > 0 ? `${Math.round((v / max) * 1000) / 10}%` : "0%");
+const pct = (v: number) => (max > 0 && Number.isFinite(v) ? `${Math.round((v / max) * 1000) / 10}%` : "0%");
 ---
 
 <ol class="bar-list" aria-label={label}>
