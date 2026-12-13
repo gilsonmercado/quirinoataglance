@@ -22,6 +22,11 @@ of guessing.
   satellite-model rain and temperature estimates by month, height above sea
   level by town, and links to the government's hazard maps; rainy days and
   rivers are still pending.
+  The People tab (`/data-bank/people/`) shows census counts back to 1939,
+  comparison with Cagayan Valley, town shares, an age pyramid, registered
+  voters, households, and births and deaths. A tab bar links the Data Bank
+  pages (Overview, People, Places, Land, Economy, Government, History, Sources);
+  the old social and other category addresses forward to the People tab.
 - **Atlas** – a map of the six municipalities, coloured by population, density
   or growth, and a barangay map that shows one town at a time, coloured by
   population. The shapes are a guide, not legal boundaries.

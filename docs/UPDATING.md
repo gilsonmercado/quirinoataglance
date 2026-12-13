@@ -205,6 +205,15 @@ Rules (`npm run check:data` stops and says which row is wrong):
 - Copy the numbers from the source. Do not estimate or fill gaps yourself; if a group is not published, leave the whole set out.
 - In voters.csv, all men and women of one place and date must add up to the `registered_voters` figure in `observations.csv` for the same place and the year of `as_of`. This is checked only when that figure has been entered.
 
+### Adding to the People tab (/data-bank/people/)
+
+- **A new census year:** add one row for each indicator (population, households, and so on) to `observations.csv` for `quirino` and for each town, with the year, the value, the source id and the licence. The census table and the chart pick the new year up by themselves. Counts from before 2000 are shown as "as the province was then"; do not change older rows to fit today's area.
+- **Age and sex rows:** add all 18 age groups for the place and year to `age-sex.csv` (rules above). The age pyramid uses the latest year; the age table shows the latest and the one before it.
+- **Voter rows:** add all 5 age groups for the place and date to `voters.csv`, and enter `registered_voters` in `observations.csv` so the two can be compared.
+- **A new province** (for the comparison with Cagayan Valley): add a row for it in `places.csv` and its `population` rows in `observations.csv`. A province with no figures is simply left out of the comparison.
+- **The tab bar** (Overview, People, Places, Land, Economy, Government, History, Sources) is listed in `src/config/tabs.ts`. Edit that one list to rename a tab or change the order.
+- **Page weight:** the People tab has its own page-weight limit of 15 KB. After adding rows, run `npm run test:launch`; if the People tab is over, tell whoever looks after the site rather than raising the limit.
+
 ## History and culture (data/history.csv)
 
 The History and culture page lists the events that made Quirino a province, and a few celebrations. They come from one file, `data/history.csv`, with one row per entry.
