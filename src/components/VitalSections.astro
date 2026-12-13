@@ -5,14 +5,19 @@ import LineSvg from "./charts/LineSvg.astro";
 import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
 import SourceNote from "./SourceNote.astro";
+import RefMark from "./RefMark.astro";
 import { VITAL } from "../config/shown";
+import { vitalTownYear } from "../lib/vital";
 import { formatParts, loadData, provinceOf, series, sourceGroups, type Dataset } from "../lib/data";
 import { tickYears } from "../lib/census";
 
 interface Props {
   data?: Dataset;
+  // Numbered source marks from the page (lib/vital.ts vitalPoints gives the points): one per key figure, in
+  // VITAL_FIGURES order, then the yearly and the town table. Without them each block names its source in full.
+  marks?: { figures: number[][]; yearly: number[]; towns: number[] };
 }
-const { data = loadData() } = Astro.props;
+const { data = loadData(), marks } = Astro.props;
 const place = provinceOf(data).id;
 const firstYear = Math.min(...[VITAL.births, VITAL.deaths].flatMap((id) => series(data, place, id).map((p) => p.year)));
 
@@ -33,10 +38,7 @@ const yearlyNotes = yearly.flatMap((s) => sourceGroups(s.points).map((g) => ({ l
 // The town table shows one year: the newest that any town has a births or deaths figure for. Towns in name order.
 const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
 const ids = [VITAL.births, VITAL.deaths, VITAL.infant, VITAL.maternal];
-const townYears = towns.flatMap((t) =>
-  ids.flatMap((id) => series(data, t.id, id).filter((p) => p.value !== null).map((p) => p.year)),
-);
-const townYear = townYears.length ? Math.max(...townYears) : null;
+const townYear = vitalTownYear(data);
 const pointOf = (town: string, id: string) => series(data, town, id).find((p) => p.year === townYear && p.value !== null);
 // Table cells show the bare number: the column heading says what is counted.
 const cell = (value: number | null, id: string) => formatParts(value, id, data).number;
@@ -63,10 +65,10 @@ const credits = [
 <section aria-labelledby="vital-heading">
   <h2 id="vital-heading">Births and deaths</h2>
   <div class="figures">
-    <KeyFigure label="Births" place={place} indicator={VITAL.births} data={data} />
-    <KeyFigure label="Deaths" place={place} indicator={VITAL.deaths} data={data} />
-    <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} />
-    <KeyFigure label="Maternal deaths" place={place} indicator={VITAL.maternal} data={data} />
+    <KeyFigure label="Births" place={place} indicator={VITAL.births} data={data} refs={marks?.figures[0]} />
+    <KeyFigure label="Deaths" place={place} indicator={VITAL.deaths} data={data} refs={marks?.figures[1]} />
+    <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} refs={marks?.figures[2]} />
+    <KeyFigure label="Maternal deaths" place={place} indicator={VITAL.maternal} data={data} refs={marks?.figures[3]} />
   </div>
   <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
   {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
@@ -83,11 +85,15 @@ const credits = [
             columns={[{ key: "year", label: "Year" }, ...yearly.map((s) => ({ key: s.id, label: s.unit ? `${s.label} (${s.unit})` : s.label, numeric: true }))]}
             rows={yearlyRows}
           />
-          <ul class="vital-notes">
-            {yearlyNotes.map((n) => (
-              <li><span>{n.label}</span><SourceNote source={n.source} years={n.years} licence={n.licence} data={data} /></li>
-            ))}
-          </ul>
+          {marks ? (
+            <p class="vital-src">Sources <RefMark n={marks.yearly} /></p>
+          ) : (
+            <ul class="vital-notes">
+              {yearlyNotes.map((n) => (
+                <li><span>{n.label}</span><SourceNote source={n.source} years={n.years} licence={n.licence} data={data} /></li>
+              ))}
+            </ul>
+          )}
         </>
       )
     }
@@ -107,9 +113,11 @@ const credits = [
           rows={rows}
           sortable
         />
-        {credits.map((p) => (
-          <SourceNote source={p.source} years={[townYear]} licence={p.licence} data={data} />
-        ))}
+        {marks ? (
+          <p class="vital-src">Sources <RefMark n={marks.towns} /></p>
+        ) : (
+          credits.map((p) => <SourceNote source={p.source} years={[townYear]} licence={p.licence} data={data} />)
+        )}
       </>
     ) : (
       <PendingNotice />
@@ -122,5 +130,6 @@ const credits = [
   .vital-years h3 { margin: 0 0 var(--space-3); }
   .vital-notes { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
   .vital-notes li + li { margin-top: var(--space-2); }
+  .vital-src { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
   .vital-notes span { font-size: var(--text-sm); font-weight: var(--weight-bold); }
 </style>

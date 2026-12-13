@@ -1,5 +1,6 @@
 ---
-interface Row { band: string; men: number; women: number }
+// label: what the centre column shows (the band itself when absent); the order always comes from band.
+interface Row { band: string; label?: string; men: number; women: number }
 interface Props { rows: Row[] }
 // Oldest band on top whatever order the rows arrive in (sorted by the band's first number).
 const start = (b: string) => Number(b.match(/\d+/)?.[0] ?? 0);
@@ -13,14 +14,14 @@ const w = (v: number) => (max > 0 ? `${Math.round((v / max) * 1000) / 10}%` : "0
   {rows.map((r) => (
     <div class="row">
       <span class="side men"><span class="bar" style={`width:${w(r.men)}`}></span></span>
-      <span class="mid">{r.band}</span>
+      <span class="mid">{r.label ?? r.band}</span>
       <span class="side women"><span class="bar" style={`width:${w(r.women)}`}></span></span>
     </div>
   ))}
 </div>
 
 <style>
-  .row { display: grid; grid-template-columns: 1fr 3.5rem 1fr; gap: var(--space-1); align-items: center; }
+  .row { display: grid; grid-template-columns: 1fr 5.5rem 1fr; gap: var(--space-1); align-items: center; }
   .row.head { font-weight: var(--weight-semibold); }
   .row.head .side:first-child { text-align: right; }
   .mid { text-align: center; font-size: var(--text-sm, 0.875rem); font-variant-numeric: tabular-nums; }

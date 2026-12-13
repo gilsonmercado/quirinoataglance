@@ -7,6 +7,8 @@ import { ON_HOLD_INDICATORS, HOME_TILES } from "../src/config/shown";
 import { loadData, provinceOf, series } from "../src/lib/data";
 import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import KeyFigure from "../src/components/KeyFigure.astro";
 
 const read = (root: string, path: string) => readFileSync(`${root}/${path}/index.html`, "utf8");
 const docOf = (html: string) => new JSDOM(html).window.document;
@@ -46,6 +48,9 @@ describe("censusRows (real data)", () => {
   it("marks counts before 2000 as the area as it was then, and has no growth for the first census", () => {
     expect(rows.filter((r) => r.asThen).map((r) => r.year)).toEqual(rows.map((r) => r.year).filter((y) => y < 2000));
     expect(rows.at(-1)!.growth).toBeNull();
+    // The province was created in 1971: no growth across counts of other areas (earlier census before 1975).
+    expect(rows.filter((r) => r.growth === null).map((r) => r.year)).toEqual([1975, 1970, 1960, 1948, 1939]);
+    expect(rows.find((r) => r.year === 1980)!.growth).not.toBeNull();
     expect(rows[0].growth).toBe(0.81);
   });
   it("gives households and people per household where known", () => {
@@ -100,12 +105,18 @@ describe("People tab (real data)", () => {
     const row2024 = cells[0];
     expect(row2024).toEqual(["1 July 2024", "210,841", "0.81%", "53,373", "3.9"]);
     expect(cells.find((c) => c[0].endsWith("1939"))![1]).toBe("3,923");
+    // No figure for a census is "–" (explained once under the table), not "Data pending"; a fall would use a true minus.
+    expect(cells.find((c) => c[0].endsWith("1960"))).toEqual(["15 February 1960", "24,266", "–", "–", "–"]);
+    expect(squash(table.textContent)).not.toContain("Data pending");
+    expect(squash(table.textContent)).not.toMatch(/-\d/);
+    expect(squash(section("Population at each census").textContent)).toContain("– means no figure for that census.");
   });
 
   it("says once that old counts cover the area as it was then, and that growth is worked out by this site", () => {
     const text = squash(section("Population at each census").textContent);
     expect(text.match(/as it was then/g)).toHaveLength(1);
     expect(text).toContain("worked out by this site from the counts and census dates");
+    expect(text).toContain("Quirino became a province in 1971, so growth is given only between counts from 1975 on.");
     expect(squash(doc.querySelector("main")!.textContent).match(/as it was then/g)).toHaveLength(1);
   });
 
@@ -139,6 +150,9 @@ describe("People tab (real data)", () => {
     const s = section("Age and sex");
     expect(s.querySelector(".split")).not.toBeNull();
     expect(s.querySelectorAll(".pyramid .row:not(.head)")).toHaveLength(18);
+    // Centre labels read like the table: oldest on top.
+    const mids = [...s.querySelectorAll(".pyramid .row:not(.head) .mid")].map((m) => m.textContent);
+    expect([mids[0], mids.at(-1)]).toEqual(["85 and over", "Under 5"]);
     const table = [...s.querySelectorAll("table")].find((t) => [...t.querySelectorAll("thead th")].map((th) => squash(th.textContent)).join("|") === "Age|People|Men|Women")!;
     expect(table).toBeDefined();
     const rows = [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
@@ -168,6 +182,7 @@ describe("People tab (real data)", () => {
       ["2020", "203,530", "49,546", "4.1"],
       ["2015", "Data pending", "Data pending", "Data pending"],
     ]);
+    expect(squash(s.textContent)).toContain("The number of people in households is a little less than the population.");
   });
 
   it("draws no chart library, no download, never says official", () => {
@@ -184,6 +199,11 @@ describe("People tab (real data)", () => {
     const items = [...section("Sources for this page").querySelectorAll("ol.refs > li")].map((li) => li.id);
     expect(items.length).toBeGreaterThan(3);
     for (const id of items) expect(marks, id).toContain(id);
+    // Every source shown on the page is in the numbered list: no block names its source in a note of its own.
+    expect(doc.querySelectorAll("main .source-note")).toHaveLength(0);
+    for (const fig of doc.querySelectorAll("main .key-figure")) {
+      if (!fig.querySelector(".pending")) expect(fig.querySelector(".year .ref a"), fig.textContent!).not.toBeNull();
+    }
     // Every entry gives its licence and the years it supplies.
     for (const li of section("Sources for this page").querySelectorAll("ol.refs > li")) {
       expect(li.textContent).toMatch(/Licence:/);
@@ -210,11 +230,35 @@ describe("People tab (real data)", () => {
       infant_deaths_registered: "Births and deaths",
       maternal_deaths_registered: "Births and deaths",
     };
+    // What in its section shows the indicator itself.
+    const heads = (s: Element) => [...s.querySelectorAll("thead th")].map((th) => squash(th.textContent));
+    const labels = (s: Element) => [...s.querySelectorAll(".split .lab, .key-figure .label")].map((l) => squash(l.textContent));
+    const figure = (label: string) => (s: Element) => labels(s).includes(label);
+    const rankBlock = (s: Element) => [...s.querySelectorAll("h3")].some((h) => h.textContent === "Rank among all provinces of the Philippines" && h.parentElement!.querySelector(".pending, .ref") !== null);
+    const SHOWS: Record<string, (s: Element) => boolean> = {
+      population: (s) => heads(s).includes("Population") && s.querySelectorAll("tbody tr").length > 10,
+      households: (s) => heads(s).includes("Households"),
+      persons_per_household: (s) => heads(s).includes("People per household"),
+      household_population: (s) => heads(s).includes("People in households"),
+      population_rank_ph: rankBlock,
+      province_count_ph: rankBlock,
+      population_share_province: (s) => s.querySelectorAll(".split a[href^='/towns/']").length === 6,
+      age_under15_count: figure("Under 15"),
+      age_15_64_count: figure("15 to 64"),
+      age_65plus_count: figure("65 and over"),
+      registered_voters: (s) => [...s.querySelectorAll("tbody tr")].some((tr) => [...tr.children].map((c) => squash(c.textContent)).join(" ").startsWith("All ages 130,307")),
+      births_registered: figure("Births"),
+      deaths_registered: figure("Deaths"),
+      infant_deaths_registered: figure("Infant deaths"),
+      maternal_deaths_registered: figure("Maternal deaths"),
+    };
     const shown = data.indicators.filter((i) => ["social", "other"].includes(i.category) && !ON_HOLD_INDICATORS.includes(i.id));
     expect(shown.length).toBeGreaterThan(15);
     for (const ind of shown) {
-      if (bySection[ind.id]) expect(section(bySection[ind.id]), ind.id).toBeDefined();
-      else expect(squash(section("More figures").textContent), ind.id).toContain(ind.label);
+      if (bySection[ind.id]) {
+        expect(section(bySection[ind.id]), ind.id).toBeDefined();
+        expect(SHOWS[ind.id](section(bySection[ind.id])), ind.id).toBe(true);
+      } else expect(squash(section("More figures").textContent), ind.id).toContain(ind.label);
     }
   });
 });
@@ -245,6 +289,8 @@ describe("People tab without the new data (fixture builds)", () => {
     const other = refs.find((t) => t.includes("Other Source"))!;
     expect(other).toContain("2015");
     expect(other).toContain("Other licence");
+    expect(doc.querySelector('ol.refs a[href="https://example.org/other"]')?.textContent).toBe("Other Source");
+    expect(doc.querySelector('ol.refs a[href="https://example.org/source"]')?.textContent).toBe("Test Source");
     // A census with households only: the households table shows it, the rest pending.
     const hh = [...doc.querySelectorAll("main section")].find((x) => x.querySelector("h2")?.textContent === "Households")!;
     const rows2 = [...hh.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
@@ -302,5 +348,26 @@ describe("Sources page counts the age and voter rows", () => {
     // 18 age bands and 5 voter bands
     expect(entry("psa-openstat-age-2024")).toContain(`Supplies ${obs("psa-openstat-age-2024") + 18} figures`);
     expect(entry("comelec-2025-nle-voters")).toContain(`Supplies ${obs("comelec-2025-nle-voters") + 5} figures`);
+  });
+});
+
+describe("KeyFigure", () => {
+  const data = {
+    places: [{ id: "p", name: "P", type: "province", psgc: "" }],
+    indicators: [{ id: "deaths", category: "social", label: "Deaths", unit: "persons", decimals: 0, glossary_id: "" }],
+    sources: [{ id: "s", name: "S", url: "https://example.org/s", licence: "L" }],
+    images: [],
+    observations: [{ place: "p", indicator: "deaths", year: 2024, value: 1, source: "s", licence: "L" }],
+  };
+  const render = async (props: Record<string, unknown>) =>
+    docOf(await (await AstroContainer.create()).renderToString(KeyFigure, { props: { label: "Maternal deaths", place: "p", indicator: "deaths", data, ...props } }));
+  it("says 1 person, not 1 persons", async () => {
+    expect(squash((await render({})).querySelector(".value")!.textContent)).toBe("1 person");
+  });
+  it("with source marks, shows the year and the marks instead of a source note", async () => {
+    const doc = await render({ refs: [4] });
+    expect(squash(doc.querySelector(".year")!.textContent)).toBe("2024 [4]");
+    expect(doc.querySelector(".year a")!.getAttribute("href")).toBe("#ref-4");
+    expect(doc.querySelector(".source-note")).toBeNull();
   });
 });

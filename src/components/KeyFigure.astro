@@ -2,19 +2,24 @@
 import { formatParts, labelSaysUnit, latest, loadData, type Dataset } from "../lib/data";
 import SourceNote from "./SourceNote.astro";
 import PendingNotice from "./PendingNotice.astro";
+import RefMark from "./RefMark.astro";
 
 interface Props {
   label: string;
   place: string;
   indicator: string;
   data?: Dataset;
+  // Numbered source marks (a page with a numbered source list): shown after the year instead of the source note.
+  refs?: number[];
 }
-const { label, place, indicator, data = loadData() } = Astro.props;
+const { label, place, indicator, data = loadData(), refs } = Astro.props;
 const point = latest(data, place, indicator);
 const parts = point ? formatParts(point.value, indicator, data) : null;
 // A percent sign stays with the number. Other units show small, unless the label already says it.
 const percent = parts?.unit === "%";
-const unit = parts && parts.unit && !percent && !labelSaysUnit(label, parts.unit) ? parts.unit : "";
+const shownUnit = parts && parts.unit && !percent && !labelSaysUnit(label, parts.unit) ? parts.unit : "";
+// One person, not "1 persons".
+const unit = shownUnit === "persons" && parts?.number === "1" ? "person" : shownUnit;
 ---
 
 <div class="key-figure">
@@ -27,8 +32,14 @@ const unit = parts && parts.unit && !percent && !labelSaysUnit(label, parts.unit
           {percent && "%"}
           {unit && <>{" "}<span class="unit">{unit}</span></>}
         </p>
-        <p class="year">{point.year}</p>
-        <SourceNote source={point.source} year={point.year} licence={point.licence} data={data} compact />
+        {refs ? (
+          <p class="year">{point.year} <RefMark n={refs} /></p>
+        ) : (
+          <>
+            <p class="year">{point.year}</p>
+            <SourceNote source={point.source} year={point.year} licence={point.licence} data={data} compact />
+          </>
+        )}
       </>
     ) : (
       <PendingNotice />

@@ -16,7 +16,8 @@ import BarList from "../../components/charts/BarList.astro";
 import SplitBar from "../../components/charts/SplitBar.astro";
 import Pyramid from "../../components/charts/Pyramid.astro";
 import { defaultDir, formatLongDate, formatYears, latest, loadData, provinceOf, series } from "../../lib/data";
-import { censusRows, tickYears } from "../../lib/census";
+import { censusRows, FIRST_COMPARABLE_CENSUS, tickYears } from "../../lib/census";
+import { vitalPoints } from "../../lib/vital";
 import { AGE_BANDS, VOTER_BANDS, bandLabel, loadAgeSex, loadVoters } from "../../lib/people";
 import { createRefs } from "../../lib/refs";
 import { CAGAYAN_VALLEY } from "../../config/census";
@@ -57,9 +58,10 @@ const sizeRefs = publishedSize.length ? cite(publishedSize) : [];
 const censusTable = census.map((r) => ({
   date: formatLongDate(r.date),
   population: num(r.population),
-  growth: r.growth === null ? "–" : `${r.growth.toFixed(2)}%`,
-  households: r.households === null ? null : num(r.households),
-  size: r.perHousehold === null ? null : r.perHousehold.toFixed(1),
+  // A true minus sign for a fall; "–" where there is no figure for that census.
+  growth: r.growth === null ? "–" : `${r.growth < 0 ? "−" : ""}${Math.abs(r.growth).toFixed(2)}%`,
+  households: r.households === null ? "–" : num(r.households),
+  size: r.perHousehold === null ? "–" : r.perHousehold.toFixed(1),
 }));
 const oldest = census.at(-1);
 const hasOld = census.some((r) => r.asThen);
@@ -159,7 +161,18 @@ const SHOWN_ABOVE = [
 ];
 const more = data.indicators
   .filter((i) => ["social", "other"].includes(i.category) && !ON_HOLD_INDICATORS.includes(i.id) && !SHOWN_ABOVE.includes(i.id))
-  .map((ind) => ({ ind, ready: ind.unit !== "text" && latest(data, place, ind.id) !== null }));
+  .map((ind) => {
+    const point = ind.unit === "text" ? null : latest(data, place, ind.id);
+    return { ind, point, marks: point ? cite([point]) : [] };
+  });
+
+// 8. Births and deaths: their sources join the numbered list too.
+const vital = vitalPoints(data);
+const vitalMarks = {
+  figures: vital.figures.map((p) => (p ? cite([p]) : [])),
+  yearly: cite(vital.yearly),
+  towns: cite(vital.towns),
+};
 
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
 ---
@@ -194,7 +207,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={censusTable}
           />
           <p>
-            Newest census first.{hasOld && " Counts before 2000 cover the area as it was then, which is not always the same as today's province. In 1939 only the Maddela area had people counted."}
+            Newest census first.{hasOld && ` Counts before 2000 cover the area as it was then, which is not always the same as today's province. In 1939 only the Maddela area had people counted. Quirino became a province in 1971, so growth is given only between counts from ${FIRST_COMPARABLE_CENSUS} on.`} – means no figure for that census.
             <RefMark n={censusRefs} />
           </p>
           <p>
@@ -274,7 +287,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           {ageReady ? (
             <>
               <h3>Men and women by age, {ageYear}</h3>
-              <Pyramid rows={ageRows.map((r) => ({ band: r!.band.replace("-", "–"), men: r!.men, women: r!.women }))} />
+              <Pyramid rows={ageRows.map((r) => ({ band: r!.band, label: bandLabel(r!.band), men: r!.men, women: r!.women }))} />
               <DataTable
                 caption={`People by age and sex, ${ageYear}`}
                 columns={[
@@ -358,7 +371,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={hhTable}
           />
           <p>
-            A household is people who live together and share meals. People in households is a little less than the population.
+            A household is people who live together and share meals. The number of people in households is a little less than the population.
             <RefMark n={hhRefs} />
           </p>
         </>
@@ -370,21 +383,21 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
     more.length > 0 && (
       <section aria-labelledby="more-heading">
         <h2 id="more-heading">More figures</h2>
-        {more.some((m) => m.ready) && (
+        {more.some((m) => m.point) && (
           <div class="figures">
-            {more.filter((m) => m.ready).map((m) => <KeyFigure label={m.ind.label} place={place} indicator={m.ind.id} data={data} />)}
+            {more.filter((m) => m.point).map((m) => <KeyFigure label={m.ind.label} place={place} indicator={m.ind.id} data={data} refs={m.marks} />)}
           </div>
         )}
-        {more.some((m) => !m.ready) && (
+        {more.some((m) => !m.point) && (
           <ul>
-            {more.filter((m) => !m.ready).map((m) => <li>{m.ind.label}: Data pending</li>)}
+            {more.filter((m) => !m.point).map((m) => <li>{m.ind.label}: Data pending</li>)}
           </ul>
         )}
       </section>
     )
   }
 
-  <VitalSections data={data} />
+  <VitalSections data={data} marks={vitalMarks} />
 
   <section aria-labelledby="sources-heading">
     <h2 id="sources-heading">Sources for this page</h2>

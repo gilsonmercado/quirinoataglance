@@ -41,15 +41,19 @@ export type CensusRow = {
 
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
 
+// Quirino became a province in 1971; earlier counts cover other areas, so growth is given only between counts
+// from this census year on.
+export const FIRST_COMPARABLE_CENSUS = 1975;
+
 // One row per census year (CENSUS_DATES) with a population, newest first. Growth is since the census before,
-// two decimals. People per household is PSA's average where published, otherwise people in households divided
+// two decimals, and null when that census is before FIRST_COMPARABLE_CENSUS. People per household is PSA's average where published, otherwise people in households divided
 // by households, one decimal.
 export function censusRows(ds: Dataset, place: string): CensusRow[] {
   const valueAt = (indicator: string, year: number) => series(ds, place, indicator).find((p) => p.year === year)?.value ?? null;
   const counts = series(ds, place, "population").filter((p) => p.value !== null && CENSUS_DATES[p.year]);
   const rows = counts.map((p, i) => {
     const before = counts[i - 1];
-    const g = before ? annualGrowth(before.value!, CENSUS_DATES[before.year], p.value!, CENSUS_DATES[p.year]) : Number.NaN;
+    const g = before && before.year >= FIRST_COMPARABLE_CENSUS ? annualGrowth(before.value!, CENSUS_DATES[before.year], p.value!, CENSUS_DATES[p.year]) : Number.NaN;
     const households = valueAt("households", p.year);
     const inHouseholds = valueAt("household_population", p.year);
     const published = valueAt("persons_per_household", p.year);

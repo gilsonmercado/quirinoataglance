@@ -12,7 +12,18 @@ Results: `match` (our value equals scene's), `differs`, `not reachable` (origina
 4. **The 1939 to 1995 counts come from a copy held by the Internet Archive.** The workbook (item `PhilippinesCensusofPopulationLGUs19032007`) is PSA's 2007 census Table 1; the item lists the Philippine Statistics Authority as creator but a private person uploaded it in 2017. PSA's own copy could not be reached (psa.gov.ph 403). Reasons to trust it: the 2000 and 2007 figures in it (148,575 and 163,610) equal the PSA OpenSTAT figures already in `data/`; and the six towns add up to the province in 1960 (24,266), 1990 (114,132) and 1995 (131,119). Owner may prefer to keep these counts out until PSA's own file is seen.
 5. **Glossary:** `/glossary/` is at 8,171 of 8,192 bytes, so only one glossary entry was added (`household_population`). The two rank indicators point at the existing `population` entry. If a precise "rank" entry is wanted, the glossary page budget needs the owner.
 6. Proclamation No. 973 (declaring the 2024 counts) was not opened. The 2024 numbers come from PSA's OpenSTAT 2024 census tables.
-7. **Growth a year in the census table is worked out by this site** (PSA's exponential rate, ln(later / earlier) divided by the years between the two census dates, days / 365.25, times 100) and the page says so. It equals PSA's published rate for 2020 to 2024 (0.81) but is 0.01 lower for the two other periods PSA publishes in `psa-openstat-growth-2024`: 2010 to 2015, ours 1.27, PSA 1.28; 2015 to 2020, ours 1.59, PSA 1.60. For 1995 to 2000 ours is 2.68; scene.ph says 2.71 (that would need 4.61 years between the counts; the census dates 1 September 1995 and 1 May 2000 are 4.67 years apart). PSA's own rates may use other day counts or unrounded figures. The owner can choose to show PSA's published rates where there are any.
+7. **Growth a year in the census table: which formula (owner's choice).** PSA has used two formulas. Its earlier releases use the geometric rate, ((later / earlier) ^ (1 / t) − 1) × 100; its 2024 release uses the exponential rate, ln(later / earlier) / t × 100. Here t is the years between the two census dates (days / 365.25). The page uses the exponential rate for every row and says that this site works it out. The two give (four decimals; the page shows two):
+
+   | Period | Exponential (page now) | Geometric | PSA published | scene.ph |
+   |---|---|---|---|---|
+   | 1995 to 2000 | 2.6790 | 2.7152 | not in our data | 2.71 |
+   | 2000 to 2007 | 1.3296 | 1.3385 | not in our data | not in notes |
+   | 2007 to 2010 | 2.8178 | 2.8578 | not in our data | not in notes |
+   | 2010 to 2015 | 1.2713 | 1.2794 | 1.28 | not in notes |
+   | 2015 to 2020 | 1.5910 | 1.6038 | 1.60 | not in notes |
+   | 2020 to 2024 | 0.8118 | 0.8151 | 0.81 | 0.81 |
+
+   The owner chooses: (a) keep one method for every row, as now (exponential); (b) switch to the geometric rate to match PSA's older figures; (c) show PSA's published rates where they exist (2015, 2020, 2024 rows) and this site's rate for the others. The code stays exponential until he decides. Growth is not shown for the rows whose earlier census is before 1975 (the province was created in 1971; earlier counts cover other areas).
 8. **Counts before 2000.** The page says these cover the area as it was then and that in 1939 only the Maddela area had people counted (row 1939 above). The 1948 count (2,520) is lower than 1939's; the workbook row does not say which places it covers, so the page says nothing more about 1948.
 
 ## Terms of use of PSA (quoted)

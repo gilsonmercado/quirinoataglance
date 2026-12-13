@@ -337,6 +337,8 @@ describe("People tab, births and deaths (real data)", () => {
     return [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
   };
   const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
+  // The entry of "Sources for this page" that a block's first source mark points to.
+  const refOf = (el: Element) => doc.getElementById(el.querySelector(".ref a")!.getAttribute("href")!.slice(1))!.textContent;
 
   it("comes after the other figures about people, just before the sources", () => {
     expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent).slice(-3)).toEqual(["More figures", "Births and deaths", "Sources for this page"]);
@@ -356,11 +358,13 @@ describe("People tab, births and deaths (real data)", () => {
     expect(figures.map((f) => f.querySelector(".label")!.textContent)).toEqual(["Births", "Deaths", "Infant deaths", "Maternal deaths"]);
     ["births_registered", "deaths_registered", "infant_deaths_registered", "maternal_deaths_registered"].forEach((id, i) => {
       const point = latest(data, place, id)!;
-      expect(squash(figures[i].querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data));
-      expect(figures[i].querySelector(".year")!.textContent).toBe(String(point.year));
-      const note = squash(figures[i].querySelector(".source-note")!.textContent);
-      expect(note).toContain(data.sources.find((s) => s.id === point.source)!.short_name);
-      expect(note).toContain("Licence: none stated by PSA");
+      // KeyFigure says "1 person" (tests/people-tab.test.ts); every other value reads as formatValue gives it.
+      expect(squash(figures[i].querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data).replace(/^1 persons$/, "1 person"));
+      // On the People tab the source is a numbered mark after the year, pointing into "Sources for this page".
+      expect(squash(figures[i].querySelector(".year")!.textContent)).toMatch(new RegExp(`^${point.year} \\[\\d+\\]$`));
+      expect(figures[i].querySelector(".source-note")).toBeNull();
+      expect(squash(refOf(figures[i]))).toContain(data.sources.find((s) => s.id === point.source)!.name.replace(/\.$/, ""));
+      expect(squash(refOf(figures[i]))).toContain("Licence: none stated by PSA");
     });
   });
 
@@ -424,18 +428,17 @@ describe("People tab, births and deaths (real data)", () => {
     expect(rows.every((r) => r.every((c) => c !== "Data pending"))).toBe(true);
   });
 
-  it("credits the births and the deaths source of the town table", () => {
-    const notes = [...vital.querySelectorAll(".source-note:not(.compact)")].map((n) => squash(n.textContent));
-    expect(notes.some((n) => n.includes("registered births") && n.includes("No licence stated by PSA"))).toBe(true);
-    expect(notes.some((n) => n.includes("registered deaths") && n.includes("No licence stated by PSA"))).toBe(true);
-    // The year belongs to the table above, so it reads "Year: 2024", not as the end of the source name.
+  it("credits the births and the deaths source of the yearly and the town table in the numbered list", () => {
+    expect(vital.querySelectorAll(".source-note")).toHaveLength(0);
     const year = latest(data, towns[0].id, "births_registered")!.year;
-    const townNotes = [...vital.querySelectorAll(":scope > .source-note")].map((n) => squash(n.textContent));
-    expect(townNotes).toHaveLength(2);
-    for (const n of townNotes) {
-      expect(n).toContain(`Year: ${year}`);
-      expect(n).not.toContain(`under way, ${year}`);
+    for (const block of vital.querySelectorAll(".vital-src")) {
+      const entries = [...block.querySelectorAll(".ref a")].map((a) => squash(doc.getElementById(a.getAttribute("href")!.slice(1))!.textContent));
+      expect(entries.some((n) => n.includes("registered births") && n.includes("Licence: none stated by PSA"))).toBe(true);
+      expect(entries.some((n) => n.includes("registered deaths") && n.includes("Licence: none stated by PSA"))).toBe(true);
+      // The years read as their own sentence, never as the end of the source name.
+      for (const n of entries) expect(n).toMatch(new RegExp(`Years?: [^.]*${year}\\.`));
     }
+    expect(vital.querySelectorAll(".vital-src")).toHaveLength(2);
   });
 });
 
