@@ -26,8 +26,9 @@ const density = of("density_per_km2");
 const urban = of("urban_population_pct");
 
 // The census counts as a small line. It only repeats figures, so it is hidden from screen readers;
-// the sentence under it gives the first and last count.
-const counts = series(data, place, "population").filter((p) => p.value !== null);
+// the sentence under it gives the first and last count. Only 2000 onward: older counts cover the province as it
+// was then, and the note saying so is on the People tab.
+const counts = series(data, place, "population").filter((p) => p.value !== null && p.year >= 2000);
 const W = 300;
 const H = 40;
 let line = "";

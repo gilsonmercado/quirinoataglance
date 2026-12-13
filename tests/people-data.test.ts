@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { latest, loadData, provinceOf, validate } from "../src/lib/data";
@@ -203,5 +203,16 @@ describe("other provinces in the real data (comparison only)", () => {
     expect(towns).toHaveLength(6);
     const townTotal = towns.reduce((n, t) => n + (latest(ds, t.id, "population")?.value ?? 0), 0);
     expect(townTotal).toBe(latest(ds, "quirino", "population")?.value);
+  });
+});
+
+describe.skipIf(!existsSync("dist/index.html"))("older census counts on the home page", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  it("leaves out counts before 2000, which cover the province as it was then", () => {
+    expect(html).not.toContain("1939");
+    expect(html).not.toContain("3,923");
+  });
+  it("starts the census line at 2000", () => {
+    expect(html).toMatch(/148,575 people in 2000/);
   });
 });
