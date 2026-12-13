@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { site } from "../src/config/site";
 import { buildNav, flatLinks } from "../src/lib/nav";
 import { loadData } from "../src/lib/data";
-import { categoryInfo } from "../src/config/categories";
+import { categoryHref, categoryInfo, LISTED_CATEGORIES } from "../src/config/categories";
 
 describe("site config", () => {
   it("has the site name", () => {
@@ -36,11 +36,14 @@ describe("site config", () => {
         { label: "Glossary", href: "/glossary" },
       ]);
     });
-    it("Data group is the overview plus one link per category, from categories.ts", () => {
+    it("Data group is the overview plus one link per listed category, from categories.ts; People goes to its tab", () => {
       const items = group("Data").items;
       expect(items[0]).toEqual({ label: "Data Bank overview", href: "/data-bank" });
-      expect(items.slice(1).map((i) => i.label)).toEqual(Object.values(categoryInfo).map((c) => c.title));
-      expect(items.slice(1).map((i) => i.href)).toEqual(Object.keys(categoryInfo).map((k) => `/data-bank/${k}`));
+      expect(LISTED_CATEGORIES).toEqual(["economic", "social", "infrastructure", "environmental", "institutional"]);
+      expect(items.slice(1).map((i) => i.label)).toEqual(LISTED_CATEGORIES.map((k) => categoryInfo[k].title));
+      expect(items.slice(1).map((i) => i.href)).toEqual(LISTED_CATEGORIES.map(categoryHref));
+      expect(items.find((i) => i.label === "People")?.href).toBe("/data-bank/people/");
+      expect(items.map((i) => i.label)).not.toContain("Other figures");
     });
     it("Towns group is the overview, the six municipalities from places.csv, then the elected leaders page", () => {
       const items = group("Towns").items;

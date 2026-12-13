@@ -3,12 +3,14 @@ import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import TabBar from "../../components/TabBar.astro";
 import { CATEGORIES, loadData } from "../../lib/data";
-import { categoryInfo } from "../../config/categories";
+import { categoryHref, categoryInfo, LISTED_CATEGORIES } from "../../config/categories";
 import { ON_HOLD_INDICATORS } from "../../config/shown";
 
 const data = loadData();
-const entries = CATEGORIES.map((slug) => {
-  const count = data.indicators.filter((i) => i.category === slug && !ON_HOLD_INDICATORS.includes(i.id)).length;
+// The People card covers the People tab, which also shows registered voters (category "other").
+const entries = LISTED_CATEGORIES.filter((slug) => CATEGORIES.includes(slug)).map((slug) => {
+  const shown = slug === "social" ? ["social", "other"] : [slug];
+  const count = data.indicators.filter((i) => shown.includes(i.category) && !ON_HOLD_INDICATORS.includes(i.id)).length;
   return { slug, count, ...categoryInfo[slug] };
 });
 ---
@@ -26,7 +28,7 @@ const entries = CATEGORIES.map((slug) => {
       {
         entries.map((e) => (
           <li>
-            <h3><a href={`/data-bank/${e.slug}`}>{e.title}</a></h3>
+            <h3><a href={categoryHref(e.slug)}>{e.title}</a></h3>
             <p>{e.text}</p>
             <p class="count">{e.count} {e.count === 1 ? "indicator" : "indicators"}</p>
           </li>

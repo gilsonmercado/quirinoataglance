@@ -1,15 +1,16 @@
 ---
 interface Item { label: string; value: number; display: string; highlight?: boolean; href?: string }
-interface Props { items: Item[]; label: string }
-const { items, label } = Astro.props;
+// ranked: false for items in their own order (such as age bands): no position numbers.
+interface Props { items: Item[]; label: string; ranked?: boolean }
+const { items, label, ranked = true } = Astro.props;
 const max = Math.max(0, ...items.map((i) => i.value));
 const pct = (v: number) => (max > 0 && Number.isFinite(v) ? `${Math.round((v / max) * 1000) / 10}%` : "0%");
 ---
 
-<ol class="bar-list" aria-label={label}>
+<ol class:list={["bar-list", { plain: !ranked }]} aria-label={label}>
   {items.map((i, n) => (
     <li class:list={[{ "is-highlight": i.highlight }]}>
-      <span class="rank">{n + 1}</span>
+      {ranked && <span class="rank">{n + 1}</span>}
       <span class="name">{i.href ? <a href={i.href}>{i.label}</a> : i.label}</span>
       <span class="track" aria-hidden="true"><span class="bar" style={`width:${pct(i.value)}`}></span></span>
       <span class="val">{i.display}</span>
@@ -20,6 +21,7 @@ const pct = (v: number) => (max > 0 && Number.isFinite(v) ? `${Math.round((v / m
 <style>
   .bar-list { list-style: none; margin: 0; padding: 0; }
   .bar-list li { display: grid; grid-template-columns: 1.5rem minmax(5rem, 9rem) 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-1) 0; }
+  .plain li { grid-template-columns: minmax(5rem, 9rem) 1fr auto; }
   .rank { color: var(--color-text-muted); text-align: right; font-variant-numeric: tabular-nums; }
   .track { display: block; height: 0.9rem; }
   .bar { display: block; height: 100%; background: var(--color-primary-500); }

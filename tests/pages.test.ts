@@ -86,7 +86,7 @@ describe("homepage (built dist/index.html)", () => {
 
   it("has four tiles, each a single link, in order, with no 'official'", () => {
     const tiles = [...doc.querySelectorAll(".tile-band a.tile")];
-    expect(tiles.map((t) => t.getAttribute("href"))).toEqual(["/data-bank/social", "/atlas", "/data-bank/economic", "/towns"]);
+    expect(tiles.map((t) => t.getAttribute("href"))).toEqual(["/data-bank/people", "/atlas", "/data-bank/economic", "/towns"]);
     expect(tiles.map((t) => t.getAttribute("data-tone"))).toEqual(["people", "land", "economy", "towns"]);
     for (const t of tiles) {
       expect(t.querySelectorAll("a")).toHaveLength(0);
@@ -189,10 +189,15 @@ describe("page banners and footer credits (every built page)", () => {
   const files = readdirSync("dist", { recursive: true })
     .map((f) => String(f).replaceAll("\\", "/"))
     .filter((f) => f.endsWith(".html") && !f.startsWith("pagefind/"));
-  const pages = files.map((f) => [f, new JSDOM(readFileSync(`dist/${f}`, "utf8")).window.document] as const);
+  const all = files.map((f) => [f, new JSDOM(readFileSync(`dist/${f}`, "utf8")).window.document] as const);
+  // The small pages Astro writes at old addresses (astro.config.mjs redirects) only forward to the new page, so
+  // banner, heading, landmark and breadcrumb rules cannot apply to them. They are checked in people-tab.test.ts.
+  const isForward = (d: Document) => d.querySelector('meta[http-equiv="refresh"]') !== null;
+  const pages = all.filter(([, d]) => !isForward(d));
 
-  it("finds all the built pages", () => {
+  it("finds all the built pages, and only the two old addresses forward", () => {
     expect(files.length).toBeGreaterThanOrEqual(22);
+    expect(all.filter(([, d]) => isForward(d)).map(([f]) => f).sort()).toEqual(["data-bank/other/index.html", "data-bank/social/index.html"]);
   });
 
   it("each page has exactly one h1, inside .page-banner in main; the homepage has its own heading instead", () => {

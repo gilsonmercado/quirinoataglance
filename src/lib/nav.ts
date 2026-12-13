@@ -1,5 +1,5 @@
 import type { Dataset } from "./data";
-import { categoryInfo } from "../config/categories";
+import { categoryHref, categoryInfo, LISTED_CATEGORIES } from "../config/categories";
 
 export type NavLink = { label: string; href: string };
 export type NavItem = NavLink | { label: string; items: NavLink[] };
@@ -15,7 +15,7 @@ export function buildNav(spec: NavSpec[], data: Dataset): NavItem[] {
         label: entry.label,
         items: [
           { label: "Data Bank overview", href: "/data-bank" },
-          ...Object.entries(categoryInfo).map(([id, c]) => ({ label: c.title, href: `/data-bank/${id}` })),
+          ...LISTED_CATEGORIES.map((id) => ({ label: categoryInfo[id].title, href: categoryHref(id) })),
         ],
       };
     }

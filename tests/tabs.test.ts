@@ -9,7 +9,7 @@ describe("tab bar on built pages", () => {
   it("shows the tab bar, with the right tab current, on every page a tab points to", () => {
     for (const [path, id] of [
       ["data-bank", "overview"],
-      ["data-bank/social", "people"],
+      ["data-bank/people", "people"],
       ["data-bank/infrastructure", "places"],
       ["data-bank/environmental", "land"],
       ["data-bank/economic", "economy"],
@@ -30,7 +30,7 @@ describe("tab bar on built pages", () => {
     }
   });
   it("does not send the tab bar's styles to a category page without the bar", () => {
-    for (const path of ["data-bank/institutional", "data-bank/other"]) {
+    for (const path of ["data-bank/institutional"]) {
       const doc = page(path);
       const sheets = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => readFileSync(`dist${l.getAttribute("href")}`, "utf8"));
       const inline = [...doc.querySelectorAll("style")].map((el) => el.textContent);

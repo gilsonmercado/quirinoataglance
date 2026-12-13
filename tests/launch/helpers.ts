@@ -31,8 +31,12 @@ export function urlOf(file: string, dir: string = DIST): string {
 
 export const isBarangayPage = (file: string) => /^\/towns\/[^/]+\/[^/]+\/$/.test(urlOf(file));
 
+// The small pages Astro writes at old addresses (redirects in astro.config.mjs): they only forward to the new page.
+export const isForwardPage = (file: string) => /<meta http-equiv="refresh"/i.test(readFileSync(file, "utf8"));
+
 // The pages the browser checks visit. The barangay pages share one template, so opening all of them
 // would add minutes and find nothing new: one per town, plus the longest name (the likeliest to overflow).
+// Forwarding pages are left out: a browser opening one lands on the new page, which is checked itself.
 export function launchPages(): string[] {
   const data = loadData("data");
   const barangays = data.places.filter((p) => p.type === "barangay");
@@ -44,7 +48,7 @@ export function launchPages(): string[] {
       .concat(longest)
       .map((b) => `${barangayHref(b)}/`),
   );
-  return builtPages().filter((file) => !isBarangayPage(file) || sample.has(urlOf(file)));
+  return builtPages().filter((file) => !isForwardPage(file) && (!isBarangayPage(file) || sample.has(urlOf(file))));
 }
 
 export const readHtml = (file: string) => readFileSync(file, "utf8");

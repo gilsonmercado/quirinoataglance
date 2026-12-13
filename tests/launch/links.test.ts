@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
+import { chromium } from "playwright";
 import { describe, expect, it } from "vitest";
-import { DIST, builtPages, readHtml, urlOf } from "./helpers";
+import { DIST, builtPages, readHtml, serveDist, urlOf } from "./helpers";
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i; // http:, https:, mailto:, tel:, data:, javascript:
 
@@ -69,6 +70,23 @@ describe("internal links", () => {
       expect(broken).toHaveLength(3);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+// Old links to the People and Other figures pages land on the People tab (Review Focus 3).
+describe("old addresses", () => {
+  it.each(["/data-bank/social/", "/data-bank/social", "/data-bank/other/", "/data-bank/other"])("%s ends on /data-bank/people/", async (path) => {
+    const { server, origin } = await serveDist();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + path);
+      await page.waitForURL(`${origin}/data-bank/people/`);
+      expect(await page.locator("h1").textContent()).toBe("People");
+    } finally {
+      await browser.close();
+      server.close();
     }
   });
 });

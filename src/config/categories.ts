@@ -25,3 +25,10 @@ export const categoryInfo: Record<string, { title: string; text: string }> = {
     text: "Figures that do not fit the other groups, such as registered voters.",
   },
 };
+
+// Where each category is shown. People (social) has its own tab page, which also shows registered voters, the
+// one figure of "other"; the old /data-bank/social and /data-bank/other addresses forward there (astro.config.mjs).
+export const PEOPLE_HREF = "/data-bank/people/";
+export const categoryHref = (id: string) => (id === "social" || id === "other" ? PEOPLE_HREF : `/data-bank/${id}`);
+// The categories with an entry of their own in the Data menu and on the Data Bank index.
+export const LISTED_CATEGORIES: string[] = Object.keys(categoryInfo).filter((id) => id !== "other");

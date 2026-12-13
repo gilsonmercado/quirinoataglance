@@ -1,0 +1,393 @@
+---
+// The People tab: census counts, the province among its neighbours, towns, age and sex, registered voters,
+// households, other figures about people, births and deaths. Sources are numbered marks linking to the list at
+// the bottom, numbered in order of first use. A block without data shows "Data pending".
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import TabBar from "../../components/TabBar.astro";
+import DataTable from "../../components/DataTable.astro";
+import KeyFigure from "../../components/KeyFigure.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import RefMark from "../../components/RefMark.astro";
+import RefList from "../../components/RefList.astro";
+import VitalSections from "../../components/VitalSections.astro";
+import LineSvg from "../../components/charts/LineSvg.astro";
+import BarList from "../../components/charts/BarList.astro";
+import SplitBar from "../../components/charts/SplitBar.astro";
+import Pyramid from "../../components/charts/Pyramid.astro";
+import { defaultDir, formatLongDate, formatYears, latest, loadData, provinceOf, series } from "../../lib/data";
+import { censusRows, tickYears } from "../../lib/census";
+import { AGE_BANDS, VOTER_BANDS, bandLabel, loadAgeSex, loadVoters } from "../../lib/people";
+import { createRefs } from "../../lib/refs";
+import { CAGAYAN_VALLEY } from "../../config/census";
+import { categoryInfo } from "../../config/categories";
+import { ON_HOLD_INDICATORS, VITAL_INDICATORS } from "../../config/shown";
+
+const data = loadData();
+const province = provinceOf(data);
+const place = province.id;
+const num = (n: number) => n.toLocaleString("en-US");
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+
+// Source marks, called in page order so the numbers follow the page. Each source remembers the years it supplies.
+const refs = createRefs(data.sources);
+const years = new Map<string, Set<number>>();
+const known = new Set(data.sources.map((s) => s.id));
+const cite = (points: { source: string; year: number }[]) => {
+  const ids = [...new Set(points.map((p) => p.source))].filter((id) => known.has(id));
+  for (const p of points) if (known.has(p.source)) years.set(p.source, (years.get(p.source) ?? new Set()).add(p.year));
+  return refs.mark(ids).sort((a, b) => a - b);
+};
+const pointAt = (where: string, indicator: string, year: number) => series(data, where, indicator).find((p) => p.year === year && p.value !== null);
+
+// 1. Population at each census.
+const census = censusRows(data, place);
+const newest = census[0];
+const in2010 = census.find((r) => r.year === 2010);
+const change = newest && in2010 && newest.year > 2010 ? ((newest.population - in2010.population) / in2010.population) * 100 : null;
+const lede = newest
+  ? `In the ${newest.year} census, ${num(newest.population)} people lived in ${province.name}` +
+    (change === null ? "." : `, ${Math.abs(change).toFixed(1)}% ${change >= 0 ? "more" : "fewer"} than in 2010.`)
+  : categoryInfo.social.text;
+const censusPoints = census.flatMap((r) => [pointAt(place, "population", r.year), pointAt(place, "households", r.year)]).filter((p) => p !== undefined);
+const censusRefs = cite(censusPoints);
+const workedOut = census.filter((r) => r.perHousehold !== null && !pointAt(place, "persons_per_household", r.year)).map((r) => r.year);
+const publishedSize = census.flatMap((r) => [pointAt(place, "persons_per_household", r.year), ...(workedOut.includes(r.year) ? [pointAt(place, "household_population", r.year)] : [])]).filter((p) => p !== undefined);
+const sizeRefs = publishedSize.length ? cite(publishedSize) : [];
+const censusTable = census.map((r) => ({
+  date: formatLongDate(r.date),
+  population: num(r.population),
+  growth: r.growth === null ? "–" : `${r.growth.toFixed(2)}%`,
+  households: r.households === null ? null : num(r.households),
+  size: r.perHousehold === null ? null : r.perHousehold.toFixed(1),
+}));
+const oldest = census.at(-1);
+const hasOld = census.some((r) => r.asThen);
+
+// 2. Cagayan Valley, in the province's newest census year; only when all five provinces have a count.
+const cvYear = newest?.year;
+const cv = CAGAYAN_VALLEY.map((id) => ({ place: data.places.find((p) => p.id === id), point: cvYear ? pointAt(id, "population", cvYear) : undefined }));
+const cvReady = cv.every((c) => c.place && c.point);
+const cvItems = cvReady
+  ? cv
+      .map((c) => ({ label: c.place!.name, value: c.point!.value!, display: num(c.point!.value!), highlight: c.place!.id === place }))
+      .sort((a, b) => b.value - a.value)
+  : [];
+const cvTotal = cvItems.reduce((s, i) => s + i.value, 0);
+const cvRank = cvItems.findIndex((i) => i.highlight) + 1;
+const cvRefs = cvReady ? cite(cv.map((c) => c.point!)) : [];
+const rank = latest(data, place, "population_rank_ph");
+const count = latest(data, place, "province_count_ph");
+const rankRefs = rank && count ? cite([rank, count]) : [];
+
+// 3. Of every 100 people, by town, in the newest census year; only when every town has a count.
+const towns = data.places.filter((p) => p.type === "municipality");
+const townPoints = towns.map((t) => (cvYear ? pointAt(t.id, "population", cvYear) : undefined));
+const townsReady = newest && towns.length > 0 && townPoints.every((p) => p);
+const townParts = townsReady
+  ? towns
+      .map((t, i) => ({ t, v: townPoints[i]!.value! }))
+      .sort((a, b) => b.v - a.v)
+      .map(({ t, v }) => ({ label: t.name, href: `/towns/${t.id}`, value: v, display: `${Math.round((v / newest.population) * 100)} (${num(v)} people)` }))
+  : [];
+const townRefs = townsReady ? cite(townPoints.map((p) => p!)) : [];
+
+// 4. Age and sex: broad groups (PSA's counts), five-year bands by sex (data/age-sex.csv), newest year.
+const BROAD = [
+  { id: "age_under15_count", label: "Under 15" },
+  { id: "age_15_64_count", label: "15 to 64" },
+  { id: "age_65plus_count", label: "65 and over" },
+];
+const broadYear = latest(data, place, BROAD[0].id)?.year;
+const broad = BROAD.map((b) => ({ ...b, point: broadYear ? pointAt(place, b.id, broadYear) : undefined }));
+const broadReady = broad.every((b) => b.point);
+const broadYears = [...new Set(BROAD.flatMap((b) => series(data, place, b.id).filter((p) => p.value !== null).map((p) => p.year)))].sort((a, b) => b - a);
+const broadRefs = broadReady ? cite(BROAD.flatMap((b) => broadYears.map((y) => pointAt(place, b.id, y)).filter((p) => p !== undefined))) : [];
+const ageAll = loadAgeSex(defaultDir()).filter((r) => r.place === place);
+const ageYear = ageAll.length ? Math.max(...ageAll.map((r) => r.year)) : null;
+const ageRows = AGE_BANDS.map((band) => ageAll.find((r) => r.year === ageYear && r.band === band));
+const ageReady = ageYear !== null && ageRows.every((r) => r && Number.isFinite(r.men) && Number.isFinite(r.women));
+const ageRefs = ageReady ? cite(ageRows.map((r) => ({ source: r!.source, year: r!.year }))) : [];
+const ageSum = (k: "men" | "women") => ageRows.reduce((s, r) => s + (r?.[k] ?? 0), 0);
+const ageTable = ageReady
+  ? [
+      ...ageRows.map((r) => ({ age: bandLabel(r!.band), people: num(r!.men + r!.women), men: num(r!.men), women: num(r!.women) })),
+      { age: "All ages", people: num(ageSum("men") + ageSum("women")), men: num(ageSum("men")), women: num(ageSum("women")) },
+    ]
+  : [];
+
+// 5. Registered voters (data/voters.csv), the newest list.
+const voterAll = loadVoters(defaultDir()).filter((r) => r.place === place);
+const asOf = voterAll.map((r) => r.as_of).sort().at(-1);
+const voterRows = VOTER_BANDS.map((band) => voterAll.find((r) => r.as_of === asOf && r.band === band));
+const votersReady = asOf !== undefined && voterRows.every((r) => r && Number.isFinite(r.men) && Number.isFinite(r.women));
+const voterSum = (k: "men" | "women") => voterRows.reduce((s, r) => s + (r?.[k] ?? 0), 0);
+const voterTotal = latest(data, place, "registered_voters");
+const voterRefs = votersReady
+  ? cite([...voterRows.map((r) => ({ source: r!.source, year: Number(asOf!.slice(0, 4)) })), ...(voterTotal ? [voterTotal] : [])])
+  : voterTotal
+    ? cite([voterTotal])
+    : [];
+const voterTable = votersReady
+  ? [
+      ...voterRows.map((r) => ({ age: bandLabel(r!.band), voters: num(r!.men + r!.women), men: num(r!.men), women: num(r!.women) })),
+      { age: "All ages", voters: num(voterSum("men") + voterSum("women")), men: num(voterSum("men")), women: num(voterSum("women")) },
+    ]
+  : [];
+
+// 6. Households, census years from 2015.
+const hhRows = census.filter((r) => r.year >= 2015);
+const hhPoints = hhRows.flatMap((r) => ["household_population", "households", "persons_per_household"].map((id) => pointAt(place, id, r.year))).filter((p) => p !== undefined);
+const hhRefs = hhPoints.length ? cite(hhPoints) : [];
+const hhTable = hhRows.map((r) => {
+  const inHouseholds = pointAt(place, "household_population", r.year)?.value;
+  return { year: r.year, people: inHouseholds == null ? null : num(inHouseholds), households: r.households === null ? null : num(r.households), size: r.perHousehold === null ? null : r.perHousehold.toFixed(1) };
+});
+
+// 7. Every other people figure (social and other categories) that the blocks above do not show.
+const SHOWN_ABOVE = [
+  "population",
+  "households",
+  "persons_per_household",
+  "household_population",
+  "population_rank_ph",
+  "province_count_ph",
+  "population_share_province",
+  ...BROAD.map((b) => b.id),
+  "registered_voters",
+  ...VITAL_INDICATORS,
+];
+const more = data.indicators
+  .filter((i) => ["social", "other"].includes(i.category) && !ON_HOLD_INDICATORS.includes(i.id) && !SHOWN_ABOVE.includes(i.id))
+  .map((ind) => ({ ind, ready: ind.unit !== "text" && latest(data, place, ind.id) !== null }));
+
+const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
+---
+
+<Base title="People" description="How many people live in Quirino, census by census; the province among its neighbours; towns, age and sex, voters, households, births and deaths.">
+  <PageBanner title="People" lede={lede} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
+  <TabBar current="people" />
+
+  <section aria-labelledby="census-heading">
+    <h2 id="census-heading">Population at each census</h2>
+    {
+      census.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          {census.length > 1 && (
+            <LineSvg
+              series={[{ label: "Population", points: [...census].reverse().map((r) => ({ x: r.year, y: r.population })) }]}
+              xLabels={tickYears([...census].reverse().map((r) => r.year))}
+              label="Population at each census"
+            />
+          )}
+          <DataTable
+            caption={`Population at each census, ${oldest!.year} to ${newest.year}`}
+            columns={[
+              { key: "date", label: "Census and date" },
+              { key: "population", label: "Population", numeric: true },
+              { key: "growth", label: "Growth a year since the census before", numeric: true },
+              { key: "households", label: "Households", numeric: true },
+              { key: "size", label: "People per household", numeric: true },
+            ]}
+            rows={censusTable}
+          />
+          <p>
+            Newest census first.{hasOld && " Counts before 2000 cover the area as it was then, which is not always the same as today's province. In 1939 only the Maddela area had people counted."}
+            <RefMark n={censusRefs} />
+          </p>
+          <p>
+            Growth a year is worked out by this site from the counts and census dates.
+            {workedOut.length > 0 && ` So is people per household for ${workedOut.join(" and ")}: people in households divided by households.`}
+            {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="region-heading">
+    <h2 id="region-heading">Compared with Cagayan Valley</h2>
+    {
+      cvReady ? (
+        <>
+          <BarList items={cvItems} label={`People in each province of Cagayan Valley, ${cvYear}`} />
+          <p>
+            In {cvYear}, {province.name} was {ordinal(cvRank)} of the {cvItems.length} provinces of Cagayan Valley by number of people: about {Math.round((newest.population / cvTotal) * 100)} of every 100 people in the region lived here.
+            <RefMark n={cvRefs} />
+          </p>
+        </>
+      ) : (
+        <PendingNotice />
+      )
+    }
+    <div>
+      <h3>Rank among all provinces of the Philippines</h3>
+      {
+        rank && count ? (
+          <p>
+            {province.name} was {ordinal(rank.value)} of {count.value} provinces by number of people in {rank.year}.
+            <RefMark n={rankRefs} />
+          </p>
+        ) : (
+          <PendingNotice />
+        )
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="towns-heading">
+    <h2 id="towns-heading">Of every 100 people, by town</h2>
+    {
+      townsReady ? (
+        <>
+          <SplitBar parts={townParts} label={`Of every 100 people in ${province.name} in ${cvYear}, how many lived in each town`} />
+          <p>
+            Of every 100 people in {province.name} in {cvYear}, the number living in each town, worked out by this site from the census counts.
+            <RefMark n={townRefs} />
+          </p>
+        </>
+      ) : (
+        <PendingNotice />
+      )
+    }
+  </section>
+
+  <section aria-labelledby="age-heading">
+    <h2 id="age-heading">Age and sex</h2>
+    {
+      !broadReady && !ageReady ? (
+        <PendingNotice />
+      ) : (
+        <>
+          {broadReady && (
+            <>
+              <SplitBar parts={broad.map((b) => ({ label: b.label, value: b.point!.value!, display: num(b.point!.value!) }))} label={`People by age group, ${broadYear}`} />
+              <DataTable
+                caption="People by age group"
+                columns={[{ key: "age", label: "Age" }, ...broadYears.map((y) => ({ key: String(y), label: String(y), numeric: true }))]}
+                rows={BROAD.map((b) => ({ age: b.label, ...Object.fromEntries(broadYears.map((y) => [String(y), pointAt(place, b.id, y) ? num(pointAt(place, b.id, y)!.value!) : null])) }))}
+              />
+            </>
+          )}
+          {ageReady ? (
+            <>
+              <h3>Men and women by age, {ageYear}</h3>
+              <Pyramid rows={ageRows.map((r) => ({ band: r!.band.replace("-", "–"), men: r!.men, women: r!.women }))} />
+              <DataTable
+                caption={`People by age and sex, ${ageYear}`}
+                columns={[
+                  { key: "age", label: "Age" },
+                  { key: "people", label: "People", numeric: true },
+                  { key: "men", label: "Men", numeric: true },
+                  { key: "women", label: "Women", numeric: true },
+                ]}
+                rows={ageTable}
+              />
+            </>
+          ) : (
+            <PendingNotice />
+          )}
+          <p>
+            These count people living in households, so they add up to a little less than the whole population.
+            <RefMark n={[...new Set([...broadRefs, ...ageRefs])].sort((a, b) => a - b)} />
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="voters-heading">
+    <h2 id="voters-heading">Registered voters</h2>
+    {
+      votersReady ? (
+        <>
+          <SplitBar
+            parts={[
+              { label: "Men", value: voterSum("men"), display: num(voterSum("men")) },
+              { label: "Women", value: voterSum("women"), display: num(voterSum("women")) },
+            ]}
+            label="Registered voters, men and women"
+          />
+          <BarList items={voterRows.map((r) => ({ label: bandLabel(r!.band), value: r!.men + r!.women, display: num(r!.men + r!.women) }))} label="Registered voters by age" ranked={false} />
+          <DataTable
+            caption={`Registered voters by age and sex, ${formatLongDate(asOf!)}`}
+            columns={[
+              { key: "age", label: "Age" },
+              { key: "voters", label: "Voters", numeric: true },
+              { key: "men", label: "Men", numeric: true },
+              { key: "women", label: "Women", numeric: true },
+            ]}
+            rows={voterTable}
+          />
+          <p>
+            This is the voters' list on {formatLongDate(asOf!)}: people registered to vote, not the population. It was counted on a different day from the census.
+            <RefMark n={voterRefs} />
+          </p>
+        </>
+      ) : (
+        <>
+          {voterTotal && (
+            <p>
+              {num(voterTotal.value)} people were on the voters' list in {voterTotal.year}. This is not the population.
+              <RefMark n={voterRefs} />
+            </p>
+          )}
+          <PendingNotice />
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="households-heading">
+    <h2 id="households-heading">Households</h2>
+    {
+      hhPoints.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <DataTable
+            caption="Households at each census"
+            columns={[
+              { key: "year", label: "Census" },
+              { key: "people", label: "People in households", numeric: true },
+              { key: "households", label: "Households", numeric: true },
+              { key: "size", label: "People per household", numeric: true },
+            ]}
+            rows={hhTable}
+          />
+          <p>
+            A household is people who live together and share meals. People in households is a little less than the population.
+            <RefMark n={hhRefs} />
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  {
+    more.length > 0 && (
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading">More figures</h2>
+        {more.some((m) => m.ready) && (
+          <div class="figures">
+            {more.filter((m) => m.ready).map((m) => <KeyFigure label={m.ind.label} place={place} indicator={m.ind.id} data={data} />)}
+          </div>
+        )}
+        {more.some((m) => !m.ready) && (
+          <ul>
+            {more.filter((m) => !m.ready).map((m) => <li>{m.ind.label}: Data pending</li>)}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  <VitalSections data={data} />
+
+  <section aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Sources for this page</h2>
+    {sourceItems.length > 0 ? <RefList items={sourceItems} /> : <PendingNotice />}
+  </section>
+</Base>

@@ -6,17 +6,20 @@ import PhotoCredit from "../components/PhotoCredit.astro";
 import { defaultDir, formatLongDate, loadData, loadLastChecked } from "../lib/data";
 import { loadHistoryOrEmpty } from "../lib/history";
 import { loadStoriesOrEmpty } from "../lib/stories";
+import { loadAgeSex, loadVoters } from "../lib/people";
 
 const ds = loadData();
 const stories = loadStoriesOrEmpty(defaultDir());
 const historyIds = new Set([...loadHistoryOrEmpty(defaultDir()).map((h) => h.source), ...stories.map((s) => s.source)]);
+// Rows of age-sex.csv and voters.csv are figures too (one row per age band), shown on the People tab.
+const bandRows = [...loadAgeSex(defaultDir()), ...loadVoters(defaultDir())];
 const storyImageIds = new Set(stories.map((s) => s.image));
 // A source used only by history.csv or stories.csv (no observations) is listed on the History or Featured places page instead; a featured place photo is credited next to it there, and a town photo next to it on its town page.
 const sources = ds.sources
   .filter((s) => !historyIds.has(s.id) || ds.observations.some((o) => o.source === s.id))
   .map((s) => ({
     ...s,
-    figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length,
+    figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length + bandRows.filter((r) => r.source === s.id).length,
   }));
 
 const photoCredits = ds.images.filter((i) => !storyImageIds.has(i.id) && !i.id.startsWith("town-"));

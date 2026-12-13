@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
-import { builtPages, readHtml, urlOf } from "./helpers";
+import { builtPages, isForwardPage, readHtml, urlOf } from "./helpers";
 
 const FORBIDDEN: [string, RegExp][] = [
   ["Lorem", /lorem/i],
@@ -32,6 +32,9 @@ export function missingMeta(html: string): string[] {
 
 describe("placeholders and metadata", () => {
   const pages = builtPages();
+  // Astro writes the forwarding pages at old addresses (astro.config.mjs redirects): a title and a link, no
+  // description or favicon. They are not site pages, so the metadata rules skip them; every other rule applies.
+  const sitePages = pages.filter((p) => !isForwardPage(p));
 
   it("no page contains placeholder text, the word 'official', or a download attribute", () => {
     const problems = pages
@@ -40,8 +43,9 @@ describe("placeholders and metadata", () => {
     expect(problems).toEqual([]);
   });
 
-  it("every page has a non-empty title and meta description", () => {
-    const problems = pages
+  it("every page has a non-empty title and meta description; a forwarding page has a title", () => {
+    for (const p of pages.filter(isForwardPage)) expect(missingMeta(readHtml(p)), urlOf(p)).toEqual(["description"]);
+    const problems = sitePages
       .map((p) => ({ url: urlOf(p), missing: missingMeta(readHtml(p)) }))
       .filter((r) => r.missing.length > 0);
     expect(problems).toEqual([]);
@@ -55,7 +59,7 @@ describe("placeholders and metadata", () => {
   });
 
   it("every page links the favicon, and the file exists", () => {
-    for (const p of pages) {
+    for (const p of sitePages) {
       expect(new JSDOM(readHtml(p)).window.document.querySelector('link[rel="icon"]')?.getAttribute("href")).toBe("/favicon.svg");
     }
     expect(existsSync("dist/favicon.svg")).toBe(true);

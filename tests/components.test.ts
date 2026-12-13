@@ -243,7 +243,7 @@ describe("PhotoCredit", () => {
 
 describe("TileBand", () => {
   const tiles = [
-    { title: "People", href: "/data-bank/social", tone: "people", figures: [{ indicator: "population", place: "testprov", noun: "people" }] },
+    { title: "People", href: "/data-bank/people", tone: "people", figures: [{ indicator: "population", place: "testprov", noun: "people" }] },
     { title: "Economy", href: "/data-bank/economic", tone: "economy" },
   ];
   it("renders each tile as exactly one link (no nested links), with figure, source and year, or title and arrow", async () => {
@@ -330,7 +330,7 @@ describe("TabBar", () => {
     expect(links.map((a) => a.textContent?.trim())).toEqual(["Overview", "People", "Places", "Land", "Economy", "Government", "History", "Sources"]);
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "/data-bank/",
-      "/data-bank/social/",
+      "/data-bank/people/",
       "/data-bank/infrastructure/",
       "/data-bank/environmental/",
       "/data-bank/economic/",

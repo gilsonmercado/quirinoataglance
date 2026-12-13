@@ -1,12 +1,13 @@
 ---
-// Births and deaths on the People page (/data-bank/social). Which indicators it shows is set in config/shown.ts.
+// Births and deaths on the People tab (/data-bank/people). Which indicators it shows is set in config/shown.ts.
 import KeyFigure from "./KeyFigure.astro";
-import ChartWithTable from "./ChartWithTable.astro";
+import LineSvg from "./charts/LineSvg.astro";
 import DataTable from "./DataTable.astro";
 import PendingNotice from "./PendingNotice.astro";
 import SourceNote from "./SourceNote.astro";
 import { VITAL } from "../config/shown";
-import { formatParts, loadData, provinceOf, series, type Dataset } from "../lib/data";
+import { formatParts, loadData, provinceOf, series, sourceGroups, type Dataset } from "../lib/data";
+import { tickYears } from "../lib/census";
 
 interface Props {
   data?: Dataset;
@@ -14,6 +15,20 @@ interface Props {
 const { data = loadData() } = Astro.props;
 const place = provinceOf(data).id;
 const firstYear = Math.min(...[VITAL.births, VITAL.deaths].flatMap((id) => series(data, place, id).map((p) => p.year)));
+
+// Births and deaths each year: a line drawn at build time (hidden from screen readers) and a table with the
+// same numbers, newest year first. Each year keeps its own source.
+const meta = (id: string) => data.indicators.find((i) => i.id === id);
+const yearly = [VITAL.births, VITAL.deaths].map((id) => ({ id, label: meta(id)?.label ?? id, unit: meta(id)?.unit ?? "", points: series(data, place, id) }));
+const years = [...new Set(yearly.flatMap((s) => s.points.map((p) => p.year)))].sort((a, b) => a - b);
+const yearlyRows = [...years].reverse().map((y) => ({
+  year: y,
+  ...Object.fromEntries(yearly.map((s) => [s.id, formatParts(s.points.find((p) => p.year === y)?.value ?? null, s.id, data).number])),
+}));
+const lines = yearly
+  .map((s) => ({ label: s.label, points: s.points.filter((p) => p.value !== null).map((p) => ({ x: p.year, y: p.value! })) }))
+  .filter((s) => s.points.length > 0);
+const yearlyNotes = yearly.flatMap((s) => sourceGroups(s.points).map((g) => ({ label: s.label, ...g })));
 
 // The town table shows one year: the newest that any town has a births or deaths figure for. Towns in name order.
 const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
@@ -55,7 +70,28 @@ const credits = [
   </div>
   <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
   {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
-  <ChartWithTable title="Births and deaths each year" kind="line" place={place} indicators={[VITAL.births, VITAL.deaths]} data={data} newestFirst plainNumbers />
+  <div class="vital-years">
+    <h3>Births and deaths each year</h3>
+    {
+      years.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          {lines.length > 0 && <LineSvg series={lines} xLabels={tickYears(years)} label="Births and deaths each year" />}
+          <DataTable
+            caption="Births and deaths each year"
+            columns={[{ key: "year", label: "Year" }, ...yearly.map((s) => ({ key: s.id, label: s.unit ? `${s.label} (${s.unit})` : s.label, numeric: true }))]}
+            rows={yearlyRows}
+          />
+          <ul class="vital-notes">
+            {yearlyNotes.map((n) => (
+              <li><span>{n.label}</span><SourceNote source={n.source} years={n.years} licence={n.licence} data={data} /></li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </div>
   {
     townYear !== null ? (
       <>
@@ -80,3 +116,11 @@ const credits = [
     )
   }
 </section>
+
+<style>
+  .vital-years { margin: 0 0 var(--space-8); }
+  .vital-years h3 { margin: 0 0 var(--space-3); }
+  .vital-notes { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+  .vital-notes li + li { margin-top: var(--space-2); }
+  .vital-notes span { font-size: var(--text-sm); font-weight: var(--weight-bold); }
+</style>

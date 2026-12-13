@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { builtPages, DIST, isBarangayPage, launchPages, readHtml, serveDist, urlOf } from "./helpers";
+import { builtPages, DIST, isBarangayPage, isForwardPage, launchPages, readHtml, serveDist, urlOf } from "./helpers";
 import { barangayHref } from "../../src/lib/barangays";
 import { loadData } from "../../src/lib/data";
 
@@ -160,8 +160,9 @@ describe("the pages the browser checks visit", () => {
   const barangays = data.places.filter((p) => p.type === "barangay");
   const visited = launchPages();
 
-  it("are every page that is not a barangay page, plus a few barangay pages", () => {
-    expect(visited.filter((f) => !isBarangayPage(f))).toEqual(builtPages().filter((f) => !isBarangayPage(f)));
+  it("are every page that is not a barangay page or a forwarding page, plus a few barangay pages", () => {
+    expect(visited.filter((f) => !isBarangayPage(f))).toEqual(builtPages().filter((f) => !isBarangayPage(f) && !isForwardPage(f)));
+    expect(builtPages().filter(isForwardPage).map((f) => urlOf(f))).toEqual(["/data-bank/other/", "/data-bank/social/"]);
     expect(builtPages().filter(isBarangayPage)).toHaveLength(132);
   });
 

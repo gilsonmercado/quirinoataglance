@@ -8,7 +8,10 @@ import { formatValue, latest, loadData, provinceOf, series } from "../src/lib/da
 import EconomySections from "../src/components/EconomySections.astro";
 import VitalSections from "../src/components/VitalSections.astro";
 
-const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
+// The category pages. People (social) and registered voters (other) are on the People tab, /data-bank/people/
+// (tests/people-tab.test.ts); their old addresses forward there.
+const CATEGORIES = ["economic", "infrastructure", "environmental", "institutional"];
+const PAGES = [...CATEGORIES, "people"];
 const ECONOMY_HEADINGS = [
   "Key figures",
   "Size of the economy",
@@ -27,20 +30,20 @@ for (const [name, root] of [
   ["fixture data (dist-fixture)", "dist-fixture"],
 ] as const) {
   describe(`data bank, ${name}`, () => {
-    it("index has one h1 and six category links with counts", () => {
+    it("index has one h1 and five category links with counts, People linking to its tab", () => {
       const doc = page(root, "data-bank");
       expect(doc.querySelectorAll("h1")).toHaveLength(1);
       expect(doc.querySelector("h1")?.textContent).toBe("Data Bank");
-      for (const c of CATEGORIES) {
-        const a = doc.querySelector(`main a[href="/data-bank/${c}"]`);
-        expect(a, c).not.toBeNull();
+      for (const href of [...CATEGORIES.map((c) => `/data-bank/${c}`), "/data-bank/people/"]) {
+        const a = doc.querySelector(`main ul.entries a[href="${href}"]`);
+        expect(a, href).not.toBeNull();
         expect(a!.closest("li")!.textContent).toMatch(/\d+ indicators?/);
       }
-      expect(doc.querySelectorAll("main ul:not(.tab-bar ul) a")).toHaveLength(6);
+      expect(doc.querySelectorAll("main ul.entries a")).toHaveLength(5);
     });
 
-    it("builds six category pages, each with one h1 and ordered headings", () => {
-      for (const c of CATEGORIES) {
+    it("builds the category pages and the People tab, each with one h1 and ordered headings", () => {
+      for (const c of PAGES) {
         const doc = page(root, `data-bank/${c}`);
         expect(doc.querySelectorAll("h1"), c).toHaveLength(1);
         const levels = [...doc.querySelectorAll("h1,h2,h3,h4")].map((h) => Number(h.tagName[1]));
@@ -52,7 +55,7 @@ for (const [name, root] of [
     });
 
     it("has no download attribute on any data bank page", () => {
-      for (const p of ["data-bank", ...CATEGORIES.map((c) => `data-bank/${c}`)]) {
+      for (const p of ["data-bank", ...PAGES.map((c) => `data-bank/${c}`)]) {
         expect(page(root, p).querySelectorAll("[download]"), p).toHaveLength(0);
       }
     });
@@ -80,60 +83,14 @@ describe("economy page without figures", () => {
 });
 
 describe("data bank, fixture build", () => {
-  it("renders values with source and year, as chart+table or table", () => {
-    const doc = page("dist-fixture", "data-bank/social");
-    const tables = [...doc.querySelectorAll("table")];
-    expect(tables.length).toBeGreaterThanOrEqual(2);
-    expect(doc.querySelector("table caption")?.textContent).toBe("Population");
-    expect(doc.body.textContent).toContain("300 persons");
-    expect(doc.body.textContent).toContain("55 households");
-    expect(doc.querySelectorAll(".chart")).toHaveLength(1);
-    const notes = [...doc.querySelectorAll(".source-note")];
-    expect(notes.some((n) => n.querySelector('a[href="https://example.org/source"]'))).toBe(true);
-    // the indicator without values is a pending entry inside a category that has data
-    expect(doc.querySelectorAll(".pending").length).toBeGreaterThanOrEqual(1);
-  });
-
-  it("shows the source of EACH year of a series, with its licence", () => {
-    const doc = page("dist-fixture", "data-bank/social");
-    const block = [...doc.querySelectorAll(".indicator")].find((b) => b.querySelector("h3")?.textContent === "Population")!;
-    const notes = [...block.querySelectorAll(".source-note")].map((n) => n.textContent!);
-    expect(notes).toHaveLength(2);
-    const test = notes.find((t) => t.includes("Test Source"))!;
-    expect(test).toContain("2010");
-    expect(test).toContain("2020");
-    expect(test).not.toContain("2015");
-    expect(test).toContain("Test licence");
-    const other = notes.find((t) => t.includes("Other Source"))!;
-    expect(other).toContain("2015");
-    expect(other).toContain("Other licence");
-    expect(block.querySelector('a[href="https://example.org/other"]')).not.toBeNull();
-  });
-
-  it("shows the source and licence of a single-year indicator", () => {
-    const doc = page("dist-fixture", "data-bank/social");
-    const block = [...doc.querySelectorAll(".indicator")].find((b) => b.querySelector("h3")?.textContent === "Households")!;
-    const note = block.querySelector(".source-note")!;
-    expect(note.textContent).toContain("Test Source");
-    expect(note.textContent).toContain("2020");
-    expect(note.textContent).toContain("Test licence");
-  });
+  // The People figures of the fixture (values, the source and licence of each year, a text indicator with a stray
+  // number) are checked on the People tab in tests/people-tab.test.ts.
 
   it("lists every indicator name on an all-pending category page, so the card count is true", () => {
     const doc = page("dist-fixture", "data-bank/infrastructure");
     const names = [...doc.querySelectorAll("main .indicator-names li")].map((li) => li.textContent!.trim());
     expect(names).toEqual(["Schools: Data pending", "Hospitals: Data pending"]);
     expect(doc.querySelectorAll(".pending")).toHaveLength(1);
-  });
-
-  it("never renders a source note or number for a text-unit indicator with a stray numeric row", () => {
-    const doc = page("dist-fixture", "data-bank/social");
-    const h3 = [...doc.querySelectorAll("h3")].find((h) => h.textContent === "Governor")!;
-    const block = h3.closest(".indicator")!;
-    expect(block.querySelector(".pending")?.textContent).toBe("Data pending");
-    expect(block.querySelector(".source-note")).toBeNull();
-    expect(block.querySelector("table")).toBeNull();
-    expect(block.textContent).not.toMatch(/\d/);
   });
 
   it("shows one pending notice for an all-empty category, none per indicator", () => {
@@ -143,7 +100,7 @@ describe("data bank, fixture build", () => {
   });
 
   it("treats a category of text-only or empty indicators as one pending notice", () => {
-    for (const c of ["economic", "institutional", "other"]) {
+    for (const c of ["economic", "institutional"]) {
       const doc = page("dist-fixture", `data-bank/${c}`);
       expect(doc.querySelectorAll(".pending"), c).toHaveLength(1);
       expect(doc.body.textContent).not.toMatch(/\bNaN\b/);
@@ -159,11 +116,10 @@ describe("data bank, fixture build", () => {
 
   it("index counts indicators from the data", () => {
     const doc = page("dist-fixture", "data-bank");
-    const li = doc.querySelector('main a[href="/data-bank/social"]')!.closest("li")!;
-    // the fixture has 4 social indicators; age_under15_pct is on hold (config/shown.ts) and not counted
+    const li = doc.querySelector('main ul.entries a[href="/data-bank/people/"]')!.closest("li")!;
+    // the fixture has 4 social indicators and no other; age_under15_pct is on hold (config/shown.ts) and not counted
     expect(li.textContent).toContain("3 indicators");
-    const other = doc.querySelector('main a[href="/data-bank/other"]')!.closest("li")!;
-    expect(other.textContent).toContain("0 indicators");
+    expect(doc.querySelector('main a[href="/data-bank/other"]')).toBeNull();
   });
 });
 
@@ -194,9 +150,7 @@ describe("section headings are unchanged by the page banner", () => {
       expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent), path).toEqual(sections);
     };
     check("data-bank", ["Categories"]);
-    for (const c of CATEGORIES.filter((c) => c !== "economic" && c !== "social" && c !== "environmental")) check(`data-bank/${c}`, ["Indicators"]);
-    // The population sections keep their place; Births and deaths follows them.
-    check("data-bank/social", ["Indicators", "Births and deaths"]);
+    for (const c of CATEGORIES.filter((c) => c !== "economic" && c !== "environmental")) check(`data-bank/${c}`, ["Indicators"]);
     check("data-bank/economic", ECONOMY_HEADINGS);
     check("data-bank/environmental", ["Key figures", "Rain and temperature through the year", "Height above sea level", "Know your hazards", "Not yet available"]);
   });
@@ -369,10 +323,10 @@ describe("economy sections with only some figures", () => {
   });
 });
 
-describe("People page, births and deaths (real data)", () => {
+describe("People tab, births and deaths (real data)", () => {
   const data = loadData("data");
   const place = provinceOf(data).id;
-  const doc = page("dist", "data-bank/social");
+  const doc = page("dist", "data-bank/people");
   const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
   const section = (heading: string) =>
     [...doc.querySelectorAll("main > section")].find((s) => s.querySelector("h2")?.textContent === heading)!;
@@ -384,17 +338,17 @@ describe("People page, births and deaths (real data)", () => {
   };
   const towns = data.places.filter((p) => p.type === "municipality").sort((a, b) => a.name.localeCompare(b.name));
 
-  it("comes after the existing sections, which keep their order", () => {
-    expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(["Indicators", "Births and deaths"]);
+  it("comes after the other figures about people, just before the sources", () => {
+    expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent).slice(-3)).toEqual(["More figures", "Births and deaths", "Sources for this page"]);
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("lists the births and deaths indicators once, not again in the general list", () => {
-    const indicators = doc.querySelector("main section[aria-labelledby='indicators-heading']")!;
+  it("lists the births and deaths indicators once, not again with the other figures", () => {
+    const more = section("More figures");
     for (const label of ["Registered births", "Registered deaths", "Registered infant deaths", "Registered maternal deaths"]) {
-      expect(squash(indicators.textContent), label).not.toContain(label);
+      expect(squash(more.textContent), label).not.toContain(label);
     }
-    expect(squash(indicators.textContent)).toContain("Population");
+    expect(squash(more.textContent)).toContain("Population density");
   });
 
   it("has four key figures equal to the latest observations, with source and year", () => {
@@ -421,10 +375,14 @@ describe("People page, births and deaths (real data)", () => {
     const rows = rowsOf("Births and deaths each year");
     // The table lists the newest year first so the latest years are not hidden in the scrolling box.
     expect(rows.map((r) => r[0])).toEqual(Array.from({ length: last - 2013 + 1 }, (_, i) => String(last - i)));
-    const spec = JSON.parse(vital.querySelector("[data-chart]")!.getAttribute("data-chart")!);
-    expect(spec.labels).toEqual(Array.from({ length: last - 2013 + 1 }, (_, i) => String(2013 + i)));
-    expect(spec.datasets).toHaveLength(2);
-    expect(spec.datasets.every((d: { data: unknown[] }) => d.data.every((v) => v !== null))).toBe(true);
+    // The chart is drawn at build time (no chart library): two lines, the first and last year labelled, one point a year.
+    expect(vital.querySelector("[data-chart]")).toBeNull();
+    const paths = [...vital.querySelectorAll(".vital-years svg path")];
+    expect(paths).toHaveLength(2);
+    for (const p of paths) expect(p.getAttribute("d")!.match(/[ML]/g)).toHaveLength(last - 2013 + 1);
+    const labels = [...vital.querySelectorAll(".vital-years .xl span")].map((x) => x.textContent);
+    expect(labels[0]).toBe("2013");
+    expect(labels.at(-1)).toBe(String(last));
     const births = series(data, place, "births_registered").find((p) => p.year === 2013)!;
     expect(rows[rows.length - 1][1]).toBe(births.value!.toLocaleString("en-US"));
     expect(rows.flat().join(" ")).not.toContain("persons");

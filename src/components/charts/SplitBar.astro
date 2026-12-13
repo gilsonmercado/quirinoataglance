@@ -1,5 +1,5 @@
 ---
-interface Part { label: string; value: number; display: string }
+interface Part { label: string; value: number; display: string; href?: string }
 interface Props { parts: Part[]; label: string }
 const { label } = Astro.props;
 const parts = Astro.props.parts.slice(0, 8);
@@ -14,7 +14,7 @@ const w = (n: number) => `${Math.round(widths[n] * 100) / 100}%`;
   </div>
   <ul>
     {parts.map((p, n) => (
-      <li><span class={`sw s${n}`} aria-hidden="true"></span><span class="lab">{p.label}</span> <span class="val">{p.display}</span></li>
+      <li><span class={`sw s${n}`} aria-hidden="true"></span><span class="lab">{p.href ? <a href={p.href}>{p.label}</a> : p.label}</span> <span class="val">{p.display}</span></li>
     ))}
   </ul>
 </div>
