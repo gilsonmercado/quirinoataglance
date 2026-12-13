@@ -5,6 +5,7 @@ import { checkImages, type ImageCredit } from "./images";
 import { checkHistory, loadHistory } from "./history";
 import { checkStories, loadStories } from "./stories";
 import { checkLeaders, loadLeaders } from "./officials";
+import { checkAgeSex, checkVoters, loadAgeSex, loadVoters } from "./people";
 
 // parent is the town id of a barangay; empty (or no column at all) for the province and towns.
 export type Place = { id: string; name: string; type: string; psgc: string; parent?: string };
@@ -41,7 +42,8 @@ const PENDING = "Data pending";
 const HTTP_RE = /^https?:\/\/\S+$/i;
 const NUMBER_RE = /^-?\d+(\.\d+)?$/;
 export const CATEGORIES = ["economic", "social", "infrastructure", "environmental", "institutional", "other"];
-const PLACE_TYPES = ["province", "municipality", "barangay"];
+// other_province (another province, such as Batanes) is for comparisons only: no page, not part of Quirino.
+const PLACE_TYPES = ["province", "municipality", "barangay", "other_province"];
 const PSGC_RE = /^\d{10}$/;
 
 function readRows(dir: string, file: string): Record<string, string>[] {
@@ -353,6 +355,19 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
     } catch (e) {
       errors.push(`stories.csv: cannot load: ${(e as Error).message}`);
     }
+  }
+  // age-sex.csv and voters.csv are optional: without them the loaders give no rows and the site says "Data pending".
+  try {
+    errors.push(...checkAgeSex(loadAgeSex(dir), places, sources));
+  } catch (e) {
+    errors.push(`age-sex.csv: cannot load: ${(e as Error).message}`);
+  }
+  try {
+    const registered = (place: string, year: number) =>
+      ds.observations.find((o) => o.place === place && o.indicator === "registered_voters" && o.year === year)?.value ?? null;
+    errors.push(...checkVoters(loadVoters(dir), places, sources, registered));
+  } catch (e) {
+    errors.push(`voters.csv: cannot load: ${(e as Error).message}`);
   }
   try {
     const problem = lastCheckedProblem(readFileSync(join(dir, "last-checked.txt"), "utf8"));

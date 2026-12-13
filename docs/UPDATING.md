@@ -167,6 +167,44 @@ The Government page is close to its page-weight limit, so after editing the note
 
 Local government income, expenditure and income class, and the number of registered voters, stay "Data pending": no money, income class or voter figures are on these pages, and there are no votes or percentages.
 
+## Age and sex counts, and registered voters (data/age-sex.csv and data/voters.csv)
+
+Two small files hold counts split into age groups, men and women apart. Both are optional: while a file is missing, the site has nothing to show for it. Save them the same way as the other files ("CSV UTF-8"). The first line of each file is the column names.
+
+**data/age-sex.csv** (people by age and sex):
+
+```
+place,year,band,men,women,source
+```
+
+**data/voters.csv** (registered voters by age and sex):
+
+```
+place,as_of,band,men,women,source
+```
+
+| Column | What to put |
+| --- | --- |
+| `place` | The place id from `places.csv`, such as `quirino` |
+| `year` | (age-sex.csv) Four digits, the year of the count, such as `2020` |
+| `as_of` | (voters.csv) The date the voter list was counted, written `YYYY-MM-DD` |
+| `band` | The age group, typed exactly as in the list below |
+| `men` | Number of men or boys: a whole number, no commas |
+| `women` | Number of women or girls: a whole number, no commas |
+| `source` | The source id from `sources.csv` (add the source there first) |
+
+Age groups for **age-sex.csv** (18 rows for each place and year): `0-4`, `5-9`, `10-14`, `15-19`, `20-24`, `25-29`, `30-34`, `35-39`, `40-44`, `45-49`, `50-54`, `55-59`, `60-64`, `65-69`, `70-74`, `75-79`, `80-84`, `85+`.
+
+Age groups for **voters.csv** (5 rows for each place and date): `18-24`, `25-34`, `35-49`, `50-59`, `60+`.
+
+Excel may turn an age group such as `5-9` or `10-14` into a date. Set the `band` column to "Text" before typing, or edit these two files in Notepad.
+
+Rules (`npm run check:data` stops and says which row is wrong):
+
+- Add all the age groups together: never leave one out and never repeat one.
+- Copy the numbers from the source. Do not estimate or fill gaps yourself; if a group is not published, leave the whole set out.
+- In voters.csv, all men and women of one place and date must add up to the `registered_voters` figure in `observations.csv` for the same place and the year of `as_of`. This is checked only when that figure has been entered.
+
 ## History and culture (data/history.csv)
 
 The History and culture page lists the events that made Quirino a province, and a few celebrations. They come from one file, `data/history.csv`, with one row per entry.

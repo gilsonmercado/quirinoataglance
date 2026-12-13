@@ -35,7 +35,7 @@ export function leaderOf(leaders: Leader[], place: string, office: string): Lead
   return leaders.find((l) => l.place === place && l.office === office);
 }
 
-function isRealDate(text: string): boolean {
+export function isRealDate(text: string): boolean {
   const m = ISO_RE.exec(text);
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];

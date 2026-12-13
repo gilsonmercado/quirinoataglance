@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isFreeLicence } from "../src/lib/images";
-import { formatLongDate, formatParts, todayIso, formatValue, labelSaysUnit, latest, loadData, series, shortLicence, validate } from "../src/lib/data";
+import { formatLongDate, formatParts, todayIso, formatValue, labelSaysUnit, latest, loadData, provinceOf, series, shortLicence, validate } from "../src/lib/data";
 
 const valid = "tests/fixtures/valid";
 const invalid = "tests/fixtures/invalid";
@@ -104,6 +104,11 @@ describe("validate hardening", () => {
     expect(errs).toMatch(/indicators\.csv.*invalid decimals "abc"/i);
   });
 
+  it("accepts a place of another province, kept for comparisons only", () => {
+    const dir = variant({ "places.csv": "id,name,type,psgc\ntestprov,Test Province,province,\ntesttown,Test Town,municipality,\nbatanes,Batanes,other_province,\n" });
+    expect(validate(dir)).toEqual([]);
+    expect(provinceOf(loadData(dir)).id).toBe("testprov");
+  });
   it("requires source and licence when a value is present", () => {
     const dir = variant({
       "observations.csv": `${OBS}testprov,population,2020,5,,L\ntestprov,population,2021,5,src1,\ntestprov,population,2022,,,\n`,
