@@ -21,6 +21,7 @@ type SiteConfig = {
 export const site: SiteConfig = {
   name: "Quirino at a Glance",
   url: "https://quirinoataglance.vercel.app",
+  contact: { formKey: "9d2ca218-73d0-414b-8337-83ad3baa4986" },
   homeCaption: "The Government Center.",
   tagline: "Data, maps and plans for Quirino province, in plain language.",
   disclaimer:
