@@ -46,10 +46,11 @@ describe("/government/ (real data)", () => {
     expect(rows).toEqual(
       [["Governor", "governor"], ["Vice governor", "vice-governor"], ["Representative", "representative"]].map(([o, k]) => {
         const l = leaderOf(leaders, "quirino", k)!;
-        return [o, l.name, l.party];
+        // A leader with no party in the file shows "Data pending" in the Party column.
+        return [o, l.name, l.party || "Data pending"];
       }),
     );
-    expect(rows.map((r) => r[1])).toEqual(["Dakila Cua", "Jojo Vaquilar", "Midy Cua"]);
+    expect(rows.map((r) => r[1])).toEqual(["Julius Caesar S. Vaquilar", "Lilybeth H. Yogyog", "Midy Cua"]);
   });
   it("towns table has six rows in town-name order with mayors from the data", () => {
     const t = d.querySelectorAll("table")[1];
@@ -65,14 +66,24 @@ describe("/government/ (real data)", () => {
   it("has the note verbatim and the source credit", () => {
     const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "About these names")!;
     expect(section.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
-    const src = data.sources.find((s) => s.id === leaders[0].source)!;
-    const credit = section.querySelector(".source-note")!.textContent!.replace(/\s+/g, " ");
-    expect(credit).toContain(src.name);
-    expect(leaders.every((l) => l.as_of === "2025-05-15")).toBe(true);
-    expect(credit).toContain("results of 15 May 2025");
-    expect(credit).not.toContain("2025-05-15");
-    expect(credit).not.toContain("2026-12-12");
-    expect(credit).toContain(src.licence);
+    const credits = [...section.querySelectorAll(".source-note")].map((c) => c.textContent!.replace(/\s+/g, " "));
+    // One credit per source and date: the election results, then the change after the governor died.
+    expect(credits).toHaveLength(2);
+    const results = data.sources.find((s) => s.id === "rappler-2025-quirino")!;
+    const change = data.sources.find((s) => s.id === "mb-2026-quirino-governor")!;
+    const rc = credits.find((c) => c.includes(results.name))!;
+    expect(rc).toContain("results of 15 May 2025");
+    expect(rc).toContain(results.licence);
+    const cc = credits.find((c) => c.includes(change.name))!;
+    expect(cc).toContain("17 September 2026");
+    expect(cc).not.toContain("results of");
+    expect(cc).toContain(change.licence);
+    expect(section.textContent!.replace(/\s+/g, " ")).toContain("Some names changed after the election; each change is dated in its source below.");
+    for (const c of credits) {
+      expect(c).not.toContain("2025-05-15");
+      expect(c).not.toContain("2026-09-17");
+    }
+    expect(leaders.filter((l) => l.as_of !== "2025-05-15").map((l) => l.office)).toEqual(["governor", "vice-governor"]);
   });
   it("lists the three local government money items as pending", () => {
     const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "Local government money")!;
@@ -98,7 +109,9 @@ describe("town pages", () => {
       const v = leaderOf(leaders, t.id, "vice-mayor")!;
       expect(rows).toEqual([["Mayor", m.name, m.party], ["Vice mayor", v.name, v.party]]);
       expect(s.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
+      expect(s.querySelectorAll(".source-note")).toHaveLength(1);
       expect(s.querySelector(".source-note")!.textContent).toContain("results of 15 May 2025");
+      expect(s.textContent).not.toContain("Some names changed");
       expect(text(d)).not.toMatch(/official/i);
     });
   }

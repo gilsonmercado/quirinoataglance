@@ -163,7 +163,7 @@ const columns = [
               { id: "vice-mayor", label: "Vice mayor" },
             ]}
           />
-          <LeadersNote leaders={leaders} data={data} />
+          <LeadersNote leaders={leaders.filter((l) => l.place === town)} data={data} />
         </>
       ) : (
         <PendingNotice />

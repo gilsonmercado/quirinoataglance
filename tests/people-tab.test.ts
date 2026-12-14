@@ -174,13 +174,14 @@ describe("People tab (real data)", () => {
     expect(text).toContain("not the population");
   });
 
-  it("lists households from 2015, with 2015 pending", () => {
+  it("lists households from 2015, with 2015 from PSA's 2015 Census Facts and Figures", () => {
     const s = section("Households");
     const rows = [...s.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
     expect(rows).toEqual([
       ["2024", "210,616", "53,373", "3.9"],
       ["2020", "203,530", "49,546", "4.1"],
-      ["2015", "Data pending", "Data pending", "Data pending"],
+      // 188,724 / 43,506 = 4.338, worked out by the page (PSA prints 4.34).
+      ["2015", "188,724", "43,506", "4.3"],
     ]);
     expect(squash(s.textContent)).toContain("The number of people in households is a little less than the population.");
   });

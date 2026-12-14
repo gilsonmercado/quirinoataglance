@@ -1,6 +1,8 @@
 ---
 // The note that goes with every elected-leaders table, then one credit per source and date in the file.
 // The credit says "results of 15 May 2025" (the as_of date), so the note itself does not repeat the date.
+// A later change (a leader who took over an office after the election) has its own source and is dated
+// without "results of": the source name says what happened. Change RESULTS_AS_OF with the note after an election.
 import SourceNote from "./SourceNote.astro";
 import { formatLongDate, loadData, type Dataset } from "../lib/data";
 import type { Leader } from "../lib/officials";
@@ -10,11 +12,14 @@ interface Props {
   data?: Dataset;
 }
 const { leaders, data = loadData() } = Astro.props;
+const RESULTS_AS_OF = "2025-05-15";
 const credits = [...new Map(leaders.map((l) => [`${l.source}|${l.as_of}`, l])).values()];
+const changed = credits.some((l) => l.as_of !== RESULTS_AS_OF);
 ---
 
 <p>
   Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the
   provincial capitol or the town hall.
 </p>
-{credits.map((l) => <SourceNote source={l.source} year={`results of ${formatLongDate(l.as_of)}`} data={data} />)}
+{changed && <p>Some names changed after the election; each change is dated in its source below.</p>}
+{credits.map((l) => <SourceNote source={l.source} year={l.as_of === RESULTS_AS_OF ? `results of ${formatLongDate(l.as_of)}` : formatLongDate(l.as_of)} data={data} />)}
