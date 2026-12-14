@@ -51,7 +51,7 @@ describe("site config", () => {
       const towns = loadData().places.filter((p) => p.type === "municipality");
       expect(towns).toHaveLength(6);
       expect(items.slice(1, -1)).toEqual(towns.map((t) => ({ label: t.name, href: `/towns/${t.id}` })));
-      expect(items[items.length - 1]).toEqual({ label: "Elected leaders", href: "/government" });
+      expect(items[items.length - 1]).toEqual({ label: "Leaders", href: "/government" });
     });
     it("Atlas group is the town map and the barangay map", () => {
       expect(group("Atlas").items).toEqual([

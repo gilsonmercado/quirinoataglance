@@ -8,6 +8,10 @@ import { leaderOf, loadLeaders, loadLeadersOrEmpty } from "../src/lib/officials"
 
 const NOTE =
   "Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the provincial capitol or the town hall.";
+const SUCCESSION =
+  "Governor Dakila Cua died on 15 September 2026. Under the Local Government Code, Vice Governor Julius Caesar S. Vaquilar became governor, and Lilybeth H. Yogyog, the senior provincial board member, became vice governor. Their parties are those of the May 2025 early election results.";
+const OTHERS =
+  "The other leaders were elected on 12 May 2025; their names come from early election results, not from a list of those proclaimed. Check with the provincial capitol or the town hall.";
 const page = (dist: string, path: string) =>
   new JSDOM(readFileSync(`${dist}/${path}/index.html`, "utf8")).window.document;
 const text = (d: Document) => d.body.textContent!.replace(/\s+/g, " ");
@@ -34,9 +38,9 @@ describe("/government/ (real data)", () => {
       "About these names",
       "Local government money",
     ]);
-    expect(d.querySelector(".page-banner .intro")?.textContent).toBe("Who was elected to lead the province and its six towns.");
+    expect(d.querySelector(".page-banner .intro")?.textContent).toBe("Who leads the province and its six towns.");
     expect(d.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "Who was elected to lead Quirino province and its six towns, with sources.",
+      "Who leads Quirino province and its six towns, with sources.",
     );
   });
   it("province table lists the three offices with names from the data", () => {
@@ -46,8 +50,7 @@ describe("/government/ (real data)", () => {
     expect(rows).toEqual(
       [["Governor", "governor"], ["Vice governor", "vice-governor"], ["Representative", "representative"]].map(([o, k]) => {
         const l = leaderOf(leaders, "quirino", k)!;
-        // A leader with no party in the file shows "Data pending" in the Party column.
-        return [o, l.name, l.party || "Data pending"];
+        return [o, l.name, l.party];
       }),
     );
     expect(rows.map((r) => r[1])).toEqual(["Julius Caesar S. Vaquilar", "Lilybeth H. Yogyog", "Midy Cua"]);
@@ -63,9 +66,13 @@ describe("/government/ (real data)", () => {
     );
     expect(rows).toHaveLength(6);
   });
-  it("has the note verbatim and the source credit", () => {
+  it("says who took office by succession, that the others were elected, and credits both sources", () => {
     const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "About these names")!;
-    expect(section.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
+    const said = section.textContent!.replace(/\s+/g, " ");
+    expect(said).toContain(SUCCESSION);
+    expect(said).toContain(OTHERS);
+    expect(said).not.toContain(NOTE);
+    expect(said).not.toContain("Some names changed");
     const credits = [...section.querySelectorAll(".source-note")].map((c) => c.textContent!.replace(/\s+/g, " "));
     // One credit per source and date: the election results, then the change after the governor died.
     expect(credits).toHaveLength(2);
@@ -75,10 +82,9 @@ describe("/government/ (real data)", () => {
     expect(rc).toContain("results of 15 May 2025");
     expect(rc).toContain(results.licence);
     const cc = credits.find((c) => c.includes(change.name))!;
-    expect(cc).toContain("17 September 2026");
+    expect(cc).toContain("sworn in 17 September 2026");
     expect(cc).not.toContain("results of");
     expect(cc).toContain(change.licence);
-    expect(section.textContent!.replace(/\s+/g, " ")).toContain("Some names changed after the election; each change is dated in its source below.");
     for (const c of credits) {
       expect(c).not.toContain("2025-05-15");
       expect(c).not.toContain("2026-09-17");
@@ -111,7 +117,8 @@ describe("town pages", () => {
       expect(s.textContent!.replace(/\s+/g, " ")).toContain(NOTE);
       expect(s.querySelectorAll(".source-note")).toHaveLength(1);
       expect(s.querySelector(".source-note")!.textContent).toContain("results of 15 May 2025");
-      expect(s.textContent).not.toContain("Some names changed");
+      expect(s.textContent!.replace(/\s+/g, " ")).not.toContain(SUCCESSION);
+      expect(s.textContent).not.toContain("died");
       expect(text(d)).not.toMatch(/official/i);
     });
   }
@@ -120,7 +127,7 @@ describe("town pages", () => {
 describe("menu", () => {
   it("links to the Government page, and the page exists", () => {
     const nav = buildNav(site.nav, data);
-    expect(flatLinks(nav).find((l) => l.href === "/government")?.label).toBe("Elected leaders");
+    expect(flatLinks(nav).find((l) => l.href === "/government")?.label).toBe("Leaders");
     expect(existsSync("dist/government/index.html")).toBe(true);
     expect(page("dist", "government").querySelector('header nav a[href="/government"]')).not.toBeNull();
     for (const l of flatLinks(nav)) expect(l.label + (site.name)).not.toMatch(/official/i);

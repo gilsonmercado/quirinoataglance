@@ -99,7 +99,7 @@ describe("real data", () => {
     const nm = (p: string, o: string) => { const l = leaderOf(ls, p, o)!; return `${l.name} (${l.party})`; };
     // Governor since 17 September 2026 (Manila Bulletin, 18 September 2026), after Dakila Cua died.
     expect(nm("quirino", "governor")).toBe("Julius Caesar S. Vaquilar (PFP)");
-    expect(leaderOf(ls, "quirino", "vice-governor")!.name).toBe("Lilybeth H. Yogyog");
+    expect(nm("quirino", "vice-governor")).toBe("Lilybeth H. Yogyog (IND)");
     expect(nm("maddela", "vice-mayor")).toBe("Junjun Salvador (IND)");
   });
 });

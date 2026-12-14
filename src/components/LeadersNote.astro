@@ -1,8 +1,10 @@
 ---
-// The note that goes with every elected-leaders table, then one credit per source and date in the file.
+// The note that goes with every leaders table, then one credit per source and date in the file.
 // The credit says "results of 15 May 2025" (the as_of date), so the note itself does not repeat the date.
-// A later change (a leader who took over an office after the election) has its own source and is dated
-// without "results of": the source name says what happened. Change RESULTS_AS_OF with the note after an election.
+// A leader who took office after the election (as_of is not RESULTS_AS_OF) has a source of their own, credited
+// "sworn in <date>". On the Government page the note then says what happened (SUCCESSION) and that the
+// others were elected. Town pages get only their own leaders, so they keep the plain election note.
+// After an election: change RESULTS_AS_OF, the election date in the note, and drop or rewrite SUCCESSION.
 import SourceNote from "./SourceNote.astro";
 import { formatLongDate, loadData, type Dataset } from "../lib/data";
 import type { Leader } from "../lib/officials";
@@ -13,13 +15,15 @@ interface Props {
 }
 const { leaders, data = loadData() } = Astro.props;
 const RESULTS_AS_OF = "2025-05-15";
+const SUCCESSION =
+  "Governor Dakila Cua died on 15 September 2026. Under the Local Government Code, Vice Governor Julius Caesar S. Vaquilar became governor, and Lilybeth H. Yogyog, the senior provincial board member, became vice governor. Their parties are those of the May 2025 early election results.";
 const credits = [...new Map(leaders.map((l) => [`${l.source}|${l.as_of}`, l])).values()];
-const changed = credits.some((l) => l.as_of !== RESULTS_AS_OF);
+const changed = leaders.some((l) => l.as_of !== RESULTS_AS_OF);
 ---
 
+{changed && <p>{SUCCESSION}</p>}
 <p>
-  Elected 12 May 2025. Names come from early election results, not from a list of those proclaimed. Check with the
-  provincial capitol or the town hall.
+  {changed ? "The other leaders were elected on 12 May 2025; their names" : "Elected 12 May 2025. Names"} come from early
+  election results, not from a list of those proclaimed. Check with the provincial capitol or the town hall.
 </p>
-{changed && <p>Some names changed after the election; each change is dated in its source below.</p>}
-{credits.map((l) => <SourceNote source={l.source} year={l.as_of === RESULTS_AS_OF ? `results of ${formatLongDate(l.as_of)}` : formatLongDate(l.as_of)} data={data} />)}
+{credits.map((l) => <SourceNote source={l.source} year={l.as_of === RESULTS_AS_OF ? `results of ${formatLongDate(l.as_of)}` : `sworn in ${formatLongDate(l.as_of)}`} data={data} />)}
