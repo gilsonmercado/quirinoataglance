@@ -18,12 +18,14 @@ const paths = series.map((s, i) => ({
 const first = series[0]?.points[0];
 const last = series[0]?.points[series[0].points.length - 1];
 const fmt = (n: number) => n.toLocaleString("en-US");
+// With two or more lines, say which line the end values belong to.
+const prefix = series.length > 1 && series[0] ? `${series[0].label}, ` : "";
 ---
 
 <div class="line">
   <div class="ends" aria-hidden="true">
-    {first && <span>{first.x}: <strong>{fmt(first.y)}</strong></span>}
-    {last && <span>{last.x}: <strong>{fmt(last.y)}</strong></span>}
+    {first && <span>{prefix}{first.x}: <strong>{fmt(first.y)}</strong></span>}
+    {last && <span>{prefix}{last.x}: <strong>{fmt(last.y)}</strong></span>}
   </div>
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
     {paths.map((p) => (

@@ -24,11 +24,11 @@ describe("Data Bank tab bar at phone width", () => {
       await page.goto(origin + path, { waitUntil: "networkidle" });
       const m = await page.evaluate(() => {
         const ul = document.querySelector("nav.tab-bar ul") as HTMLElement;
-        return { page: document.documentElement.scrollWidth, list: ul.scrollWidth, box: ul.clientWidth };
+        return { page: document.documentElement.scrollWidth, overflowX: getComputedStyle(ul).overflowX };
       });
       await context.close();
       expect(m.page).toBeLessThanOrEqual(360);
-      expect(m.list === m.box || m.list > m.box).toBe(true); // the list scrolls inside itself or fits
+      expect(m.overflowX).toBe("auto"); // a long list scrolls inside itself
     });
   }
 

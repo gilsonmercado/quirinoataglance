@@ -45,7 +45,7 @@ describe("site config", () => {
       expect(items.find((i) => i.label === "People")?.href).toBe("/data-bank/people/");
       expect(items.map((i) => i.label)).not.toContain("Other figures");
     });
-    it("Towns group is the overview, the six municipalities from places.csv, then the elected leaders page", () => {
+    it("Towns group is the overview, the six municipalities from places.csv, then the leaders page", () => {
       const items = group("Towns").items;
       expect(items[0]).toEqual({ label: "Towns overview", href: "/towns" });
       const towns = loadData().places.filter((p) => p.type === "municipality");

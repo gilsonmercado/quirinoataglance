@@ -31,6 +31,14 @@ describe("LineSvg", () => {
     expect(html).toContain("210");
     expect(html).not.toContain("data-chart");
   });
+  it("with two series the end values start with the first series label", async () => {
+    const { doc } = await render(LineSvg, { series, xLabels: [1990, 2020], label: "Pop" });
+    const ends = doc.querySelector(".ends")!.textContent!;
+    expect(ends).toContain("Quirino, 1990: 100");
+    expect(ends).toContain("Quirino, 2020: 210");
+    const one = await render(LineSvg, { series: [series[0]], xLabels: [1990, 2020], label: "Pop" });
+    expect(one.doc.querySelector(".ends")!.textContent).not.toContain("Quirino");
+  });
   it("no legend for one series", async () => {
     const { doc } = await render(LineSvg, { series: [series[0]], xLabels: [1990, 2020], label: "Pop" });
     expect(doc.querySelector(".legend")).toBeNull();

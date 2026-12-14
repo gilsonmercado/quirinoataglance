@@ -148,6 +148,12 @@ describe("glossary validation", () => {
 });
 
 describe("validate: rules the build depends on", () => {
+  it("rejects a province population year that has no census date", () => {
+    const bad = variant({ "observations.csv": OBS + "testprov,population,2021,5,src1,L\n" });
+    expect(validate(bad).join("\n")).toMatch(/observations\.csv row 1.*2021.*CENSUS_DATES/);
+    const ok = variant({ "observations.csv": OBS + "testprov,population,2020,5,src1,L\ntesttown,population,2021,5,src1,L\n" });
+    expect(validate(ok).join("\n")).not.toMatch(/CENSUS_DATES/);
+  });
   it("rejects an empty decimals value", () => {
     const dir = variant({ "indicators.csv": "id,category,label,unit,decimals,glossary_id\npopulation,social,P,,,\nrate,economic,R,%,1,\n" });
     expect(validate(dir).join("\n")).toMatch(/indicators\.csv row 1.*decimals/i);

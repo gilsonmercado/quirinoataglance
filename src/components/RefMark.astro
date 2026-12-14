@@ -3,4 +3,4 @@ interface Props { n: number[] }
 const { n } = Astro.props;
 ---
 
-<sup class="ref">{n.map((x, i) => <>{i > 0 && ", "}<a href={`#ref-${x}`}>[{x}]</a></>)}</sup>
+<sup class="ref">{n.map((x, i) => <>{i > 0 && ", "}<a href={`#ref-${x}`} aria-label={`Source ${x}`}>[{x}]</a></>)}</sup>

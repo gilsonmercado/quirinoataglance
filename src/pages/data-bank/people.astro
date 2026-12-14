@@ -212,7 +212,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           </p>
           <p>
             Growth a year is worked out by this site from the counts and census dates.
-            {workedOut.length > 0 && ` So is people per household for ${workedOut.join(" and ")}: people in households divided by households.`}
+            {workedOut.length > 0 && ` So is people per household for ${[...workedOut].sort((a, b) => a - b).join(" and ")}: people in households divided by households.`}
             {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
           </p>
         </>

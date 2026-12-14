@@ -5,6 +5,7 @@ import { checkImages, type ImageCredit } from "./images";
 import { checkHistory, loadHistory } from "./history";
 import { checkStories, loadStories } from "./stories";
 import { checkLeaders, loadLeaders } from "./officials";
+import { CENSUS_DATES } from "../config/census";
 import { checkAgeSex, checkVoters, loadAgeSex, loadVoters } from "./people";
 
 // parent is the town id of a barangay; empty (or no column at all) for the province and towns.
@@ -308,6 +309,13 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
       errors.push(`${where}: duplicate (place, indicator, year) ${r.place}, ${r.indicator}, ${r.year}`);
     }
     seen.add(key);
+  });
+  // A census year without a date in CENSUS_DATES is dropped from the census table, so say so instead of hiding it.
+  const provinceId = ds.places.find((p) => p.type === "province")?.id;
+  raw.forEach((r, i) => {
+    if (r.place === provinceId && r.indicator === "population" && r.value !== "" && /^\d{4}$/.test(r.year) && !(Number(r.year) in CENSUS_DATES)) {
+      errors.push(`observations.csv row ${i + 1}: population for ${r.year} has no census date, so the census table would leave it out. Add ${r.year} and the date people were counted to CENSUS_DATES in src/config/census.ts`);
+    }
   });
   ds.images.forEach((img, i) => {
     const where = `images.csv row ${i + 1} (${img.file || "no file"})`;
