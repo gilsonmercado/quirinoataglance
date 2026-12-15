@@ -1,0 +1,112 @@
+---
+import { loadTownShapes, viewHeight, breaks, stepOf } from "../../lib/townmap";
+
+interface Town { id: string; name: string; people: number | null; density: number | null; growth: number | null }
+interface Props { towns: Town[]; shapesFile?: string }
+const { towns, shapesFile = "public/geo/quirino-municipalities.geojson" } = Astro.props;
+const shapes = loadTownShapes(shapesFile);
+const H = viewHeight(shapes);
+
+const fmt = (n: number, max = 2) => n.toLocaleString("en-US", { maximumFractionDigits: max });
+const sets = [
+  { key: "people", label: "People", get: (t: Town) => t.people, show: (n: number) => fmt(n, 0) },
+  { key: "density", label: "People per km²", get: (t: Town) => t.density, show: (n: number) => fmt(n, 0) },
+  { key: "growth", label: "Growth a year", get: (t: Town) => t.growth, show: (n: number) => `${fmt(n, 1)}%` },
+].map((s) => {
+  const vals = towns.map(s.get).filter((v): v is number => v !== null && Number.isFinite(v));
+  const b = breaks(vals, 4);
+  const ranges = [
+    `under ${s.show(b[0])}`,
+    `${s.show(b[0])} to under ${s.show(b[1])}`,
+    `${s.show(b[1])} to under ${s.show(b[2])}`,
+    `${s.show(b[2])} and over`,
+  ];
+  const fills = shapes.map((sh) => {
+    const v = towns.find((t) => t.id === sh.id);
+    const x = v ? s.get(v) : null;
+    return x === null || x === undefined || !Number.isFinite(x) ? "none" : `${stepOf(x, b)}`;
+  });
+  return { ...s, ranges: vals.length > 0 ? ranges : [], fills, hasNone: fills.includes("none") };
+});
+---
+
+{shapes.length > 0 && (
+  <div class="townmap">
+    <fieldset>
+      <legend>Shade the towns by</legend>
+      {sets.map((s, n) => (
+        <>
+          <input type="radio" name="townmap-shade" id={`tm-${s.key}`} class={`pick pick-${s.key}`} checked={n === 0} />
+          <label for={`tm-${s.key}`} class={`pick-label lab-${s.key}`}>{s.label}</label>
+        </>
+      ))}
+      <svg viewBox={`0 0 100 ${H}`} aria-hidden="true" focusable="false" class="svg">
+        <defs>
+          <pattern id="tm-hatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2.4" height="2.4" class="hatch-bg" />
+            <line x1="0" y1="0" x2="0" y2="2.4" class="hatch-line" />
+          </pattern>
+        </defs>
+        {sets.map((s) => (
+          <g class={`set set-${s.key}`}>
+            {shapes.map((sh, i) => (
+              <path d={sh.d} class={s.fills[i] === "none" ? "town none" : `town step-${s.fills[i]} k-${s.key}`} />
+            ))}
+          </g>
+        ))}
+        {shapes.map((sh) => (
+          <text x={sh.labelX} y={sh.labelY} text-anchor="middle" font-size="3.2" class="name">{sh.name}</text>
+        ))}
+      </svg>
+      {sets.map((s) => (
+        <ul class={`legend leg-${s.key}`} aria-label={`Key: ${s.label}`}>
+          {s.ranges.map((r, i) => (
+            <li><span class={`sw sw-${s.key} step-${i + 1}`} aria-hidden="true"></span>{r}</li>
+          ))}
+          {s.hasNone && <li><span class="sw none" aria-hidden="true"></span>No figure</li>}
+        </ul>
+      ))}
+    </fieldset>
+  </div>
+)}
+
+<style>
+  .townmap { max-width: 36rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-weight: var(--weight-semibold); padding: 0; margin-bottom: var(--space-2); }
+  .pick { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick-label {
+    display: inline-block; margin: 0 var(--space-2) var(--space-2) 0; padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-border); cursor: pointer;
+  }
+  .pick:checked + .pick-label { background: var(--color-text); color: var(--color-white); border-color: var(--color-text); }
+  .pick:focus-visible + .pick-label { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+  .svg { display: block; width: 100%; height: auto; }
+  .set, .legend { display: none; }
+  #tm-people:checked ~ .svg .set-people, #tm-people:checked ~ .leg-people,
+  #tm-density:checked ~ .svg .set-density, #tm-density:checked ~ .leg-density,
+  #tm-growth:checked ~ .svg .set-growth, #tm-growth:checked ~ .leg-growth { display: block; }
+  .town { stroke: var(--color-white); stroke-width: 0.4; stroke-linejoin: round; }
+  .town.none, .sw.none { fill: url(#tm-hatch); }
+  .hatch-bg { fill: var(--color-neutral-100); }
+  .hatch-line { stroke: var(--color-neutral-600); stroke-width: 0.5; }
+  .name { fill: var(--color-text); stroke: var(--color-white); stroke-width: 0.9; paint-order: stroke; stroke-linejoin: round; font-weight: var(--weight-semibold); }
+  .legend { list-style: none; margin: var(--space-3) 0 0; padding: 0; gap: var(--space-1); }
+  #tm-people:checked ~ .leg-people, #tm-density:checked ~ .leg-density, #tm-growth:checked ~ .leg-growth { display: grid; }
+  .legend li { display: flex; align-items: center; gap: var(--space-2); }
+  .sw { flex: none; width: 1rem; height: 1rem; display: inline-block; }
+  .sw.none { background: repeating-linear-gradient(45deg, var(--color-neutral-100) 0 3px, var(--color-neutral-600) 3px 4px); }
+
+  .k-people.step-1, .sw-people.step-1 { fill: var(--color-accent-400); background: var(--color-accent-400); }
+  .k-people.step-2, .sw-people.step-2 { fill: var(--color-accent-500); background: var(--color-accent-500); }
+  .k-people.step-3, .sw-people.step-3 { fill: var(--color-accent-700); background: var(--color-accent-700); }
+  .k-people.step-4, .sw-people.step-4 { fill: var(--color-accent-900); background: var(--color-accent-900); }
+  .k-density.step-1, .sw-density.step-1 { fill: var(--color-primary-500); background: var(--color-primary-500); }
+  .k-density.step-2, .sw-density.step-2 { fill: var(--color-primary-600); background: var(--color-primary-600); }
+  .k-density.step-3, .sw-density.step-3 { fill: var(--color-primary-700); background: var(--color-primary-700); }
+  .k-density.step-4, .sw-density.step-4 { fill: var(--color-primary-900); background: var(--color-primary-900); }
+  .k-growth.step-1, .sw-growth.step-1 { fill: var(--color-water-500); background: var(--color-water-500); }
+  .k-growth.step-2, .sw-growth.step-2 { fill: var(--color-water-600); background: var(--color-water-600); }
+  .k-growth.step-3, .sw-growth.step-3 { fill: var(--color-water-700); background: var(--color-water-700); }
+  .k-growth.step-4, .sw-growth.step-4 { fill: var(--color-water-900); background: var(--color-water-900); }
+</style>

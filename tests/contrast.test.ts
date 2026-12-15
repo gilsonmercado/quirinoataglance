@@ -126,6 +126,7 @@ describe("UI component and graphic contrast (3:1)", () => {
     ["--color-primary-500", "--color-bg"], // green bars on white (later tasks)
     ["--color-accent-500", "--color-bg"], // orange bars and swatches on white
     ...["primary-600", "accent-400", "water-600", "gold-600", "neutral-500", "primary-800", "accent-700", "water-800"].map((n) => [`--color-${n}`, "--color-bg"] as [string, string]), // SplitBar swatches
+    ...["accent-400", "accent-500", "accent-700", "accent-900", "primary-500", "primary-600", "primary-700", "primary-900", "water-500", "water-600", "water-700", "water-900", "neutral-600"].map((n) => [`--color-${n}`, "--color-bg"] as [string, string]), // TownMap shading steps and hatch line
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-bg"] as [string, string]),
     ...[1, 2, 3].map((n) => [`--chart-${n}`, "--color-surface-raised"] as [string, string]),
   ];
