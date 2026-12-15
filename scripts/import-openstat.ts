@@ -6,7 +6,7 @@ import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
 import { slugify } from "../src/lib/barangays";
 import {
-  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
+  parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, matchByPsgc, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 import { VITAL_SOURCES, SRC_BIRTHS, SRC_DEATHS, vitalSeries, vitalLatest, joinYears, seriesDisagreement, checkVitalMeta, type VitalTable } from "./openstat-vital";
 import { ECONOMY_SOURCES, checkTableMeta, economyFigures, sectorIndicatorId, type EconomyCsv } from "./openstat-economy";
@@ -67,6 +67,7 @@ const SRC_AGE24 = "psa-openstat-age-2024";
 const SRC_AGE20 = "psa-openstat-age-2020";
 const SRC_2020 = "psa-openstat-census-2020";
 const SRC_2015 = "psa-openstat-census-2000-2015";
+const SRC_TOWN20 = "psa-openstat-town-pop-2020";
 const SRC_YB2007 = "psa-openstat-yearbook-2007";
 
 const sources: Row[] = [
@@ -85,6 +86,12 @@ const sources: Row[] = [
   {
     id: SRC_2020,
     name: "PSA OpenSTAT, 2020 Census of Population and Housing, as of 1 May 2020: Total Population, Household Population, and Number of Households by Region and Province/Highly Urbanized City: Philippines, 2020",
+    url: PORTAL,
+    licence: LICENCE,
+  },
+  {
+    id: SRC_TOWN20,
+    name: 'PSA OpenSTAT, Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024, column "2020 Population" (as of 1 May 2020), rows of the six municipalities of Quirino',
     url: PORTAL,
     licence: LICENCE,
   },
@@ -251,7 +258,25 @@ async function main() {
     return { prov: rows[i], towns: k.towns };
   };
 
-  const land = sub(parseTable(await post(T_LAND, "csv"), { decimals: true }), "land area table");
+  const landRows = parseTable(await post(T_LAND, "csv"), { decimals: true });
+  const land = sub(landRows, "land area table");
+  // Match the towns to ours by PSGC code (names repeat across provinces). This table's code list is in a
+  // different order from its csv rows, so the towns' codes are read from the metadata: the entries after our
+  // province's code (known from places.csv) that sit two levels below it.
+  const landMeta = (await (async () => JSON.parse(await post(T_LAND, "json-stat2")))()).dimension["Geographic Location"].category;
+  const landKeys: string[] = Array.isArray(landMeta.index) ? landMeta.index : Object.keys(landMeta.index);
+  const at = landKeys.indexOf(provincePlace.psgc);
+  if (at < 0) throw new Error("land table has no entry for the province's PSGC code");
+  const dotsOf = (c: string) => /^(\.*)/.exec(landMeta.label[c])![1].length;
+  const coded: { code: string; name: string; row: (typeof land.towns)[number] }[] = [];
+  for (let i = at + 1; i < landKeys.length && dotsOf(landKeys[i]) > dotsOf(landKeys[at]); i++) {
+    const name = landMeta.label[landKeys[i]].replace(/^\.+/, "").trim();
+    const row = land.towns.find((t) => t.name === name);
+    if (dotsOf(landKeys[i]) === dotsOf(landKeys[at]) + 2 && row) coded.push({ code: landKeys[i], name, row });
+  }
+  const town20 = matchByPsgc(coded, towns);
+  if (town20.unmatched.length || town20.matched.length !== 6) throw new Error(`2020 towns not matched by PSGC code: ${town20.unmatched.map((u) => u.name).join(", ")}`);
+  checkSum("2020 Population", land.prov, land.towns);
   same("land table 2015 population", num(land.prov, "2015 Population"), prov15.values["2015"]);
   same("land table 2020 population", num(land.prov, "2020 Population"), prov20.values[POP]);
   same("land table 2024 population", num(land.prov, "2024 Population"), prov24.values[POP]);
@@ -306,6 +331,7 @@ async function main() {
     add(pid, "age_15_64_count", y, a.age15_64, src);
     add(pid, "age_65plus_count", y, a.age65plus, src);
   }
+  for (const { id, item } of town20.matched) add(id, "population", 2020, num(item.row, "2020 Population"), SRC_TOWN20);
   for (const t of kids.towns) {
     const id = placeByName.get(t.name)!.id;
     add(id, "population", 2024, t.values[POP], SRC_2024);

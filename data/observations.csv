@@ -1,10 +1,73 @@
 place,indicator,year,value,source,licence
+quirino,households,2015,43506,psa-census-facts-2015,No licence stated by PSA; attributed to PSA
+quirino,rainfall_m01_mm,2025,135,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m02_mm,2025,117,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m03_mm,2025,129,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m04_mm,2025,105,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m05_mm,2025,227,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m06_mm,2025,238,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m07_mm,2025,335,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m08_mm,2025,320,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m09_mm,2025,291,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m10_mm,2025,349,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m11_mm,2025,383,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_m12_mm,2025,364,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m01_c,2025,21.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m02_c,2025,22.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m03_c,2025,24.09,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m04_c,2025,25.99,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m05_c,2025,26.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m06_c,2025,26.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m07_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m08_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m09_c,2025,25.94,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m10_c,2025,24.89,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m11_c,2025,24.21,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_m12_c,2025,22.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,rainfall_annual_mm,2025,2993,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+quirino,temperature_mean_c,2025,24.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
+aglipay,elevation_lowest_m,2026,78,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+aglipay,elevation_average_m,2026,330,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+aglipay,elevation_highest_m,2026,1491,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+cabarroguis,elevation_lowest_m,2026,97,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+cabarroguis,elevation_average_m,2026,293,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+cabarroguis,elevation_highest_m,2026,1078,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+diffun,elevation_lowest_m,2026,81,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+diffun,elevation_average_m,2026,300,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+diffun,elevation_highest_m,2026,1137,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+maddela,elevation_lowest_m,2026,107,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+maddela,elevation_average_m,2026,548,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+maddela,elevation_highest_m,2026,1767,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+nagtipunan,elevation_lowest_m,2026,151,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+nagtipunan,elevation_average_m,2026,749,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+nagtipunan,elevation_highest_m,2026,1733,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+saguday,elevation_lowest_m,2026,82,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+saguday,elevation_average_m,2026,98,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+saguday,elevation_highest_m,2026,136,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+quirino,elevation_lowest_m,2026,78,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+quirino,elevation_average_m,2026,561,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+quirino,elevation_highest_m,2026,1767,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
+quirino,population,1939,3923,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1948,2520,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1960,24266,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1970,49767,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1975,65763,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1980,83230,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1990,114132,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+quirino,population,1995,131119,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
+batanes,population,2024,18937,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+cagayan,population,2024,1284676,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+isabela,population,2024,1733048,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+nueva-vizcaya,population,2024,530106,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,household_population,2024,210616,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,household_population,2020,203530,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
+quirino,household_population,2015,188724,psa-census-facts-2015,No licence stated by PSA; attributed to PSA
+quirino,registered_voters,2025,130307,comelec-2025-nle-voters,No licence stated by COMELEC; attributed to COMELEC
 quirino,population,2000,148575,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
 quirino,population,2010,176786,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
 quirino,population,2015,188991,psa-openstat-census-2000-2015,No licence stated by PSA; attributed to PSA
 quirino,population,2007,163610,psa-openstat-yearbook-2007,No licence stated by PSA; attributed to PSA
 quirino,population,2020,203828,psa-openstat-census-2020,No licence stated by PSA; attributed to PSA
-quirino,households,2015,43506,psa-census-facts-2015,No licence stated by PSA; attributed to PSA
 quirino,households,2020,49546,psa-openstat-census-2020,No licence stated by PSA; attributed to PSA
 quirino,population,2024,210841,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
 quirino,households,2024,53373,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
@@ -25,6 +88,12 @@ quirino,age_65plus_count,2020,11258,psa-openstat-age-2020,No licence stated by P
 quirino,age_under15_count,2024,55281,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
 quirino,age_15_64_count,2024,140857,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
 quirino,age_65plus_count,2024,14478,psa-openstat-age-2024,No licence stated by PSA; attributed to PSA
+aglipay,population,2020,30714,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
+cabarroguis,population,2020,33533,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
+diffun,population,2020,56102,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
+maddela,population,2020,40943,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
+saguday,population,2020,17137,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
+nagtipunan,population,2020,25399,psa-openstat-town-pop-2020,No licence stated by PSA; attributed to PSA
 aglipay,population,2024,31596,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
 aglipay,households,2024,8038,psa-openstat-popcen-2024,No licence stated by PSA; attributed to PSA
 aglipay,land_area_km2,2019,296.2,psa-openstat-land-area,No licence stated by PSA; attributed to PSA
@@ -501,66 +570,3 @@ nagtipunan,maternal_deaths_registered,2024,0,psa-openstat-deaths,No licence stat
 saguday,deaths_registered,2024,112,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
 saguday,infant_deaths_registered,2024,2,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
 saguday,maternal_deaths_registered,2024,0,psa-openstat-deaths,No licence stated by PSA; attributed to PSA
-quirino,rainfall_m01_mm,2025,135,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m02_mm,2025,117,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m03_mm,2025,129,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m04_mm,2025,105,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m05_mm,2025,227,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m06_mm,2025,238,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m07_mm,2025,335,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m08_mm,2025,320,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m09_mm,2025,291,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m10_mm,2025,349,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m11_mm,2025,383,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_m12_mm,2025,364,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m01_c,2025,21.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m02_c,2025,22.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m03_c,2025,24.09,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m04_c,2025,25.99,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m05_c,2025,26.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m06_c,2025,26.6,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m07_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m08_c,2025,26.13,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m09_c,2025,25.94,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m10_c,2025,24.89,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m11_c,2025,24.21,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_m12_c,2025,22.97,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,rainfall_annual_mm,2025,2993,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-quirino,temperature_mean_c,2025,24.9,nasa-power-climate,No licence stated by NASA; attributed to NASA POWER
-aglipay,elevation_lowest_m,2026,78,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-aglipay,elevation_average_m,2026,330,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-aglipay,elevation_highest_m,2026,1491,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-cabarroguis,elevation_lowest_m,2026,97,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-cabarroguis,elevation_average_m,2026,293,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-cabarroguis,elevation_highest_m,2026,1078,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-diffun,elevation_lowest_m,2026,81,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-diffun,elevation_average_m,2026,300,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-diffun,elevation_highest_m,2026,1137,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-maddela,elevation_lowest_m,2026,107,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-maddela,elevation_average_m,2026,548,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-maddela,elevation_highest_m,2026,1767,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-nagtipunan,elevation_lowest_m,2026,151,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-nagtipunan,elevation_average_m,2026,749,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-nagtipunan,elevation_highest_m,2026,1733,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-saguday,elevation_lowest_m,2026,82,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-saguday,elevation_average_m,2026,98,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-saguday,elevation_highest_m,2026,136,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-quirino,elevation_lowest_m,2026,78,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-quirino,elevation_average_m,2026,561,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-quirino,elevation_highest_m,2026,1767,copernicus-dem-30m,Free licence under the Copernicus DEM terms. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved
-quirino,population,1939,3923,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1948,2520,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1960,24266,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1970,49767,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1975,65763,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1980,83230,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1990,114132,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-quirino,population,1995,131119,psa-census-1903-2007,No licence stated by PSA; attributed to PSA
-batanes,population,2024,18937,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-cagayan,population,2024,1284676,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-isabela,population,2024,1733048,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-nueva-vizcaya,population,2024,530106,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-quirino,household_population,2024,210616,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-quirino,household_population,2020,203530,psa-openstat-household-pop,No licence stated by PSA; attributed to PSA
-quirino,household_population,2015,188724,psa-census-facts-2015,No licence stated by PSA; attributed to PSA
-quirino,registered_voters,2025,130307,comelec-2025-nle-voters,No licence stated by COMELEC; attributed to COMELEC

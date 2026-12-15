@@ -180,9 +180,9 @@ describe("short source names", () => {
   const own = new Set(Object.keys(SHORT_NAMES));
   const fresh = [{ id: "psa-openstat-popcen-2024", name: "Long", url: "https://x.org/", licence: "L" }];
   it("gives every imported source a short name, one line and shorter than a table title", () => {
-    expect(own.size).toBe(17);
+    expect(own.size).toBe(18);
     for (const v of Object.values(SHORT_NAMES)) expect(v).toMatch(/^[^\n]{3,60}$/);
-    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(17);
+    expect(new Set(Object.values(SHORT_NAMES)).size).toBe(18);
   });
   it("writes short_name for own rows and keeps the column and value for other rows", () => {
     const existing = [
@@ -440,5 +440,55 @@ describe("barangays in the repository", () => {
         expect(sum, `${town.id} ${ind}`).toBe(Number(of(town.id)[0].value));
       }
     }
+  });
+});
+
+// ---- 2020 population matched by PSGC code ----
+import { matchByPsgc } from "../scripts/openstat-parse";
+
+describe("matchByPsgc", () => {
+  const places = [
+    { id: "aglipay", name: "Aglipay", type: "municipality", psgc: "0205701000", parent: "quirino" },
+    { id: "aglipay-san-antonio", name: "San Antonio", type: "barangay", psgc: "0205701001", parent: "aglipay" },
+    { id: "diffun", name: "Diffun", type: "municipality", psgc: "0205703000", parent: "quirino" },
+  ];
+  it("gives a row the id of the place with the same code, whatever its name", () => {
+    const r = matchByPsgc([{ code: "0205701001", name: "Renamed Barangay" }], places);
+    expect(r.matched.map((m) => [m.id, m.item.name])).toEqual([["aglipay-san-antonio", "Renamed Barangay"]]);
+    expect(r.unmatched).toEqual([]);
+  });
+  it("reports a row with no matching code, even when its name matches a place", () => {
+    const r = matchByPsgc([{ code: "0205799999", name: "Diffun" }], places);
+    expect(r.matched).toEqual([]);
+    expect(r.unmatched).toEqual([{ code: "0205799999", name: "Diffun" }]);
+  });
+});
+
+describe("2020 town counts (land table column)", () => {
+  const T = `"Geographic Location","2020 Population"\n"....Quirino",30\n"......Aglipay",10\n"......Diffun",20\n`;
+  it("six towns must add up to the province", () => {
+    const rows = parseTable(T, { decimals: true });
+    const prov = rows[findOnce(rows, "Quirino", 4)];
+    expect(() => checkSum("2020 Population", prov, childrenOf(rows, 0).towns)).not.toThrow();
+    expect(() => checkSum("2020 Population", { ...prov, values: { "2020 Population": 31 } }, childrenOf(rows, 0).towns)).toThrow(/town sum 30 != province 31/);
+  });
+});
+
+describe("town population 2020 in the repository", () => {
+  const read = (f: string) => parseCsv(readFileSync(`data/${f}`, "utf8"), { columns: true }) as Record<string, string>[];
+  it("has all six towns, adding up to the province's 203,828", () => {
+    const places = read("places.csv");
+    const obs = read("observations.csv").filter((o) => o.indicator === "population" && o.year === "2020");
+    const towns = places.filter((p) => p.type === "municipality");
+    expect(towns).toHaveLength(6);
+    let sum = 0;
+    for (const t of towns) {
+      const r = obs.filter((o) => o.place === t.id);
+      expect(r, t.id).toHaveLength(1);
+      expect(r[0].source).toBe("psa-openstat-town-pop-2020");
+      sum += Number(r[0].value);
+    }
+    expect(sum).toBe(203828);
+    expect(obs.find((o) => o.place === "quirino")!.value).toBe("203828");
   });
 });
