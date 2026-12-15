@@ -39,6 +39,38 @@ describe("townmap lib", () => {
   });
 });
 
+describe("breaks with ties", () => {
+  const strictlyUp = (b: number[]) => b.every((x, i) => i === 0 || x > b[i - 1]);
+  it("tied values give no duplicate boundaries", () => {
+    const b = breaks([5, 5, 5, 5, 9, 9, 9, 12], 4);
+    expect(strictlyUp(b)).toBe(true);
+    expect(b.length).toBeLessThanOrEqual(3);
+  });
+  it("all-equal values give no boundaries", () => expect(breaks([7, 7, 7, 7], 4)).toEqual([]));
+  it("a single value gives no boundaries", () => expect(breaks([7], 4)).toEqual([]));
+  it("no values gives none", () => expect(breaks([], 4)).toEqual([]));
+});
+
+describe("TownMap with missing figures", () => {
+  it("renders with every value null, legends say No figure, no NaN/undefined", async () => {
+    const all = towns.map((t) => ({ ...t, people: null, density: null, growth: null }));
+    const { html, doc } = await render({ towns: all });
+    expect(html).not.toMatch(/NaN|undefined/);
+    for (const k of ["people", "density", "growth"]) {
+      expect(doc.querySelector(`.leg-${k}`)!.textContent).toContain("No figure");
+      expect(doc.querySelectorAll(`.set-${k} path.none`)).toHaveLength(6);
+    }
+  });
+  it("renders with some values null and with tied values", async () => {
+    const some = towns.map((t, i) => ({ ...t, people: i % 2 ? null : 500, density: i < 2 ? null : 10, growth: i === 5 ? 1.5 : null }));
+    const { html, doc } = await render({ towns: some });
+    expect(html).not.toMatch(/NaN|undefined/);
+    expect(doc.querySelector(".leg-people")!.textContent).toContain("No figure");
+    const items = [...doc.querySelectorAll(".leg-people li")].map((l) => l.textContent);
+    expect(new Set(items).size).toBe(items.length);
+  });
+});
+
 describe("TownMap", () => {
   it("has a fieldset with three labelled radios, People checked", async () => {
     const { doc } = await render({ towns });

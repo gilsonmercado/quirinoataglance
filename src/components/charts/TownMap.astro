@@ -15,18 +15,21 @@ const sets = [
 ].map((s) => {
   const vals = towns.map(s.get).filter((v): v is number => v !== null && Number.isFinite(v));
   const b = breaks(vals, 4);
-  const ranges = [
-    `under ${s.show(b[0])}`,
-    `${s.show(b[0])} to under ${s.show(b[1])}`,
-    `${s.show(b[1])} to under ${s.show(b[2])}`,
-    `${s.show(b[2])} and over`,
-  ];
+  const ranges: string[] = [];
+  if (vals.length > 0) {
+    if (b.length === 0) ranges.push(`All towns with a figure: ${s.show(vals[0])}`);
+    else {
+      ranges.push(`under ${s.show(b[0])}`);
+      for (let i = 1; i < b.length; i++) ranges.push(`${s.show(b[i - 1])} to under ${s.show(b[i])}`);
+      ranges.push(`${s.show(b[b.length - 1])} and over`);
+    }
+  }
   const fills = shapes.map((sh) => {
     const v = towns.find((t) => t.id === sh.id);
     const x = v ? s.get(v) : null;
     return x === null || x === undefined || !Number.isFinite(x) ? "none" : `${stepOf(x, b)}`;
   });
-  return { ...s, ranges: vals.length > 0 ? ranges : [], fills, hasNone: fills.includes("none") };
+  return { ...s, ranges, fills, hasNone: fills.includes("none") || vals.length === 0 };
 });
 ---
 

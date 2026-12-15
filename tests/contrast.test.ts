@@ -181,6 +181,33 @@ describe("map ramp", () => {
   });
 });
 
+/*
+ * TownMap shading, per the coordinator's ruling (Places tab, Task 3): four steps on white cannot all be 3:1 from each
+ * other, so each step is >= 3:1 against white, steps are strictly ordered by darkness, neighbours differ by >= 1.3:1,
+ * and the legend labels every range in words. Town names have a white halo, so they must read as ink on white.
+ */
+describe("TownMap shading steps", () => {
+  const scales: Record<string, string[]> = {
+    people: ["accent-400", "accent-500", "accent-700", "accent-900"],
+    density: ["primary-500", "primary-600", "primary-700", "primary-900"],
+    growth: ["water-500", "water-600", "water-700", "water-900"],
+  };
+  for (const [name, steps] of Object.entries(scales)) {
+    it(`${name}: each step >= 3:1 on white, strictly darker, neighbours >= 1.3:1`, () => {
+      const lum = steps.map((s) => luminance(colour(`--color-${s}`)));
+      steps.forEach((s) => expect(ratio(`--color-${s}`, "--color-bg"), s).toBeGreaterThanOrEqual(UI));
+      for (let i = 1; i < steps.length; i++) {
+        expect(lum[i], `${steps[i]} darker than ${steps[i - 1]}`).toBeLessThan(lum[i - 1]);
+        expect(ratio(`--color-${steps[i - 1]}`, `--color-${steps[i]}`), `${steps[i - 1]} vs ${steps[i]}`).toBeGreaterThanOrEqual(1.3);
+      }
+    });
+  }
+  it("town names (ink with a white halo) read on white, and the halo stands off every fill", () => {
+    expect(ratio("--color-text", "--color-white")).toBeGreaterThanOrEqual(TEXT);
+    for (const s of Object.values(scales).flat()) expect(ratio("--color-white", `--color-${s}`), s).toBeGreaterThanOrEqual(UI);
+  });
+});
+
 describe("colour literals live only in tokens.css, and only from the palette", () => {
   const palette = new Set(
     [...css.matchAll(/--color-(?:primary|accent|water|neutral|gold)-\d+:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase()),

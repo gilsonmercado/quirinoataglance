@@ -31,7 +31,7 @@ export function loadTownShapes(file: string): TownShape[] {
   const px = (lon: number) => r1((lon - minLon) * k * scale);
   const py = (lat: number) => r1((maxLat - lat) * scale);
 
-  return polys.map((p) => {
+  const out = polys.map((p) => {
     const d = p.list
       .flatMap((poly) => poly.map((ring) => "M" + ring.map(([lon, lat]) => `${px(lon)} ${py(lat)}`).join("L") + "Z"))
       .join("");
@@ -51,18 +51,23 @@ export function loadTownShapes(file: string): TownShape[] {
     }
     return { id: p.id, name: p.name, d, labelX: r1(best.cx), labelY: r1(best.cy) };
   });
+  heights.set(out, Math.ceil((maxLat - minLat) * scale * 10) / 10 + 0.1);
+  return out;
 }
+
+const heights = new WeakMap<TownShape[], number>();
 
 /** Height of the viewBox that fits the shapes (all coordinates are already in 0-100 x 0-H). */
 export function viewHeight(shapes: TownShape[]): number {
-  let h = 0;
-  for (const s of shapes) for (const m of s.d.matchAll(/[ML]?\s*-?[\d.]+ (-?[\d.]+)/g)) h = Math.max(h, Number(m[1]));
-  return Math.ceil(h * 10) / 10 + 0.1;
+  return heights.get(shapes) ?? 0;
 }
 
 const sig2 = (n: number) => (n === 0 ? 0 : Number(n.toPrecision(2)));
 
-/** Class boundaries (steps - 1 of them, ascending, rounded to two significant figures) at even quantiles. */
+/**
+ * Class boundaries at even quantiles, rounded to two significant figures. Strictly ascending and all above the
+ * smallest value, so there are at most steps - 1 and fewer when values are tied (no empty or duplicate range).
+ */
 export function breaks(values: number[], steps = 4): number[] {
   const v = values.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
   if (v.length === 0 || steps < 2) return [];
@@ -70,10 +75,10 @@ export function breaks(values: number[], steps = 4): number[] {
   for (let i = 1; i < steps; i++) {
     const pos = (i / steps) * (v.length - 1);
     const lo = Math.floor(pos);
-    const q = v[lo] + (v[Math.min(lo + 1, v.length - 1)] - v[lo]) * (pos - lo);
-    out.push(sig2(q));
+    const q = sig2(v[lo] + (v[Math.min(lo + 1, v.length - 1)] - v[lo]) * (pos - lo));
+    if (q > v[0] && (out.length === 0 || q > out[out.length - 1])) out.push(q);
   }
-  return out.map((b, i) => (i > 0 ? Math.max(b, out[i - 1]) : b));
+  return out;
 }
 
 /** 1-based class of a value for the given boundaries. */
