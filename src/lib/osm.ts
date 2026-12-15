@@ -1,0 +1,61 @@
+// Public places counted from OpenStreetMap (ODbL, © OpenStreetMap contributors).
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse } from "csv-parse/sync";
+
+export type OsmKind = { indicator: string; tags: string[] };
+
+export const OSM_KINDS: OsmKind[] = [
+  { indicator: "osm_government_offices", tags: ["amenity=townhall", "office=government"] },
+  { indicator: "osm_hospitals", tags: ["amenity=hospital"] },
+  { indicator: "osm_health_centres", tags: ["amenity=clinic", "healthcare=centre"] },
+  { indicator: "osm_schools", tags: ["amenity=school"] },
+  { indicator: "osm_places_of_worship", tags: ["amenity=place_of_worship"] },
+  { indicator: "osm_markets", tags: ["amenity=marketplace"] },
+  { indicator: "osm_stations_terminals", tags: ["amenity=bus_station", "public_transport=station"] },
+  { indicator: "osm_parks", tags: ["leisure=park"] },
+];
+
+// Kinds whose names are listed on the page.
+export const OSM_NAMED_KINDS = ["osm_stations_terminals", "osm_parks"];
+
+// areaId is the Overpass area id: 3600000000 plus the OpenStreetMap relation id.
+export function overpassQuery(kind: OsmKind, areaId: number): string {
+  const parts = kind.tags.map((t) => {
+    const i = t.indexOf("=");
+    return `nwr["${t.slice(0, i)}"="${t.slice(i + 1)}"](area.a);`;
+  });
+  return `[out:json][timeout:60];area(${areaId})->.a;(${parts.join("")});out tags;`;
+}
+
+// Each element counts once (by type and id) even if it matches two tags. Names come back sorted, unnamed ones are only counted.
+export function countElements(json: unknown): { count: number; names: string[] } {
+  const els = ((json as { elements?: { type?: string; id?: number; tags?: Record<string, string> }[] })?.elements ?? []);
+  const seen = new Set<string>();
+  const names = new Set<string>();
+  for (const e of els) {
+    seen.add(`${e.type}/${e.id}`);
+    const n = e.tags?.name?.trim();
+    if (n) names.add(n);
+  }
+  return { count: seen.size, names: [...names].sort((a, b) => a.localeCompare(b)) };
+}
+
+export type OsmName = { kind: string; name: string; source: string };
+
+export function loadOsmNames(dir: string): OsmName[] {
+  const f = join(dir, "osm-names.csv");
+  if (!existsSync(f)) return [];
+  return parse(readFileSync(f, "utf8"), { columns: true, skip_empty_lines: true, trim: true, bom: true }) as OsmName[];
+}
+
+export function checkOsmNames(rows: OsmName[], sourceIds: Set<string>, kinds: Set<string>): string[] {
+  const errors: string[] = [];
+  rows.forEach((r, i) => {
+    const where = `osm-names.csv row ${i + 1}`;
+    if (!kinds.has(r.kind)) errors.push(`${where}: unknown kind "${r.kind}"`);
+    if (!sourceIds.has(r.source)) errors.push(`${where}: unknown source "${r.source}"`);
+    if (!(r.name ?? "").trim()) errors.push(`${where}: empty name`);
+  });
+  return errors;
+}

@@ -42,3 +42,37 @@ Unmatched barangays: none. The file lists 132 barangays under Quirino and our da
 Other towns' growth 2020 to 2024 by the page's formula (not compared): Aglipay 0.68, Cabarroguis 0.83, Maddela 0.54, Saguday 1.00, Nagtipunan 1.06; province 0.81 (equals PSA's published 0.81).
 
 Counts: 8 match, 1 differs, 0 not reachable, 9 with no scene figure to compare (6 towns, 3 sample barangays).
+
+## Public places from OpenStreetMap (Task 2)
+
+**Source used: scene.ph fallback, not the original.** The Overpass API refused us on 15 December 2026: its answer to our first request (a polite one, with a User-Agent naming the site) was "Your queries are permanently banned from overpass-api.de". We did not go around the ban (no other server, no other address). Under the owner's rule (13 December 2026) the counts below are scene.ph's, as given in the design notes (page https://scene.ph/atlas/quirino, read 13 December 2026, which counts OpenStreetMap features on 30 September 2026). They are stored under source `osm-2026-09-30`, which names scene.ph, and they are **from scene.ph, not checked against the original**. We did not fetch scene.ph.
+
+- OpenStreetMap relation of Quirino province: **not read** (the Overpass request that looks it up was the one refused). `scripts/import-osm.ts` takes the relation id as its argument; record it here when the importer is run.
+- Read date for our own counts: none yet. The date on the stored rows is the date scene.ph says it counted (30 September 2026).
+- Station and park names: none (empty `data/osm-names.csv`), so the page shows "Data pending" for the lists.
+- Hospitals and health centres: scene.ph gives one figure for both (15), and the site keeps them as two indicators. We cannot split it, so `osm_hospitals` and `osm_health_centres` have no value yet.
+
+Tags the importer will use per kind (`OSM_KINDS` in `src/lib/osm.ts`; a feature matching two tags of one kind is counted once; nodes, ways and relations all count):
+
+| Kind (indicator) | Tags |
+|---|---|
+| Government offices (`osm_government_offices`) | `amenity=townhall`, `office=government` |
+| Hospitals (`osm_hospitals`) | `amenity=hospital` |
+| Health centres and clinics (`osm_health_centres`) | `amenity=clinic`, `healthcare=centre` |
+| Schools (`osm_schools`) | `amenity=school` |
+| Places of worship (`osm_places_of_worship`) | `amenity=place_of_worship` |
+| Markets (`osm_markets`) | `amenity=marketplace` |
+| Stations and terminals (`osm_stations_terminals`) | `amenity=bus_station`, `public_transport=station` |
+| Parks (`osm_parks`) | `leisure=park` |
+
+| Figure | Our value | scene.ph (30 Sep 2026) | Source | Result |
+|---|---|---|---|---|
+| Government offices | 84 | 84 | scene.ph | not reachable (original); value is scene.ph's |
+| Hospitals and health centres | none | 15 | scene.ph (one figure for both) | not reachable; not stored (cannot be split) |
+| Schools | 186 | 186 | scene.ph | not reachable (original); value is scene.ph's |
+| Places of worship | 22 | 22 | scene.ph | not reachable (original); value is scene.ph's |
+| Markets | 5 | 5 | scene.ph | not reachable (original); value is scene.ph's |
+| Stations and terminals | 5 | 5 | scene.ph | not reachable (original); value is scene.ph's |
+| Parks | 1 | 1 | scene.ph | not reachable (original); value is scene.ph's |
+
+To replace these with our own read: run `npm run import:osm -- <relation id>` from a network that Overpass accepts (or ask the Overpass operators), then compare with this table; a difference is recorded here, not held back.
