@@ -6,11 +6,12 @@ Results: `match`, `differs`, `not reachable`, `no scene figure`.
 
 ## To decide
 
-1. **Barangay growth 2020 to 2024 stays "Data pending".** PSA's barangay counts for 2020 were not reachable on OpenSTAT. We read the OpenSTAT API listings of `1A/PO_2020` (six tables, all province level), `1A/PO_2015`, `1A/PO_2010`, `1A/PO_2024` (barangay tables are 2024 only) and every table under folders `1A`, `1G`, `3E`, `3D`, `1D` and `3S` (about 608 tables): none gives 2020 population by barangay. PSA's own PSGC publication (psa.gov.ph) answers HTTP 403. No barangay 2020 row is in `data/`; no unmatched barangays exist because none were imported. Reading an Internet Archive copy of PSA's publication was asked for, but the permission system refused it, and an approval passed on by another agent is not the owner's own approval, so it was not tried again. If the owner allows it, the barangay import can follow (match by PSGC code, a barangay with no match gets no 2020 row and is listed here).
+1. **Resolved: barangay 2020 counts are imported.** OpenSTAT has no barangay table for 2020, so they come from PSA's Philippine Standard Geographic Code (PSGC) publication datafile, 4th quarter 2023 (dated 31 December 2023), read in the Internet Archive copy captured 23 January 2024 (`https://web.archive.org/web/20240123092243/https://psa.gov.ph/system/files/scd/PSGC-4Q-2023-Publication-Datafile.xlsx`; the owner approved that copy). Sheet "PSGC", column header (verbatim) "2020 Population", next to "2015 Population" and "Urban / Rural (based on 2020 CPH)": the count of the 2020 Census of Population and Housing. Rows are matched to our barangays by 10-digit PSGC code. All 132 barangays matched and each town's barangays add up (see Figures), so barangay growth 2020 to 2024 can be shown.
 2. **Diffun growth differs in the second decimal (0.90 against 0.91).** See the Figures table: scene's 0.91 matches the geometric rate; the page's rate (the same as the People tab, exponential) gives 0.90. This is the People tab's open question 7 (which formula), not a new one.
 
 ## How the sources were read
 
+- **PSA PSGC publication datafile, 4th quarter 2023** (source `psa-psgc-4q-2023`), sheet "PSGC", column "2020 Population", rows under Quirino (province code 0205700000; codes starting 02057; level Prov, Mun or Bgy). Read with `npm run import:psgc -- <path>` (`scripts/psgc-parse.ts`, `scripts/import-psgc.ts`). The importer stops and writes nothing if any sum below fails. The file is untrusted data: it was only read as text and numbers.
 - **PSA OpenSTAT** table `PO_2024/0221A6DLPD0.px`, "Population, Land Area, Population Density, and Percent Change in Population Density by Region, Province/Highly Urbanized City, and City/Municipality: 2015, 2020, and 2024", column "2020 Population" (census of 1 May 2020), downloaded as CSV through the API used by `scripts/import-openstat.ts`. The six towns are matched to `data/places.csv` by PSGC code (codes from the table's json-stat2 metadata; the table repeats town names from other provinces, so names are not used). The importer stops unless exactly six towns match and the towns add up to the province.
 
 ## Figures
@@ -24,8 +25,20 @@ Results: `match`, `differs`, `not reachable`, `no scene figure`.
 | Saguday population 2020 | 17,137 | not in notes | same, PSGC 0205705000 | no scene figure |
 | Nagtipunan population 2020 | 25,399 | not in notes | same, PSGC 0205706000 | no scene figure |
 | Six towns added up, 2020 | 203,828 | n/a | 30,714 + 33,533 + 56,102 + 40,943 + 17,137 + 25,399 = 203,828, equal to the province row (and to the 2020 table `PO_2020/0011A6DPHH0.px`) | match |
+| Barangays of Aglipay added up, 2020 | 30,714 | n/a | the Aglipay barangay rows of the PSGC datafile; the file's Aglipay row says 30,714, and OpenSTAT says 30,714 | match |
+| Barangays of Cabarroguis added up, 2020 | 33,533 | n/a | the Cabarroguis barangay rows of the PSGC datafile; the file's Cabarroguis row says 33,533, and OpenSTAT says 33,533 | match |
+| Barangays of Diffun added up, 2020 | 56,102 | n/a | the Diffun barangay rows of the PSGC datafile; the file's Diffun row says 56,102, and OpenSTAT says 56,102 | match |
+| Barangays of Maddela added up, 2020 | 40,943 | n/a | the Maddela barangay rows of the PSGC datafile; the file's Maddela row says 40,943, and OpenSTAT says 40,943 | match |
+| Barangays of Saguday added up, 2020 | 17,137 | n/a | the Saguday barangay rows of the PSGC datafile; the file's Saguday row says 17,137, and OpenSTAT says 17,137 | match |
+| Barangays of Nagtipunan added up, 2020 | 25,399 | n/a | the Nagtipunan barangay rows of the PSGC datafile; the file's Nagtipunan row says 25,399, and OpenSTAT says 25,399 | match |
+| Six towns added up, 2020 (PSGC file) | 203,828 | n/a | the file's six town rows add up to 203,828, and its Quirino row says 203,828, equal to the OpenSTAT province row | match |
+| Dagupan (Aglipay) population 2020 | 1,201 | not in notes | PSGC file, PSGC 0205701001 | no scene figure |
+| Andres Bonifacio (Diffun) population 2020 | 4,037 | not in notes | PSGC file, PSGC 0205703001 | no scene figure |
+| Cabaruan (Maddela) population 2020 | 1,911 | not in notes | PSGC file, PSGC 0205704006 | no scene figure |
 | Diffun growth a year 2020 to 2024 | 0.90 (exponential: ln(58,254 / 56,102) / 4.16 years, 1 May 2020 to 1 July 2024; 0.9033 before rounding) | 0.91 | worked out by us from the two counts with `annualGrowth` and `CENSUS_DATES`. The geometric rate gives 0.9086, which rounds to 0.91 | differs (formula, see To decide 2) |
+
+Unmatched barangays: none. The file lists 132 barangays under Quirino and our data holds 132; every code matches both ways, so every barangay has a 2020 row. Names were not used for matching.
 
 Other towns' growth 2020 to 2024 by the page's formula (not compared): Aglipay 0.68, Cabarroguis 0.83, Maddela 0.54, Saguday 1.00, Nagtipunan 1.06; province 0.81 (equals PSA's published 0.81).
 
-Counts: 1 match, 1 differs, 0 not reachable, 6 with no scene figure to compare.
+Counts: 8 match, 1 differs, 0 not reachable, 9 with no scene figure to compare (6 towns, 3 sample barangays).

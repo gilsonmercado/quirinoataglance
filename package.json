@@ -11,6 +11,7 @@
     "test": "vitest run",
     "check:data": "tsx scripts/check-data.ts",
     "import:openstat": "tsx scripts/import-openstat.ts",
+    "import:psgc": "tsx scripts/import-psgc.ts",
     "import:climate": "tsx scripts/import-climate.ts",
     "import:elevation": "tsx scripts/import-elevation.ts",
     "build:barangay-boundaries": "node scripts/build-barangay-boundaries.mjs",

@@ -32,6 +32,7 @@ import { loadData } from "../../src/lib/data";
 //    /government/ to 8465 and /sources/ to 8295 bytes gzip.
 //  - TAB, 15 KB: Data Bank tab pages (/data-bank/people/), agreed with the owner on 13 December 2026 (at most 20 KB).
 //    Measured that day: /data-bank/people/ 14811 bytes, only 37 bytes under 14.5 KB, so the next 0.5 KB step.
+//  - SOURCES, 10 KB: the Sources page, agreed with the owner on 15 December 2026; it was 9,123 bytes gzip with 93 bytes spare before the Places sources.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
 export const ORDINARY_BUDGET_BYTES = 8 * 1024;
@@ -41,7 +42,8 @@ export const CHART_BUDGET_BYTES = 90 * 1024;
 export const HOME_BUDGET_BYTES = 10 * 1024;
 export const TABBED_BUDGET_BYTES = 9 * 1024;
 export const TAB_BUDGET_BYTES = 15 * 1024;
-export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tab" | "tabbed";
+export const SOURCES_BUDGET_BYTES = 10 * 1024;
+export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tab" | "tabbed" | "sources";
 export const BUDGETS: Record<Tier, number> = {
   ordinary: ORDINARY_BUDGET_BYTES,
   town: TOWN_BUDGET_BYTES,
@@ -50,6 +52,7 @@ export const BUDGETS: Record<Tier, number> = {
   home: HOME_BUDGET_BYTES,
   tab: TAB_BUDGET_BYTES,
   tabbed: TABBED_BUDGET_BYTES,
+  sources: SOURCES_BUDGET_BYTES,
 };
 // Data Bank tab pages with real content (checked after atlas and chart, before the general tab-bar tier).
 export const TAB_PATHS = ["/data-bank/people/"];
@@ -57,7 +60,7 @@ export const TAB_PATHS = ["/data-bank/people/"];
 const TOWN_PATH = /^\/towns\/([^/]+\/)?$/;
 const TAB_BAR = /<nav[^>]*class="[^"]*\btab-bar\b/;
 export const tierFor = (path: string, html: string): Tier =>
-  path.startsWith("/atlas/") ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : path === "/" ? "home" : TAB_PATHS.includes(path) ? "tab" : TAB_BAR.test(html) ? "tabbed" : "ordinary";
+  path.startsWith("/atlas/") ? "atlas" : html.includes("data-chart") ? "chart" : TOWN_PATH.test(path) ? "town" : path === "/" ? "home" : TAB_PATHS.includes(path) ? "tab" : path === "/sources/" ? "sources" : TAB_BAR.test(html) ? "tabbed" : "ordinary";
 // The Chart.js library chunk is /_astro/chart.<hash>.js; the small ChartWithTable script is not the library.
 const CHARTJS = /\/chart\.[\w-]+\.js$/;
 const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).some((f) => re.test(f));
@@ -67,7 +70,7 @@ export function check(path: string, html: string, w: { total: number; files: Rec
   const problems: string[] = [];
   if (w.total >= BUDGETS[tier]) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${BUDGETS[tier]}`);
   if (tier !== "atlas" && loads(w.files, /leaflet/i)) problems.push(`${path}: loads Leaflet outside the Atlas`);
-  if ((tier === "ordinary" || tier === "town" || tier === "home" || tier === "tab" || tier === "tabbed") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
+  if ((tier === "ordinary" || tier === "town" || tier === "home" || tier === "tab" || tier === "tabbed" || tier === "sources") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
   return problems;
 }
 
@@ -131,6 +134,14 @@ describe("page weight (gzip)", () => {
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/leaflet.x.js": 50 } })).toHaveLength(1);
     expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(check("/government/", '<nav class="tab-bar">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
+    expect(tierFor("/sources/", '<nav class="tab-bar">')).toBe("sources");
+    expect(tierFor("/sources/", "<p>x</p>")).toBe("sources");
+    expect(tierFor("/sources/", '<div data-chart="{}">')).toBe("chart");
+    expect(tierFor("/government/", '<nav class="tab-bar">')).toBe("tabbed");
+    expect(SOURCES_BUDGET_BYTES).toBe(10240);
+    expect(check("/sources/", '<nav class="tab-bar">', { total: SOURCES_BUDGET_BYTES, files: {} })).toHaveLength(1);
+    expect(check("/sources/", '<nav class="tab-bar">', { total: SOURCES_BUDGET_BYTES - 1, files: {} })).toEqual([]);
+    expect(check("/sources/", '<nav class="tab-bar">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     expect(HOME_BUDGET_BYTES).toBe(10240);
     expect(check("/", "<p>x</p>", { total: HOME_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(check("/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
