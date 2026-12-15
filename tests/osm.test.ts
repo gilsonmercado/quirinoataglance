@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
-import { OSM_KINDS, overpassQuery, countElements, loadOsmNames, checkOsmNames } from "../src/lib/osm";
+import { OSM_KINDS, overpassQuery, countElements, overpassProblem, loadOsmNames, checkOsmNames } from "../src/lib/osm";
 
 describe("OSM kinds", () => {
   it("lists exactly the 8 infrastructure osm_ indicators", () => {
@@ -59,5 +59,23 @@ describe("osm names file", () => {
   });
   it("accepts good rows", () => {
     expect(checkOsmNames([{ kind: "osm_parks", name: "Y", source: "osm-1" }], new Set(["osm-1"]), new Set(["osm_parks"]))).toEqual([]);
+  });
+});
+
+describe("overpassProblem", () => {
+  const ok = { osm3s: { copyright: "x" }, elements: [] };
+  it("accepts a normal answer, even with zero elements", () => {
+    expect(overpassProblem(ok)).toBeNull();
+  });
+  it("reports a timed out, error or out of memory remark", () => {
+    expect(overpassProblem({ ...ok, remark: "runtime error: Query timed out in \"query\" at line 1" })).not.toBeNull();
+    expect(overpassProblem({ ...ok, remark: "runtime error: Query ran out of memory" })).not.toBeNull();
+    expect(overpassProblem({ ...ok, remark: "Something ERROR happened" })).not.toBeNull();
+  });
+  it("reports a missing osm3s or elements, or a non-object", () => {
+    expect(overpassProblem({ elements: [] })).not.toBeNull();
+    expect(overpassProblem({ osm3s: {} })).not.toBeNull();
+    expect(overpassProblem(null)).not.toBeNull();
+    expect(overpassProblem("x")).not.toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 // Polite: one query at a time, a User-Agent naming the site, a timeout, no retries.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
-import { OSM_KINDS, OSM_NAMED_KINDS, overpassQuery, countElements } from "../src/lib/osm";
+import { OSM_KINDS, OSM_NAMED_KINDS, overpassQuery, countElements, overpassProblem } from "../src/lib/osm";
 import { mergeRows, toCsv, writeLastChecked, type Row } from "./openstat-parse";
 import { todayIso } from "../src/lib/data";
 
@@ -29,7 +29,10 @@ async function main() {
       signal: AbortSignal.timeout(90_000),
     });
     if (!res.ok) throw new Error(`${kind.indicator}: Overpass answered ${res.status}; nothing written`);
-    const { count, names: n } = countElements(await res.json());
+    const json: unknown = await res.json();
+    const problem = overpassProblem(json);
+    if (problem) throw new Error(`${kind.indicator}: ${problem}; nothing written`);
+    const { count, names: n } = countElements(json);
     obs.push({ place: "quirino", indicator: kind.indicator, year: date.slice(0, 4), value: String(count), source: id, licence: LICENCE });
     if (OSM_NAMED_KINDS.includes(kind.indicator)) for (const name of n) names.push({ kind: kind.indicator, name, source: id });
     console.log(`${kind.indicator}: ${count}`);

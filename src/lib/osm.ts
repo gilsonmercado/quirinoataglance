@@ -59,3 +59,13 @@ export function checkOsmNames(rows: OsmName[], sourceIds: Set<string>, kinds: Se
   });
   return errors;
 }
+
+// Overpass can answer HTTP 200 with a remark such as "runtime error: Query timed out" and empty or partial elements.
+export function overpassProblem(json: unknown): string | null {
+  if (!json || typeof json !== "object") return "the answer is not a JSON object";
+  const j = json as { remark?: unknown; osm3s?: unknown; elements?: unknown };
+  if (typeof j.remark === "string" && /error|timed out|out of memory/i.test(j.remark)) return `Overpass remark: ${j.remark}`;
+  if (!j.osm3s) return "the answer has no osm3s block";
+  if (!Array.isArray(j.elements)) return "the answer has no elements list";
+  return null;
+}
