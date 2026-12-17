@@ -188,7 +188,7 @@ describe("the pages the browser checks visit", () => {
 
   it("are every page that is not a barangay page or a forwarding page, plus a few barangay pages", () => {
     expect(visited.filter((f) => !isBarangayPage(f))).toEqual(builtPages().filter((f) => !isBarangayPage(f) && !isForwardPage(f)));
-    expect(builtPages().filter(isForwardPage).map((f) => urlOf(f))).toEqual(["/data-bank/other/", "/data-bank/social/"]);
+    expect(builtPages().filter(isForwardPage).map((f) => urlOf(f))).toEqual(["/data-bank/infrastructure/", "/data-bank/other/", "/data-bank/social/"]);
     expect(builtPages().filter(isBarangayPage)).toHaveLength(132);
   });
 

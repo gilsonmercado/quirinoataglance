@@ -10,8 +10,8 @@ import VitalSections from "../src/components/VitalSections.astro";
 
 // The category pages. People (social) and registered voters (other) are on the People tab, /data-bank/people/
 // (tests/people-tab.test.ts); their old addresses forward there.
-const CATEGORIES = ["economic", "infrastructure", "environmental", "institutional"];
-const PAGES = [...CATEGORIES, "people"];
+const CATEGORIES = ["economic", "environmental", "institutional"];
+const PAGES = [...CATEGORIES, "people", "places"];
 const ECONOMY_HEADINGS = [
   "Key figures",
   "Size of the economy",
@@ -34,7 +34,7 @@ for (const [name, root] of [
       const doc = page(root, "data-bank");
       expect(doc.querySelectorAll("h1")).toHaveLength(1);
       expect(doc.querySelector("h1")?.textContent).toBe("Data Bank");
-      for (const href of [...CATEGORIES.map((c) => `/data-bank/${c}`), "/data-bank/people/"]) {
+      for (const href of [...CATEGORIES.map((c) => `/data-bank/${c}`), "/data-bank/people/", "/data-bank/places/"]) {
         const a = doc.querySelector(`main ul.entries a[href="${href}"]`);
         expect(a, href).not.toBeNull();
         expect(a!.closest("li")!.textContent).toMatch(/\d+ indicators?/);
@@ -85,19 +85,6 @@ describe("economy page without figures", () => {
 describe("data bank, fixture build", () => {
   // The People figures of the fixture (values, the source and licence of each year, a text indicator with a stray
   // number) are checked on the People tab in tests/people-tab.test.ts.
-
-  it("lists every indicator name on an all-pending category page, so the card count is true", () => {
-    const doc = page("dist-fixture", "data-bank/infrastructure");
-    const names = [...doc.querySelectorAll("main .indicator-names li")].map((li) => li.textContent!.trim());
-    expect(names).toEqual(["Schools: Data pending", "Hospitals: Data pending"]);
-    expect(doc.querySelectorAll(".pending")).toHaveLength(1);
-  });
-
-  it("shows one pending notice for an all-empty category, none per indicator", () => {
-    const doc = page("dist-fixture", "data-bank/infrastructure");
-    expect(doc.querySelectorAll(".pending")).toHaveLength(1);
-    expect(doc.querySelectorAll("table")).toHaveLength(0);
-  });
 
   it("treats a category of text-only or empty indicators as one pending notice", () => {
     for (const c of ["economic", "institutional"]) {

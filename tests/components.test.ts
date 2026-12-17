@@ -331,7 +331,7 @@ describe("TabBar", () => {
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "/data-bank/",
       "/data-bank/people/",
-      "/data-bank/infrastructure/",
+      "/data-bank/places/",
       "/data-bank/environmental/",
       "/data-bank/economic/",
       "/government/",

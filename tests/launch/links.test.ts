@@ -90,3 +90,20 @@ describe("old addresses", () => {
     }
   });
 });
+
+// Old links to Public places land on the Places tab (Review Focus 3).
+describe("old Public places address", () => {
+  it.each(["/data-bank/infrastructure/", "/data-bank/infrastructure"])("%s ends on /data-bank/places/", async (path) => {
+    const { server, origin } = await serveDist();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + path);
+      await page.waitForURL(`${origin}/data-bank/places/`);
+      expect(await page.locator("h1").textContent()).toBe("Places");
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

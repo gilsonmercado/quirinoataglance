@@ -7,12 +7,14 @@ import { defaultDir, formatLongDate, loadData, loadLastChecked } from "../lib/da
 import { loadHistoryOrEmpty } from "../lib/history";
 import { loadStoriesOrEmpty } from "../lib/stories";
 import { loadAgeSex, loadVoters } from "../lib/people";
+import { loadOsmNames } from "../lib/osm";
 
 const ds = loadData();
 const stories = loadStoriesOrEmpty(defaultDir());
 const historyIds = new Set([...loadHistoryOrEmpty(defaultDir()).map((h) => h.source), ...stories.map((s) => s.source)]);
 // Rows of age-sex.csv and voters.csv are figures too (one row per age band), shown on the People tab.
-const bandRows = [...loadAgeSex(defaultDir()), ...loadVoters(defaultDir())];
+// Rows of osm-names.csv (station and park names) are figures too, shown on the Places tab.
+const bandRows = [...loadAgeSex(defaultDir()), ...loadVoters(defaultDir()), ...loadOsmNames(defaultDir())];
 const storyImageIds = new Set(stories.map((s) => s.image));
 // A source used only by history.csv or stories.csv (no observations) is listed on the History or Featured places page instead; a featured place photo is credited next to it there, and a town photo next to it on its town page.
 const sources = ds.sources

@@ -1,0 +1,214 @@
+---
+// The Places tab: the six towns on a map and in a table, the biggest and fastest-growing towns and barangays, and
+// the public places mapped on OpenStreetMap. Sources are numbered marks linking to the list at the bottom, in order
+// of first use. A block without data shows "Data pending".
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import TabBar from "../../components/TabBar.astro";
+import DataTable from "../../components/DataTable.astro";
+import KeyFigure from "../../components/KeyFigure.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import RefMark from "../../components/RefMark.astro";
+import RefList from "../../components/RefList.astro";
+import BarList from "../../components/charts/BarList.astro";
+import TownMap from "../../components/charts/TownMap.astro";
+import { defaultDir, formatYears, latest, loadData, provinceOf } from "../../lib/data";
+import { barangayRanks, countIn, townRows } from "../../lib/places";
+import { OSM_KINDS, loadOsmNames } from "../../lib/osm";
+import { categoryInfo } from "../../config/categories";
+import { ON_HOLD_INDICATORS } from "../../config/shown";
+import { createRefs } from "../../lib/refs";
+
+const data = loadData();
+const province = provinceOf(data);
+const num = (n: number) => n.toLocaleString("en-US");
+const pct = (n: number, d = 1) => `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(d)}%`;
+
+const refs = createRefs(data.sources);
+const years = new Map<string, Set<number>>();
+const known = new Set(data.sources.map((s) => s.id));
+const cite = (points: ({ source: string; year: number } | null | undefined)[]) => {
+  const ok = points.filter((p): p is { source: string; year: number } => !!p && known.has(p.source));
+  for (const p of ok) years.set(p.source, (years.get(p.source) ?? new Set()).add(p.year));
+  return refs.mark([...new Set(ok.map((p) => p.source))]).sort((a, b) => a - b);
+};
+const obsAt = (place: string, indicator: string, year: number) =>
+  data.observations.find((o) => o.place === place && o.indicator === indicator && o.year === year && o.value !== null);
+
+const towns = townRows(data);
+const barangays = data.places.filter((p) => p.type === "barangay");
+const withPeople = towns.filter((t) => t.people !== null);
+const top = withPeople[0];
+const lede = towns.length
+  ? `${towns.length} ${towns.length === 1 ? "town" : "towns"}${barangays.length ? ` and ${barangays.length} barangays` : ""}.` +
+    (top && top.share !== null ? ` ${top.name} has the most people, about ${Math.round(top.share)} of every 100.` : "")
+  : categoryInfo.infrastructure.text;
+
+// 1. The map: people and density in 2024, growth between the 2020 and 2024 counts.
+const mapPoints = towns.flatMap((t) => [obsAt(t.id, "population", 2024), obsAt(t.id, "population", 2020), obsAt(t.id, "density_per_km2", 2024)]);
+const mapRefs = cite(mapPoints);
+
+// 2. The table adds land area.
+const tableRefs = cite(towns.map((t) => data.observations.filter((o) => o.place === t.id && o.indicator === "land_area_km2" && o.value !== null).sort((a, b) => b.year - a.year)[0]));
+const tableRows = towns.map((t) => ({
+  town: t.name,
+  href: `/towns/${t.id}`,
+  people: t.people === null ? null : num(t.people),
+  share: t.share === null ? null : `${t.share.toFixed(1)}%`,
+  growth: t.growth === null ? null : pct(t.growth, 2),
+  area: t.area === null ? null : num(t.area),
+  density: t.density === null ? null : num(t.density),
+}));
+
+// 3. Rankings.
+const townName = new Map(towns.map((t) => [t.id, t.name]));
+const biggest = barangayRanks(data, "people");
+const fastest = barangayRanks(data, "growth");
+const barangayRefs = (ids: string[]) => cite(ids.flatMap((id) => [obsAt(id, "population", 2024), obsAt(id, "population", 2020)]));
+const biggestRefs = barangayRefs(biggest.map((b) => b.id));
+const fastestRefs = barangayRefs(fastest.map((b) => b.id));
+const barItems = (rows: typeof biggest, show: (v: number) => string) =>
+  rows.map((b) => ({ label: `${b.name}, ${b.town}`, value: Math.max(0, b.value), display: show(b.value), href: b.href }));
+const townPeople = withPeople.map((t) => ({ label: t.name, value: t.people!, display: num(t.people!), href: `/towns/${t.id}` }));
+const townGrowth = towns
+  .filter((t) => t.growth !== null)
+  .sort((a, b) => b.growth! - a.growth!)
+  .map((t) => ({ label: t.name, value: Math.max(0, t.growth!), display: pct(t.growth!, 2), href: `/towns/${t.id}` }));
+
+// 4. Public places mapped on OpenStreetMap.
+const shownKinds = OSM_KINDS.filter((k) => !ON_HOLD_INDICATORS.includes(k.indicator));
+const osmLabel = (id: string) => data.indicators.find((i) => i.id === id)?.label ?? id;
+const osmPoints = shownKinds.map((k) => latest(data, province.id, k.indicator));
+const osmMarks = shownKinds.map((_, i) => (osmPoints[i] ? cite([osmPoints[i]]) : []));
+const osmDate = osmPoints.find((p) => p)?.source.match(/(\d{4}-\d{2}-\d{2})$/)?.[1];
+const readOn = osmDate ? new Date(`${osmDate}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+const names = loadOsmNames(defaultDir());
+const nameLists = [
+  { kind: "osm_stations_terminals", title: "Stations and terminals" },
+  { kind: "osm_parks", title: "Parks" },
+].map((l) => {
+  const rows = names.filter((n) => n.kind === l.kind);
+  return { ...l, names: rows.map((r) => r.name), marks: rows.length ? cite(rows.map((r) => ({ source: r.source, year: Number(osmDate?.slice(0, 4) ?? 0) }))) : [] };
+});
+
+const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
+---
+
+<Base title="Places" description="Quirino's six towns on a map and in a table, the biggest and fastest-growing towns and barangays, and the schools, markets, parks and other public places on the map.">
+  <PageBanner title="Places" lede={lede} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
+  <TabBar current="places" />
+
+  <section aria-labelledby="map-heading">
+    <h2 id="map-heading">The six towns on a map</h2>
+    <TownMap towns={towns.map((t) => ({ id: t.id, name: t.name, people: t.people, density: t.density, growth: t.growth }))} />
+    <p>
+      Pick what to shade by. Darker means more. Each town has a name on the map, and the table below gives the same figures in words and numbers.
+      {mapRefs.length > 0 && <RefMark n={mapRefs} />}
+    </p>
+    <p><a href="/atlas/">Zoom in on the Atlas</a></p>
+  </section>
+
+  <section aria-labelledby="towns-heading">
+    <h2 id="towns-heading">The six towns</h2>
+    {
+      withPeople.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <DataTable
+            caption="The towns, most people first"
+            columns={[
+              { key: "town", label: "Town", hrefKey: "href" },
+              { key: "people", label: "People, 2024", numeric: true },
+              { key: "share", label: "Share", numeric: true },
+              { key: "growth", label: "Growth a year, 2020–2024", numeric: true },
+              { key: "area", label: "Land area (km²)", numeric: true },
+              { key: "density", label: "People per km²", numeric: true },
+            ]}
+            rows={tableRows}
+          />
+          <p>
+            Share is each town's part of the people living in the six towns. Growth a year is worked out by this site from the 2020 and 2024 counts and their census dates. – means no figure.
+            <RefMark n={[...new Set([...mapRefs, ...tableRefs])].sort((a, b) => a - b)} />
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="rank-heading">
+    <h2 id="rank-heading">Largest and fastest-growing</h2>
+    <div>
+      <h3>Barangays with the most people, 2024</h3>
+      {
+        biggest.length > 0 ? (
+          <>
+            <BarList items={barItems(biggest, num)} label="The ten barangays with the most people in 2024" />
+            <p>Each name is followed by its town.<RefMark n={biggestRefs} /></p>
+          </>
+        ) : (
+          <PendingNotice />
+        )
+      }
+    </div>
+    <div>
+      <h3>Barangays growing fastest, 2020 to 2024</h3>
+      {
+        fastest.length > 0 ? (
+          <>
+            <BarList items={barItems(fastest, (v) => pct(v, 2))} label="The ten barangays with the fastest growth a year from 2020 to 2024" />
+            <p>
+              Growth a year is worked out by this site from the two counts. A barangay that was renamed, split or joined to another since 2020 has no earlier count to compare, so it is left out.
+              <RefMark n={fastestRefs} />
+            </p>
+          </>
+        ) : (
+          <PendingNotice />
+        )
+      }
+    </div>
+    <div>
+      <h3>Towns by number of people, 2024</h3>
+      {townPeople.length > 0 ? <BarList items={townPeople} label="Towns by number of people in 2024" /> : <PendingNotice />}
+    </div>
+    <div>
+      <h3>Towns by growth a year, 2020 to 2024</h3>
+      {townGrowth.length > 0 ? <BarList items={townGrowth} label="Towns by growth a year from 2020 to 2024" /> : <PendingNotice />}
+    </div>
+    <div>
+      <h3>Densest barangays</h3>
+      <PendingNotice />
+      <p>Crowding needs each barangay's land area, and no published area for barangays has been checked yet.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="public-heading">
+    <h2 id="public-heading">Public places</h2>
+    <div class="figures">
+      {shownKinds.map((k, i) => <KeyFigure label={osmLabel(k.indicator)} place={province.id} indicator={k.indicator} data={data} refs={osmMarks[i]} />)}
+    </div>
+    <p>
+      These counts are the places people have drawn on OpenStreetMap, a map that anyone can edit{readOn && `, as it stood on ${readOn}`}. They show what is mapped, so some places may be missing or counted twice. Tags counted: {shownKinds.map((k) => `${osmLabel(k.indicator)} (${k.tags.join(", ")})`).join("; ")}. © OpenStreetMap contributors, ODbL.
+    </p>
+    {
+      nameLists.map((l) => (
+        <div>
+          <h3>{l.title}</h3>
+          {l.names.length > 0 ? (
+            <>
+              <ul>{l.names.map((n) => <li>{n}</li>)}</ul>
+              <p>Named on the map.<RefMark n={l.marks} /></p>
+            </>
+          ) : (
+            <PendingNotice />
+          )}
+        </div>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Sources for this page</h2>
+    {sourceItems.length > 0 ? <RefList items={sourceItems} /> : <PendingNotice />}
+  </section>
+</Base>

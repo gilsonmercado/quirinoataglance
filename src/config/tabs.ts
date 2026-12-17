@@ -5,7 +5,7 @@ export type Tab = { id: TabId; label: string; href: string };
 export const TABS: Tab[] = [
   { id: "overview", label: "Overview", href: "/data-bank/" },
   { id: "people", label: "People", href: "/data-bank/people/" },
-  { id: "places", label: "Places", href: "/data-bank/infrastructure/" },
+  { id: "places", label: "Places", href: "/data-bank/places/" },
   { id: "land", label: "Land", href: "/data-bank/environmental/" },
   { id: "economy", label: "Economy", href: "/data-bank/economic/" },
   { id: "government", label: "Government", href: "/government/" },
