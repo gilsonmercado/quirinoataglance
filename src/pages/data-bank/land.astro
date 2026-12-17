@@ -2,7 +2,7 @@
 // The Land tab: area, heights, rivers, mountains, protected areas, weather and climate type. Sources are numbered marks
 // linking to the list at the bottom, in order of first use. A block without data shows "Data pending". The charts are
 // drawn at build time; the page has no chart library. Rivers, mountains, the protected area, the river basin and the
-// climate type come from scene.ph and are marked as not checked by this site.
+// climate type come from a mix of sources (see data/land-features.csv); the Casecnan part inside Quirino, the basin, and the river and peak figures that only scene.ph or PeakVisor give are marked as not checked by this site. The protected landscape's whole area (Republic Act 11038) and the climate type (soils bureau) are not.
 import Base from "../../layouts/Base.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import TabBar from "../../components/TabBar.astro";
@@ -283,7 +283,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
                     </p>
                   )}
                   <p>
-                    {r.value === null ? `scene.ph says part of it lies in Quirino.` : `scene.ph gives about ${dec(r.value, 2)} km² of it as lying inside Quirino.`}
+                    {r.value === null ? `scene.ph says part of it lies in Quirino.` : `scene.ph gives about ${dec(r.value, 2)} km² of it as lying inside Quirino.`} This part is not checked by this site.
                     {protectedRefs[i].length > 0 && <RefMark n={protectedRefs[i]} />}
                   </p>
                 </>
@@ -299,7 +299,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
               </p>
             ))
           }
-          <p>The figures from scene.ph and Wikipedia are not checked by this site (scene.ph was read on {READ_ON}).</p>
+          <p>The river basin figure is not checked by this site (scene.ph was read on {READ_ON}).</p>
         </>
       )
     }

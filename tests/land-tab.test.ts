@@ -131,6 +131,9 @@ describe("Land tab, real build", () => {
     const urls = [...p.querySelectorAll("a[aria-label^='Source ']")].map((a) => doc.getElementById(a.getAttribute("href")!.slice(1))!.querySelector("a")!.getAttribute("href"));
     expect(urls).toEqual(["https://www.lawphil.net/statutes/repacts/ra2018/ra_11038_2018.html", "https://www.protectedplanet.net/61479"]);
     expect(section(doc, "protected-heading")).toContain("scene.ph gives about 203.45 km² of it as lying inside Quirino.");
+    expect(p.textContent).not.toContain("not checked");
+    const inside = [...doc.querySelectorAll('[aria-labelledby="protected-heading"] p')].find((x) => x.textContent!.includes("lying inside Quirino"))!;
+    expect(inside.textContent).toContain("not checked by this site");
   });
   it("credits the climate type to the soils bureau, not scene.ph", () => {
     const p = [...doc.querySelectorAll('[aria-labelledby="climate-heading"] p')].find((x) => x.textContent!.includes("Type III"))!;

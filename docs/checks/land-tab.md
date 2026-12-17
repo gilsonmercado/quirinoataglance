@@ -44,7 +44,7 @@ On 17 December 2026 the scene.ph page was downloaded once with curl (HTTP 200, 8
 | Cagayan River Basin | named; note on 132 | "132 of its barangays lie inside it" | scene-land-2026-other | match (wording unclear, flagged in note) |
 | Climate type | Type III | "Type III", "95 of every 100 parts" (95 not stored) | scene-land-2026-other | match |
 
-All of these are scene.ph's, not checked against the original (see How the sources were read).
+This is the first read, all from scene.ph. The Cross-check section below supersedes it for Casecnan's whole area, the climate type, Mount Dialanese, Difun, Dumapata, the basin and the Cagayan River's whole length.
 
 ## Validation
 
@@ -52,7 +52,7 @@ All of these are scene.ph's, not checked against the original (see How the sourc
 - Peak heights against the highest town height stored (Maddela 1,767 m, the province's highest): Mount Dialanese 1,808 m is 41 m above it, under the 100 m flag; Otundo 1,455 m is below. No peak flagged. They differ because a mapped summit and a 30 m elevation model are different measures.
 - Peaks in Quirino: scene.ph lists them under Quirino's "Peaks" but gives no town for any, so no town is kept in a note.
 - Notes: every note is our own wording. A comparison with the raw scene.ph text found no run of 5 or more consecutive words in common (after one note was reworded).
-- Credits: rivers, peaks and river_count point to scene-land-2026 (ODbL, OpenStreetMap contributors via scene.ph); Casecnan, basin and climate point to scene-land-2026-other (scene.ph's reading of named government sources; no ODbL claim).
+- Credits: rivers, peaks and river_count point to scene-land-2026 (ODbL, OpenStreetMap contributors via scene.ph); the Casecnan inside-Quirino part and the basin keep scene-land-2026-other (scene.ph's reading of named government sources; no ODbL claim); Casecnan's whole area now points to RA 11038 (Lawphil) and Protected Planet, the climate type to DA-BSWM, the basin also to Wikipedia, and Dialanese to Wikipedia and PeakVisor (see the Cross-check section).
 
 ## Cross-check against other sources (17 December 2026, owner-approved)
 
@@ -79,5 +79,12 @@ The page's own sentences and the notes in land-features.csv for these rows were 
 
 - Budget: the Land page measured 13,375 bytes gzip (HTML, CSS and JS, as `tests/launch/budget.test.ts` counts); its limit in `TAB_BUDGETS` is 13,824 bytes (13.5 KB). No other budget changed. The Sources page measured 10,059 of 10,240 bytes; left alone.
 - Phone width: `/data-bank/land/` is in the 360 px no-sideways-scroll and tab-bar checks in `tests/launch/tabs.spec.ts`.
-- Figures: every figure is either matched against an original or second source above, or marked "not checked by this site" (single source). Figures from scene.ph stay marked as such.
+- Figures, as data/land-features.csv now stands:
+  - Casecnan whole area: RA 11038 (Lawphil) and Protected Planet, primary.
+  - Climate type: DA-BSWM, primary.
+  - Mount Dialanese: scene.ph, Wikipedia and PeakVisor.
+  - Mount Difun and Mount Dumapata: PeakVisor only, not checked.
+  - River basin: scene.ph and Wikipedia.
+  - Cagayan River whole length: 521.5 km from scene.ph, about 505 km from Wikipedia; both shown.
+  - Still scene.ph only, not checked: the inside-Quirino river lengths, the other rivers, the river count, Mount Otundo, Casecnan inside Quirino (203.45 km²) and the nearest-station sentence.
 - Data: `npm run check:data` says "Data OK".
