@@ -88,7 +88,7 @@ const nameLists = [
   { kind: "osm_parks", title: "Parks" },
 ].map((l) => {
   const rows = names.filter((n) => n.kind === l.kind);
-  return { ...l, names: rows.map((r) => r.name), marks: rows.length ? cite(rows.map((r) => ({ source: r.source, year: Number(osmDate?.slice(0, 4) ?? 0) }))) : [] };
+  return { ...l, names: rows.map((r) => r.name), marks: rows.length && osmDate ? cite(rows.map((r) => ({ source: r.source, year: Number(osmDate.slice(0, 4)) }))) : [] };
 });
 
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
@@ -144,7 +144,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         biggest.length > 0 ? (
           <>
             <BarList items={barItems(biggest, num)} label="The ten barangays with the most people in 2024" />
-            <p>Each name is followed by its town.<RefMark n={biggestRefs} /></p>
+            <p>Each name is followed by its town.{biggestRefs.length > 0 && <RefMark n={biggestRefs} />}</p>
           </>
         ) : (
           <PendingNotice />
@@ -159,7 +159,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             <BarList items={barItems(fastest, (v) => pct(v, 2))} label="The ten barangays with the fastest growth a year from 2020 to 2024" />
             <p>
               Growth a year is worked out by this site from the two counts. A barangay that was renamed, split or joined to another since 2020 has no earlier count to compare, so it is left out.
-              <RefMark n={fastestRefs} />
+              {fastestRefs.length > 0 && <RefMark n={fastestRefs} />}
             </p>
           </>
         ) : (
@@ -197,7 +197,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           {l.names.length > 0 ? (
             <>
               <ul>{l.names.map((n) => <li>{n}</li>)}</ul>
-              <p>Named on the map.<RefMark n={l.marks} /></p>
+              <p>Named on the map.{l.marks.length > 0 && <RefMark n={l.marks} />}</p>
             </>
           ) : (
             <PendingNotice />

@@ -32,6 +32,8 @@ import { loadData } from "../../src/lib/data";
 //    /government/ to 8465 and /sources/ to 8295 bytes gzip.
 //  - TAB, 15 KB: Data Bank tab pages (/data-bank/people/), agreed with the owner on 13 December 2026 (at most 20 KB).
 //    Measured that day: /data-bank/people/ 14811 bytes, only 37 bytes under 14.5 KB, so the next 0.5 KB step.
+//    Each tab page has its own entry in TAB_BUDGETS, none above 20 KB (owner approved 13 December 2026). /data-bank/places/: measured 14611 bytes gzip on 2026-12-17
+//    (14878 before the town map drew each town's path once), rounded up to the next 0.5 KB: 14848 bytes. People stays 15360.
 //  - SOURCES, 10 KB: the Sources page, agreed with the owner on 15 December 2026; it was 9,123 bytes gzip with 93 bytes spare before the Places sources.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
@@ -41,8 +43,10 @@ export const ATLAS_BUDGET_BYTES = 70 * 1024;
 export const CHART_BUDGET_BYTES = 90 * 1024;
 export const HOME_BUDGET_BYTES = 10 * 1024;
 export const TABBED_BUDGET_BYTES = 9 * 1024;
-export const TAB_BUDGET_BYTES = 15 * 1024;
 export const SOURCES_BUDGET_BYTES = 10 * 1024;
+// Data Bank tab pages with real content (checked after atlas and chart, before the general tab-bar tier), each with its own budget.
+export const TAB_BUDGETS: Record<string, number> = { "/data-bank/people/": 15 * 1024, "/data-bank/places/": 14.5 * 1024 };
+export const TAB_PATHS = Object.keys(TAB_BUDGETS);
 export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tab" | "tabbed" | "sources";
 export const BUDGETS: Record<Tier, number> = {
   ordinary: ORDINARY_BUDGET_BYTES,
@@ -50,12 +54,10 @@ export const BUDGETS: Record<Tier, number> = {
   atlas: ATLAS_BUDGET_BYTES,
   chart: CHART_BUDGET_BYTES,
   home: HOME_BUDGET_BYTES,
-  tab: TAB_BUDGET_BYTES,
+  tab: TAB_BUDGETS["/data-bank/people/"], // fallback only; check() uses the page's own entry in TAB_BUDGETS
   tabbed: TABBED_BUDGET_BYTES,
   sources: SOURCES_BUDGET_BYTES,
 };
-// Data Bank tab pages with real content (checked after atlas and chart, before the general tab-bar tier).
-export const TAB_PATHS = ["/data-bank/people/"];
 // The town list and the town pages; barangay pages are one level deeper and stay ordinary.
 const TOWN_PATH = /^\/towns\/([^/]+\/)?$/;
 const TAB_BAR = /<nav[^>]*class="[^"]*\btab-bar\b/;
@@ -68,7 +70,8 @@ const loads = (files: Record<string, number>, re: RegExp) => Object.keys(files).
 export function check(path: string, html: string, w: { total: number; files: Record<string, number> }): string[] {
   const tier = tierFor(path, html);
   const problems: string[] = [];
-  if (w.total >= BUDGETS[tier]) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${BUDGETS[tier]}`);
+  const limit = tier === "tab" ? TAB_BUDGETS[path] : BUDGETS[tier];
+  if (w.total >= limit) problems.push(`${path}: ${w.total} bytes gzip is over the ${tier} budget of ${limit}`);
   if (tier !== "atlas" && loads(w.files, /leaflet/i)) problems.push(`${path}: loads Leaflet outside the Atlas`);
   if ((tier === "ordinary" || tier === "town" || tier === "home" || tier === "tab" || tier === "tabbed" || tier === "sources") && loads(w.files, CHARTJS)) problems.push(`${path}: loads Chart.js without a data-chart marker`);
   return problems;
@@ -127,9 +130,14 @@ describe("page weight (gzip)", () => {
     expect(tierFor("/data-bank/people/", '<nav class="tab-bar">')).toBe("tab");
     expect(tierFor("/data-bank/economic/", "<p>x</p>")).toBe("ordinary");
     expect(tierFor("/data-bank/people/", '<div data-chart="{}">')).toBe("chart");
-    expect(TAB_BUDGET_BYTES).toBe(15360);
-    expect(TAB_BUDGET_BYTES).toBeLessThanOrEqual(20 * 1024);
-    expect(check("/data-bank/people/", "<p>x</p>", { total: TAB_BUDGET_BYTES, files: {} })).toHaveLength(1);
+    expect(tierFor("/data-bank/places/", "<p>x</p>")).toBe("tab");
+    expect(tierFor("/data-bank/places/", '<div data-chart="{}">')).toBe("chart");
+    expect(TAB_BUDGETS["/data-bank/people/"]).toBe(15360);
+    for (const b of Object.values(TAB_BUDGETS)) expect(b).toBeLessThanOrEqual(20 * 1024);
+    expect(check("/data-bank/people/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/people/"], files: {} })).toHaveLength(1);
+    expect(check("/data-bank/people/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/people/"] - 1, files: {} })).toEqual([]);
+    expect(check("/data-bank/places/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/places/"], files: {} })).toHaveLength(1);
+    expect(check("/data-bank/places/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/places/"] - 1, files: {} })).toEqual([]);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/leaflet.x.js": 50 } })).toHaveLength(1);
     expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);

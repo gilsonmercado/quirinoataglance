@@ -50,12 +50,8 @@ const sets = [
             <line x1="0" y1="0" x2="0" y2="2.4" class="hatch-line" />
           </pattern>
         </defs>
-        {sets.map((s) => (
-          <g class={`set set-${s.key}`}>
-            {shapes.map((sh, i) => (
-              <path d={sh.d} class={s.fills[i] === "none" ? "town none" : `town step-${s.fills[i]} k-${s.key}`} />
-            ))}
-          </g>
+        {shapes.map((sh, i) => (
+          <path d={sh.d} class={`town ${sets.map((s) => `${s.key[0]}-${s.fills[i]}`).join(" ")}`} />
         ))}
         {shapes.map((sh) => (
           <text x={sh.labelX} y={sh.labelY} text-anchor="middle" font-size="3.2" class="name">{sh.name}</text>
@@ -85,12 +81,9 @@ const sets = [
   .pick:checked + .pick-label { background: var(--color-text); color: var(--color-white); border-color: var(--color-text); }
   .pick:focus-visible + .pick-label { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
   .svg { display: block; width: 100%; height: auto; }
-  .set, .legend { display: none; }
-  #tm-people:checked ~ .svg .set-people, #tm-people:checked ~ .leg-people,
-  #tm-density:checked ~ .svg .set-density, #tm-density:checked ~ .leg-density,
-  #tm-growth:checked ~ .svg .set-growth, #tm-growth:checked ~ .leg-growth { display: block; }
+  .legend { display: none; }
   .town { stroke: var(--color-white); stroke-width: 0.4; stroke-linejoin: round; }
-  .town.none, .sw.none { fill: url(#tm-hatch); }
+  .town { fill: url(#tm-hatch); }
   .hatch-bg { fill: var(--color-neutral-100); }
   .hatch-line { stroke: var(--color-neutral-600); stroke-width: 0.5; }
   .name { fill: var(--color-text); stroke: var(--color-white); stroke-width: 0.9; paint-order: stroke; stroke-linejoin: round; font-weight: var(--weight-semibold); }
@@ -99,17 +92,28 @@ const sets = [
   .legend li { display: flex; align-items: center; gap: var(--space-2); }
   .sw { flex: none; width: 1rem; height: 1rem; display: inline-block; }
   .sw.none { background: repeating-linear-gradient(45deg, var(--color-neutral-100) 0 3px, var(--color-neutral-600) 3px 4px); }
-
-  .k-people.step-1, .sw-people.step-1 { fill: var(--color-accent-400); background: var(--color-accent-400); }
-  .k-people.step-2, .sw-people.step-2 { fill: var(--color-accent-500); background: var(--color-accent-500); }
-  .k-people.step-3, .sw-people.step-3 { fill: var(--color-accent-700); background: var(--color-accent-700); }
-  .k-people.step-4, .sw-people.step-4 { fill: var(--color-accent-900); background: var(--color-accent-900); }
-  .k-density.step-1, .sw-density.step-1 { fill: var(--color-primary-500); background: var(--color-primary-500); }
-  .k-density.step-2, .sw-density.step-2 { fill: var(--color-primary-600); background: var(--color-primary-600); }
-  .k-density.step-3, .sw-density.step-3 { fill: var(--color-primary-700); background: var(--color-primary-700); }
-  .k-density.step-4, .sw-density.step-4 { fill: var(--color-primary-900); background: var(--color-primary-900); }
-  .k-growth.step-1, .sw-growth.step-1 { fill: var(--color-water-500); background: var(--color-water-500); }
-  .k-growth.step-2, .sw-growth.step-2 { fill: var(--color-water-600); background: var(--color-water-600); }
-  .k-growth.step-3, .sw-growth.step-3 { fill: var(--color-water-700); background: var(--color-water-700); }
-  .k-growth.step-4, .sw-growth.step-4 { fill: var(--color-water-900); background: var(--color-water-900); }
+  #tm-people:checked ~ .svg .p-1 { fill: var(--color-accent-400); }
+  #tm-people:checked ~ .svg .p-2 { fill: var(--color-accent-500); }
+  #tm-people:checked ~ .svg .p-3 { fill: var(--color-accent-700); }
+  #tm-people:checked ~ .svg .p-4 { fill: var(--color-accent-900); }
+  #tm-density:checked ~ .svg .d-1 { fill: var(--color-primary-500); }
+  #tm-density:checked ~ .svg .d-2 { fill: var(--color-primary-600); }
+  #tm-density:checked ~ .svg .d-3 { fill: var(--color-primary-700); }
+  #tm-density:checked ~ .svg .d-4 { fill: var(--color-primary-900); }
+  #tm-growth:checked ~ .svg .g-1 { fill: var(--color-water-500); }
+  #tm-growth:checked ~ .svg .g-2 { fill: var(--color-water-600); }
+  #tm-growth:checked ~ .svg .g-3 { fill: var(--color-water-700); }
+  #tm-growth:checked ~ .svg .g-4 { fill: var(--color-water-900); }
+  .sw-people.step-1 { background: var(--color-accent-400); }
+  .sw-people.step-2 { background: var(--color-accent-500); }
+  .sw-people.step-3 { background: var(--color-accent-700); }
+  .sw-people.step-4 { background: var(--color-accent-900); }
+  .sw-density.step-1 { background: var(--color-primary-500); }
+  .sw-density.step-2 { background: var(--color-primary-600); }
+  .sw-density.step-3 { background: var(--color-primary-700); }
+  .sw-density.step-4 { background: var(--color-primary-900); }
+  .sw-growth.step-1 { background: var(--color-water-500); }
+  .sw-growth.step-2 { background: var(--color-water-600); }
+  .sw-growth.step-3 { background: var(--color-water-700); }
+  .sw-growth.step-4 { background: var(--color-water-900); }
 </style>

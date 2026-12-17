@@ -58,7 +58,7 @@ describe("TownMap with missing figures", () => {
     expect(html).not.toMatch(/NaN|undefined/);
     for (const k of ["people", "density", "growth"]) {
       expect(doc.querySelector(`.leg-${k}`)!.textContent).toContain("No figure");
-      expect(doc.querySelectorAll(`.set-${k} path.none`)).toHaveLength(6);
+      expect(doc.querySelectorAll(`path.${k[0]}-none`)).toHaveLength(6);
     }
   });
   it("renders with some values null and with tied values", async () => {
@@ -87,8 +87,10 @@ describe("TownMap", () => {
   it("hatches a town with no figure and says so in the legend", async () => {
     const { doc } = await render({ towns });
     expect(doc.querySelector("pattern#tm-hatch")).not.toBeNull();
-    expect(doc.querySelectorAll(".set-growth path.none")).toHaveLength(1);
-    expect(doc.querySelectorAll(".set-people path.none")).toHaveLength(0);
+    expect(doc.querySelectorAll("path.g-none")).toHaveLength(1);
+    expect(doc.querySelectorAll("path.p-none")).toHaveLength(0);
+    expect(doc.querySelectorAll("svg path")).toHaveLength(6);
+    expect(doc.querySelector("svg path")!.getAttribute("class")).toMatch(/^town p-\d d-\d g-(\d|none)/);
     expect(doc.querySelector(".leg-growth")!.textContent).toContain("No figure");
     expect(doc.querySelector(".leg-people")!.textContent).not.toContain("No figure");
   });

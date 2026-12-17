@@ -76,3 +76,9 @@ Tags the importer will use per kind (`OSM_KINDS` in `src/lib/osm.ts`; a feature 
 | Parks | 1 | 1 | scene.ph | not reachable (original); value is scene.ph's |
 
 To replace these with our own read: run `npm run import:osm -- <relation id>` from a network that Overpass accepts (or ask the Overpass operators), then compare with this table; a difference is recorded here, not held back.
+
+## Page weight, map and phone width (Task 5)
+
+- **Map weight:** the town map draws each town's outline once and recolours it from the chosen shading in CSS (a class per shading on each outline), not once per shading. Places page gzip measured by `npm run test:launch` on 17 December 2026: 14,878 bytes before the change, 14,611 after.
+- **Budget:** Places has its own limit of 14,848 bytes (14.5 KB), the measured size rounded up to the next 0.5 KB; People keeps 15,360; no tab page may exceed 20 KB (owner, 13 December 2026).
+- **Phone width (360 px):** `tests/launch/tabs.spec.ts` checks that the page does not scroll sideways at 360 px; with scripts off the People shading and its key show; Tab reaches the shading choices and the right arrow key switches to People per km² and shows its key.
