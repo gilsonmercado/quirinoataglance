@@ -10,7 +10,7 @@ describe("tab bar on built pages", () => {
     for (const [path, id] of [
       ["data-bank", "overview"],
       ["data-bank/people", "people"],
-      ["data-bank/infrastructure", "places"],
+      ["data-bank/places", "places"],
       ["data-bank/environmental", "land"],
       ["data-bank/economic", "economy"],
       ["government", "government"],

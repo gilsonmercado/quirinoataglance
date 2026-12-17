@@ -79,6 +79,17 @@ describe("KeyFigure compact card", () => {
       expect(await render(KeyFigure, { ...props, label }), label).not.toMatch(/class="unit\b/);
     }
   });
+  it("uses the singular unit when the value is 1, and the plural otherwise", async () => {
+    const one = (unit: string, value: number) => ({
+      ...withShort,
+      indicators: withShort.indicators.map((i) => (i.id === "population" ? { ...i, unit } : i)),
+      observations: withShort.observations.map((o) => (o.indicator === "population" ? { ...o, value } : o)),
+    });
+    expect(await render(KeyFigure, { ...props, label: "Parks", data: one("places", 1) })).toMatch(/>place<\/span>/);
+    expect(await render(KeyFigure, { ...props, label: "Parks", data: one("places", 5) })).toMatch(/>places<\/span>/);
+    expect(await render(KeyFigure, { ...props, label: "Count", data: one("persons", 1) })).toMatch(/>person<\/span>/);
+    expect(await render(KeyFigure, { ...props, label: "Count", data: one("persons", 300) })).toMatch(/>persons<\/span>/);
+  });
   it("keeps the percent sign with the number and adds no unit element", async () => {
     const html = await render(KeyFigure, { label: "Rate", place: "testprov", indicator: "rate", data: withShort });
     expect(html).not.toMatch(/class="unit\b/);
@@ -331,7 +342,7 @@ describe("TabBar", () => {
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "/data-bank/",
       "/data-bank/people/",
-      "/data-bank/infrastructure/",
+      "/data-bank/places/",
       "/data-bank/environmental/",
       "/data-bank/economic/",
       "/government/",

@@ -10,5 +10,7 @@ export default defineConfig({
   redirects: {
     "/data-bank/social": "/data-bank/people/",
     "/data-bank/other": "/data-bank/people/",
+    // Public places became the Places tab.
+    "/data-bank/infrastructure": "/data-bank/places/",
   },
 });

@@ -147,6 +147,7 @@ export const SHORT_NAMES: Record<string, string> = {
   "psa-openstat-popcen-2024": "PSA OpenSTAT, 2024 census",
   "psa-openstat-counts-2024": "PSA OpenSTAT, counted from the 2024 table",
   "psa-openstat-census-2020": "PSA OpenSTAT, 2020 census",
+  "psa-openstat-town-pop-2020": "PSA OpenSTAT, 2020 census (towns)",
   "psa-openstat-census-2000-2015": "PSA OpenSTAT, 2000 to 2015 censuses",
   "psa-openstat-land-density-2024": "PSA OpenSTAT, 2024 census (land area and density)",
   "psa-openstat-land-area": "DENR Land Management Bureau 2019 masterlist, via PSA",
@@ -164,11 +165,21 @@ export const SHORT_NAMES: Record<string, string> = {
 };
 
 // Replace the importer's own source rows (adding short_name) and keep every other row as it is.
+// Our own rows replace the old ones where the first of them stood, so the file keeps its order (/sources/ lists
+// sources in file order). Rows that were not there before go at the end. Rows of other writers stay where they are.
 export function mergeSources(existing: Row[], fresh: Row[], own: Set<string>): Row[] {
-  return [
-    ...existing.filter((s) => !own.has(s.id)),
-    ...fresh.map((s) => ({ ...s, short_name: SHORT_NAMES[s.id] ?? s.short_name ?? "" })),
-  ];
+  const next = new Map(fresh.map((s) => [s.id, { ...s, short_name: SHORT_NAMES[s.id] ?? s.short_name ?? "" }]));
+  const out: Row[] = [];
+  const placed = new Set<string>();
+  for (const s of existing) {
+    if (!own.has(s.id)) out.push(s);
+    else if (next.has(s.id) && !placed.has(s.id)) {
+      out.push(next.get(s.id)!);
+      placed.add(s.id);
+    }
+  }
+  for (const [id, s] of next) if (!placed.has(id)) out.push(s);
+  return out;
 }
 
 const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -294,4 +305,19 @@ export function yearbookPopulation(csv: string, province: string, known: Record<
     if (got !== v) throw new Error(`yearbook table ${y} population for ${province}: ${got} differs from the figure already imported (${v})`);
   }
   return cell(2007);
+}
+
+// ---- Match published rows to our places by PSGC code, never by name ----
+export type CodedRow = { code: string; name: string };
+// A row whose code is not one of ours is returned in `unmatched` (renamed, split or merged places), not dropped.
+export function matchByPsgc<T extends CodedRow>(items: T[], places: Row[]): { matched: { id: string; item: T }[]; unmatched: T[] } {
+  const byCode = new Map(places.filter((p) => p.psgc).map((p) => [p.psgc, p.id]));
+  const matched: { id: string; item: T }[] = [];
+  const unmatched: T[] = [];
+  for (const item of items) {
+    const id = byCode.get(item.code);
+    if (id === undefined) unmatched.push(item);
+    else matched.push({ id, item });
+  }
+  return { matched, unmatched };
 }
