@@ -17,7 +17,7 @@ afterAll(async () => {
 });
 
 describe("Data Bank tab bar at phone width", () => {
-  for (const path of ["/data-bank/people/", "/data-bank/places/", "/sources/", "/history/"]) {
+  for (const path of ["/data-bank/people/", "/data-bank/places/", "/data-bank/land/", "/sources/", "/history/"]) {
     it(`${path}: the page does not scroll sideways at 360 px`, async () => {
       const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
       const page = await context.newPage();

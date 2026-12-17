@@ -74,3 +74,10 @@ One page per source, downloaded once with curl and searched in its raw text (tag
 | Cagayan River, 102.3 km inside Quirino; the other rivers' lengths; river count 15; Otundo 1,455 m | scene.ph | - | single source, OpenStreetMap via scene.ph (ODbL) |
 
 The page's own sentences and the notes in land-features.csv for these rows were compared with each new source's text: no run of 5 or more words in common except proper names ("Cagayan River Basin", "Bureau of Soils and Water Management").
+
+## Final status (17 December 2026)
+
+- Budget: the Land page measured 13,375 bytes gzip (HTML, CSS and JS, as `tests/launch/budget.test.ts` counts); its limit in `TAB_BUDGETS` is 13,824 bytes (13.5 KB). No other budget changed. The Sources page measured 10,059 of 10,240 bytes; left alone.
+- Phone width: `/data-bank/land/` is in the 360 px no-sideways-scroll and tab-bar checks in `tests/launch/tabs.spec.ts`.
+- Figures: every figure is either matched against an original or second source above, or marked "not checked by this site" (single source). Figures from scene.ph stay marked as such.
+- Data: `npm run check:data` says "Data OK".

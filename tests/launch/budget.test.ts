@@ -45,7 +45,7 @@ export const HOME_BUDGET_BYTES = 10 * 1024;
 export const TABBED_BUDGET_BYTES = 9 * 1024;
 export const SOURCES_BUDGET_BYTES = 10 * 1024;
 // Data Bank tab pages with real content (checked after atlas and chart, before the general tab-bar tier), each with its own budget.
-export const TAB_BUDGETS: Record<string, number> = { "/data-bank/people/": 15 * 1024, "/data-bank/places/": 14.5 * 1024 };
+export const TAB_BUDGETS: Record<string, number> = { "/data-bank/people/": 15 * 1024, "/data-bank/places/": 14.5 * 1024, "/data-bank/land/": 13.5 * 1024 };
 export const TAB_PATHS = Object.keys(TAB_BUDGETS);
 export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tab" | "tabbed" | "sources";
 export const BUDGETS: Record<Tier, number> = {
@@ -138,6 +138,10 @@ describe("page weight (gzip)", () => {
     expect(check("/data-bank/people/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/people/"] - 1, files: {} })).toEqual([]);
     expect(check("/data-bank/places/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/places/"], files: {} })).toHaveLength(1);
     expect(check("/data-bank/places/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/places/"] - 1, files: {} })).toEqual([]);
+    expect(tierFor("/data-bank/land/", "<p>x</p>")).toBe("tab");
+    expect(TAB_BUDGETS["/data-bank/land/"]).toBe(13824);
+    expect(check("/data-bank/land/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/land/"], files: {} })).toHaveLength(1);
+    expect(check("/data-bank/land/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/land/"] - 1, files: {} })).toEqual([]);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/leaflet.x.js": 50 } })).toHaveLength(1);
     expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);

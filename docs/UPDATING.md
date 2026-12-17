@@ -227,6 +227,19 @@ Rules (`npm run check:data` stops and says which row is wrong):
 - **Densest barangays** stay "Data pending": the site does not measure barangay areas from the map.
 - **Page weight:** the Places tab has its own limit, 14.5 KB gzip, set in `TAB_BUDGETS` in `tests/launch/budget.test.ts` (measured 14,611 bytes on 17 December 2026, rounded up to the next 0.5 KB). No tab page may go above 20 KB; if Places is over its limit, tell whoever looks after the site rather than raising it.
 
+### Adding to the Land tab (/data-bank/land/)
+
+The rivers, mountains, protected area, river basin and climate type all come from one file, `data/land-features.csv`. Open it with Excel or Notepad and keep the file name (in Excel, save as "CSV UTF-8").
+
+- **A river:** one row with `kind` = `river`, the river's `name`, `value` = its length inside Quirino in km, `whole` = its whole length in km (leave `whole` empty if it is not known; the page then simply leaves that part out), a short `note` in your own words, and the `source` id. Numbers only, no commas or units.
+- **A mountain:** one row with `kind` = `peak`, the `name`, `value` = its height in metres (leave it empty if no height is known; the page then says the height is not mapped), a short `note`, and the `source` id.
+- **A protected area:** a row with `kind` = `protected_area` for the part inside Quirino (`value` in square kilometres), and a row with `kind` = `protected_area_whole` for the whole landscape.
+- **The climate type:** the row with `kind` = `climate_type`. Put the type in `name` (for example `Type III`) and the reason in `note`, in your own words.
+- **More than one source for a row:** put all the ids in the `source` cell, separated by `;` with no spaces, for example `scene-land-2026;wikipedia-quirino;peakvisor-quirino`. Every id must already exist in `data/sources.csv`; if one does not, `npm run check:data` stops and names it. Each source shows as its own mark next to the figure.
+- **"Not checked by this site":** a short notice on the page that says the figures in that block come from outside pages such as scene.ph or PeakVisor, and this site has not confirmed them against the original. It is page text, not a mark on each row. Each figure still shows its own source marks, so a reader can see where it came from. When you confirm a figure against its original source, add that source's id to the row's `source` cell and record it in `docs/checks/land-tab.md`; ask whoever looks after the site to reword the notice if a whole block has been confirmed. Write notes in your own words, never copy a source's sentences. OpenStreetMap figures keep the credit "© OpenStreetMap contributors, ODbL".
+- **Check:** run `npm run check:data`. It must say "Data OK". If it does not, read the message: it names the row and what is wrong. The record of how each figure was checked is in `docs/checks/land-tab.md`.
+- **Page weight:** the Land tab has its own limit, 13.5 KB gzip, set in `TAB_BUDGETS` in `tests/launch/budget.test.ts` (measured 13,375 bytes on 17 December 2026, rounded up to the next 0.5 KB). The Sources page has a limit of 10 KB and was near it (about 10,059 of 10,240 bytes) on that date. After adding rows run `npm run test:launch`. If the Land page or the Sources page goes over its limit, tell whoever looks after the site rather than raising the limit. No tab page may go above 20 KB.
+
 ## History and culture (data/history.csv)
 
 The History and culture page lists the events that made Quirino a province, and a few celebrations. They come from one file, `data/history.csv`, with one row per entry.
