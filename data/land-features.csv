@@ -13,6 +13,6 @@ peak,Mount Blanco,,,Height not mapped,scene-land-2026
 peak,Mount Difun,,,Height not mapped,scene-land-2026
 peak,Mount Dumapata,,,Height not mapped,scene-land-2026
 peak,Mount Katgipsipan,,,Height not mapped,scene-land-2026
-protected_area,Casecnan Protected Landscape,203.45,,"About 20,345 ha lies inside Quirino; the whole protected landscape is 86,247 ha (862.47 km2), set by Republic Act 11038",scene-land-2026
-river_basin,Cagayan River Basin,,,Covers 132 barangays of Quirino,scene-land-2026
-climate_type,Type III,,,"No clear rainy season and a short dry season of one to three months; covers about 95 of every 100 parts of the land; approximate, from the PAGASA climate map",scene-land-2026
+protected_area,Casecnan Protected Landscape,203.45,,"Part inside Quirino, 20,345 ha; scene.ph gives the whole landscape as 86,247 ha and names Republic Act 11038",scene-land-2026-other
+river_basin,Cagayan River Basin,,,"scene.ph says 132 barangays lie in it; that is also the province's whole barangay count, so the wording is unclear",scene-land-2026-other
+climate_type,Type III,,,"Rain falls through the year with only a short, mild dry spell of one to three months; approximate, from the PAGASA climate map as scene.ph reads it",scene-land-2026-other

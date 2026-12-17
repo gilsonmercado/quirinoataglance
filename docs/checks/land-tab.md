@@ -7,10 +7,12 @@ Checked on 17 December 2026. Results: `match`, `differs`, `not reachable`.
 ## How the sources were read
 
 - **scene.ph** `https://scene.ph/atlas/quirino`, one page, no crawling. Stored as source `scene-land-2026`. Its river and peak lists are OpenStreetMap features (ODbL, © OpenStreetMap contributors). Overpass (overpass-api.de) has banned this network, so the OpenStreetMap data was not read directly.
-- **Republic Act 11038 (Official Gazette page)**: not reachable (HTTP 403 on 17 December 2026). DENR-BMB protected area list: not tried beyond this; no page was read.
+- **Republic Act 11038 (Official Gazette page)**: not reachable (HTTP 403 on 17 December 2026). 
 - **PAGASA climate page** `https://www.pagasa.dost.gov.ph/information/climate-philippines`: reached, but it names no climate type for Quirino and does not describe Type III. It only gives the rainy (June to November) and dry (December to May) seasons nationally. Not enough to confirm the type.
 - **DENR River Basin Control Office** `rbco.denr.gov.ph`: not reachable (host not found).
-- NWRB: not tried.
+- **DENR-BMB Casecnan page** `https://bmb.gov.ph/casecnan-protected-landscape/`: not reachable (HTTP 403, 17 December 2026).
+- **NWRB** `https://nwrb.gov.ph/`: not reachable (HTTP 403, 17 December 2026). Nothing about the Cagayan River Basin was read.
+- Sources: `scene-land-2026` covers rivers, peaks and river_count (OpenStreetMap data, ODbL). `scene-land-2026-other` covers the protected landscape, basin and climate type (scene.ph's reading of government sources; no ODbL claim).
 
 ## To decide
 
@@ -37,9 +39,9 @@ Checked on 17 December 2026. Results: `match`, `differs`, `not reachable`.
 | Mount Dialanese | 1,808 m | 1,808 m | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
 | Mount Otundo | 1,455 m | 1,455 m | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
 | Mount Blanco, Mount Difun, Mount Dumapata, Mount Katgipsipan | no height | height not mapped | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
-| Casecnan Protected Landscape, inside Quirino | 203.45 km² (20,345 ha) | about 20,345 ha | scene.ph | not reachable (law page 403); scene.ph's |
-| Casecnan Protected Landscape, whole | 862.47 km² (86,247 ha), in the note | 86,247 ha, RA 11038 | scene.ph | not reachable (law page 403); scene.ph's |
-| River basin | Cagayan River Basin, 132 barangays | same | scene.ph | not reachable (RBCO host not found); scene.ph's |
-| Climate type | Type III, about 95 of every 100 parts of the land | same, from the PAGASA climate map, approximate | scene.ph | not reachable (PAGASA page does not name it); scene.ph's |
+| Casecnan Protected Landscape, inside Quirino | 203.45 km² (20,345 ha) | 20,345 ha, about 7 of every 100 hectares | scene.ph (`scene-land-2026-other`) | not reachable (BMB 403); scene.ph's |
+| Casecnan Protected Landscape, whole | 862.47 km² (86,247 ha), in the note | 86,247 ha, Republic Act 11038 (re-read 17 Dec: confirmed) | scene.ph | not reachable (BMB 403); scene.ph's |
+| River basin | Cagayan River Basin; note says 132 barangays is unclear | 132 barangays "lie inside it" (also Quirino's whole barangay count) | scene.ph | not reachable (RBCO not found, NWRB 403); scene.ph's |
+| Climate type | Type III | Type III, covers "95 of every 100 parts" of the land (confirmed on re-read; not stored), from the PAGASA climate map, approximate | scene.ph | not reachable (PAGASA page does not name it); scene.ph's |
 
 Counts: 4 match (stored figures compared with scene.ph), 0 differ, all other items not reachable at the original.

@@ -64,3 +64,35 @@ describe("real data/land-features.csv", () => {
     expect(checkLandFeatures(rows, sources)).toEqual([]);
   });
 });
+
+describe("more featuresOf and loading cases", () => {
+  const peaks = [
+    row({ kind: "peak", name: "Low", value: 500, whole: null }),
+    row({ kind: "peak", name: "NoHeight", value: null, whole: null }),
+    row({ kind: "peak", name: "High", value: 1800, whole: null }),
+    row({ kind: "peak", name: "Mid", value: 1000, whole: null }),
+  ];
+  it("sorts peaks by height with unknown heights last", () => {
+    expect(featuresOf(peaks, "peak").map((r) => r.name)).toEqual(["High", "Mid", "Low", "NoHeight"]);
+  });
+  it("limits peaks to n", () => {
+    expect(featuresOf(peaks, "peak", 2).map((r) => r.name)).toEqual(["High", "Mid"]);
+  });
+  it("keeps file order for other kinds", () => {
+    const rows = [
+      row({ kind: "protected_area", name: "B", value: 1 }),
+      row({ kind: "protected_area", name: "A", value: 9 }),
+      row({ kind: "protected_area", name: "C", value: null }),
+    ];
+    expect(featuresOf(rows, "protected_area").map((r) => r.name)).toEqual(["B", "A", "C"]);
+  });
+  it("keeps file order for equal values", () => {
+    const rows = [row({ name: "First", value: 5 }), row({ name: "Second", value: 5 })];
+    expect(featuresOf(rows, "river").map((r) => r.name)).toEqual(["First", "Second"]);
+  });
+  it("reports text in value, loaded through a file", () => {
+    const f = join(mkdtempSync(join(tmpdir(), "land-")), "land-features.csv");
+    writeFileSync(f, "kind,name,value,whole,note,source\r\nriver,A River,abc,,,s\r\n");
+    expect(checkLandFeatures(loadLandFeatures(f), ids).join()).toMatch(/value must be a number/);
+  });
+});
