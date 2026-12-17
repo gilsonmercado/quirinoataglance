@@ -124,6 +124,27 @@ describe("Places tab, fixture build without the new data", () => {
     expect(doc.querySelector('[aria-labelledby="public-heading"]')!.querySelectorAll(".pending").length).toBeGreaterThan(0);
     expect(doc.querySelectorAll("[data-chart]")).toHaveLength(0);
   });
+  it("shows pending where the real build has rows, so the block depends on the data", () => {
+    const h3 = (d: Document) => [...d.querySelectorAll("h3")].find((x) => x.textContent === "Barangays with the most people, 2024")!;
+    const real = docOf("dist", "data-bank/places");
+    expect(h3(doc).parentElement!.querySelector(".pending")).not.toBeNull();
+    expect(h3(doc).parentElement!.querySelectorAll("li")).toHaveLength(0);
+    expect(h3(real).parentElement!.querySelector(".pending")).toBeNull();
+    expect(h3(real).parentElement!.querySelectorAll("li").length).toBeGreaterThan(0);
+    const towns = (d: Document) => d.querySelector('[aria-labelledby="towns-heading"]')!;
+    expect(towns(doc).querySelector(".pending")).not.toBeNull();
+    expect(towns(doc).querySelector("table")).toBeNull();
+    expect(towns(real).querySelector("table")).not.toBeNull();
+  });
+});
+
+describe("OpenStreetMap counts note, real build", () => {
+  it("does not list tags for the scene.ph fallback counts, and says they are unchecked", () => {
+    const text = squash(docOf("dist", "data-bank/places").querySelector('[aria-labelledby="public-heading"]')!.textContent);
+    expect(text).not.toMatch(/Tags counted|amenity=|office=|leisure=/);
+    expect(text).toContain("has not checked them");
+    expect(text).toContain("30 September 2026");
+  });
 });
 
 describe("old Public places address", () => {

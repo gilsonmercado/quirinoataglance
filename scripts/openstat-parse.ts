@@ -165,11 +165,21 @@ export const SHORT_NAMES: Record<string, string> = {
 };
 
 // Replace the importer's own source rows (adding short_name) and keep every other row as it is.
+// Our own rows replace the old ones where the first of them stood, so the file keeps its order (/sources/ lists
+// sources in file order). Rows that were not there before go at the end. Rows of other writers stay where they are.
 export function mergeSources(existing: Row[], fresh: Row[], own: Set<string>): Row[] {
-  return [
-    ...existing.filter((s) => !own.has(s.id)),
-    ...fresh.map((s) => ({ ...s, short_name: SHORT_NAMES[s.id] ?? s.short_name ?? "" })),
-  ];
+  const next = new Map(fresh.map((s) => [s.id, { ...s, short_name: SHORT_NAMES[s.id] ?? s.short_name ?? "" }]));
+  const out: Row[] = [];
+  const placed = new Set<string>();
+  for (const s of existing) {
+    if (!own.has(s.id)) out.push(s);
+    else if (next.has(s.id) && !placed.has(s.id)) {
+      out.push(next.get(s.id)!);
+      placed.add(s.id);
+    }
+  }
+  for (const [id, s] of next) if (!placed.has(id)) out.push(s);
+  return out;
 }
 
 const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);

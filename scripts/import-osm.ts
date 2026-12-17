@@ -3,8 +3,8 @@
 // Polite: one query at a time, a User-Agent naming the site, a timeout, no retries.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
-import { OSM_KINDS, OSM_NAMED_KINDS, overpassQuery, countElements, overpassProblem } from "../src/lib/osm";
-import { mergeRows, toCsv, writeLastChecked, type Row } from "./openstat-parse";
+import { OSM_KINDS, OSM_NAMED_KINDS, OSM_OWN_URL, overpassQuery, countElements, overpassProblem } from "../src/lib/osm";
+import { mergeRows, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
 import { todayIso } from "../src/lib/data";
 
 const ENDPOINT = "https://overpass-api.de/api/interpreter";
@@ -40,8 +40,8 @@ async function main() {
   }
   const own = new Set(readCsv("sources.csv").filter((s) => s.id.startsWith("osm-")).map((s) => s.id).concat(id));
   writeFileSync("data/observations.csv", crlf(toCsv(["place", "indicator", "year", "value", "source", "licence"], mergeRows(readCsv("observations.csv"), obs, own))));
-  const src = { id, name: `OpenStreetMap, read through the Overpass API on ${date} within the Quirino province boundary (relation ${rel}); counts what is mapped on that date`, url: "https://www.openstreetmap.org/copyright", licence: LICENCE, short_name: "OpenStreetMap contributors" };
-  writeFileSync("data/sources.csv", crlf(toCsv(["id", "name", "url", "licence", "short_name"], [...readCsv("sources.csv").filter((s) => !own.has(s.id)), src])));
+  const src = { id, name: `OpenStreetMap, read through the Overpass API on ${date} within the Quirino province boundary (relation ${rel}); counts what is mapped on that date`, url: OSM_OWN_URL, licence: LICENCE, short_name: "OpenStreetMap contributors" };
+  writeFileSync("data/sources.csv", crlf(toCsv(["id", "name", "url", "licence", "short_name"], mergeSources(readCsv("sources.csv"), [src], own))));
   writeFileSync("data/osm-names.csv", crlf(toCsv(["kind", "name", "source"], names)));
   writeLastChecked("data", date);
 }

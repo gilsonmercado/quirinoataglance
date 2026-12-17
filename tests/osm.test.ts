@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
-import { OSM_KINDS, overpassQuery, countElements, overpassProblem, loadOsmNames, checkOsmNames } from "../src/lib/osm";
+import { OSM_KINDS, overpassQuery, countElements, overpassProblem, loadOsmNames, checkOsmNames, isOwnOsmRead, osmCountsNote, OSM_OWN_URL } from "../src/lib/osm";
 
 describe("OSM kinds", () => {
   it("lists exactly the 8 infrastructure osm_ indicators", () => {
@@ -77,5 +77,25 @@ describe("overpassProblem", () => {
     expect(overpassProblem({ osm3s: {} })).not.toBeNull();
     expect(overpassProblem(null)).not.toBeNull();
     expect(overpassProblem("x")).not.toBeNull();
+  });
+});
+
+describe("own read or scene.ph fallback", () => {
+  const label = (i: string) => i.replace("osm_", "");
+  it("tells our own Overpass source from the fallback by its url", () => {
+    expect(isOwnOsmRead({ url: OSM_OWN_URL })).toBe(true);
+    expect(isOwnOsmRead({ url: "https://scene.ph/atlas/quirino" })).toBe(false);
+    expect(isOwnOsmRead(undefined)).toBe(false);
+  });
+  it("our own read lists the tags, the fallback does not", () => {
+    const own = osmCountsNote(true, OSM_KINDS.slice(0, 2), label);
+    expect(own).toContain("Tags counted:");
+    expect(own).toContain("amenity=townhall");
+    const fb = osmCountsNote(false, OSM_KINDS, label);
+    expect(fb).not.toMatch(/Tags counted|amenity=|leisure=/);
+    expect(fb).toContain("has not checked them");
+  });
+  it("the importer writes a source row that counts as our own", () => {
+    expect(readFileSync("scripts/import-osm.ts", "utf8")).toContain("url: OSM_OWN_URL");
   });
 });

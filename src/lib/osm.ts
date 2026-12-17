@@ -69,3 +69,18 @@ export function overpassProblem(json: unknown): string | null {
   if (!Array.isArray(j.elements)) return "the answer has no elements list";
   return null;
 }
+
+// The source row written by our own Overpass import points here. The fallback row (counts taken from scene.ph while
+// Overpass refused this network) points at scene.ph instead, so the url, not the id, tells the two apart: both ids
+// look like osm-<date>. A row we cannot find counts as not ours.
+export const OSM_OWN_URL = "https://www.openstreetmap.org/copyright";
+export function isOwnOsmRead(source: { url?: string } | undefined | null): boolean {
+  return source?.url === OSM_OWN_URL;
+}
+
+// The sentence after the "what is mapped" caveat. The tag list is ours, so it is shown only for counts from our own
+// read; counts taken from scene.ph were made with tags we do not know, and the list would claim too much.
+export function osmCountsNote(own: boolean, kinds: OsmKind[], label: (indicator: string) => string): string {
+  if (own) return `Tags counted: ${kinds.map((k) => `${label(k.indicator)} (${k.tags.join(", ")})`).join("; ")}.`;
+  return "The counts are scene.ph's tally of the features on OpenStreetMap on that date. This site has not checked them against OpenStreetMap itself, and does not know which tags were counted.";
+}

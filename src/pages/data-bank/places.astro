@@ -12,9 +12,9 @@ import RefMark from "../../components/RefMark.astro";
 import RefList from "../../components/RefList.astro";
 import BarList from "../../components/charts/BarList.astro";
 import TownMap from "../../components/charts/TownMap.astro";
-import { defaultDir, formatYears, latest, loadData, provinceOf } from "../../lib/data";
+import { defaultDir, formatLongDate, formatYears, latest, loadData, provinceOf } from "../../lib/data";
 import { barangayRanks, countIn, townRows } from "../../lib/places";
-import { OSM_KINDS, loadOsmNames } from "../../lib/osm";
+import { OSM_KINDS, isOwnOsmRead, loadOsmNames, osmCountsNote } from "../../lib/osm";
 import { categoryInfo } from "../../config/categories";
 import { ON_HOLD_INDICATORS } from "../../config/shown";
 import { createRefs } from "../../lib/refs";
@@ -81,7 +81,10 @@ const osmLabel = (id: string) => data.indicators.find((i) => i.id === id)?.label
 const osmPoints = shownKinds.map((k) => latest(data, province.id, k.indicator));
 const osmMarks = shownKinds.map((_, i) => (osmPoints[i] ? cite([osmPoints[i]]) : []));
 const osmDate = osmPoints.find((p) => p)?.source.match(/(\d{4}-\d{2}-\d{2})$/)?.[1];
-const readOn = osmDate ? new Date(`${osmDate}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+const readOn = osmDate ? formatLongDate(osmDate) : null;
+// Our own Overpass read, or the scene.ph fallback? Decided from the source row of the counts (see isOwnOsmRead).
+const ownRead = osmPoints.some((p) => p && isOwnOsmRead(data.sources.find((s) => s.id === p.source)));
+const osmNote = osmCountsNote(ownRead, shownKinds, osmLabel);
 const names = loadOsmNames(defaultDir());
 const nameLists = [
   { kind: "osm_stations_terminals", title: "Stations and terminals" },
@@ -188,7 +191,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {shownKinds.map((k, i) => <KeyFigure label={osmLabel(k.indicator)} place={province.id} indicator={k.indicator} data={data} refs={osmMarks[i]} />)}
     </div>
     <p>
-      These counts are the places people have drawn on OpenStreetMap, a map that anyone can edit{readOn && `, as it stood on ${readOn}`}. They show what is mapped, so some places may be missing or counted twice. Tags counted: {shownKinds.map((k) => `${osmLabel(k.indicator)} (${k.tags.join(", ")})`).join("; ")}. © OpenStreetMap contributors, ODbL.
+      These counts are the places people have drawn on OpenStreetMap, a map that anyone can edit{readOn && `, as it stood on ${readOn}`}. They show what is mapped, so some places may be missing or counted twice. {osmNote} © OpenStreetMap contributors, ODbL.
     </p>
     {
       nameLists.map((l) => (

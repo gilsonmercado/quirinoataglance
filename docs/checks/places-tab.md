@@ -1,6 +1,6 @@
 # Places tab: checks of the new numbers
 
-Checked on 15 December 2026. Every number below was read by us in the original publication, never taken from scene.ph. scene.ph's values come only from the design notes and are used only to compare.
+Checked on 15 December 2026. Every number below, except those in the OpenStreetMap section, was read by us in the original publication, never taken from scene.ph. The OpenStreetMap counts are scene.ph's, not checked by us. scene.ph's values come only from the design notes and are used only to compare.
 
 Results: `match`, `differs`, `not reachable`, `no scene figure`.
 

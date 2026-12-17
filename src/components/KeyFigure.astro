@@ -18,8 +18,9 @@ const parts = point ? formatParts(point.value, indicator, data) : null;
 // A percent sign stays with the number. Other units show small, unless the label already says it.
 const percent = parts?.unit === "%";
 const shownUnit = parts && parts.unit && !percent && !labelSaysUnit(label, parts.unit) ? parts.unit : "";
-// One person, not "1 persons".
-const unit = shownUnit === "persons" && parts?.number === "1" ? "person" : shownUnit;
+// One person, one place, not "1 persons", "1 places".
+const SINGULAR: Record<string, string> = { persons: "person", places: "place", households: "household", barangays: "barangay", municipalities: "municipality", provinces: "province", rivers: "river", voters: "voter", days: "day" };
+const unit = parts?.number === "1" ? (SINGULAR[shownUnit] ?? shownUnit) : shownUnit;
 ---
 
 <div class="key-figure">

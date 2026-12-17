@@ -194,6 +194,18 @@ describe("short source names", () => {
     expect(out.filter((r) => r.id === "psa-openstat-popcen-2024")).toHaveLength(1);
     expect(out.find((r) => r.id === "psa-openstat-popcen-2024")!.short_name).toBe("PSA OpenSTAT, 2024 census");
   });
+  it("keeps the existing order: own rows are replaced in place, new ones go last", () => {
+    const row = (id: string, name = id) => ({ id, name, url: "https://x.org/", licence: "L", short_name: "s" });
+    const mine = new Set(["a", "c", "new"]);
+    const out = mergeSources([row("a"), row("b"), row("c"), row("d")], [row("c", "C2"), row("a", "A2"), row("new")], mine);
+    expect(out.map((r) => r.id)).toEqual(["a", "b", "c", "d", "new"]);
+    expect(out.find((r) => r.id === "a")!.name).toBe("A2");
+    expect(out.find((r) => r.id === "c")!.name).toBe("C2");
+  });
+  it("drops an old own row that the new read no longer has", () => {
+    const row = (id: string) => ({ id, name: id, url: "https://x.org/", licence: "L", short_name: "s" });
+    expect(mergeSources([row("x"), row("old"), row("y")], [row("new")], new Set(["old", "new"])).map((r) => r.id)).toEqual(["x", "y", "new"]);
+  });
   it("is idempotent", () => {
     const once = mergeSources([], fresh, own);
     expect(mergeSources(once, fresh, own)).toEqual(once);
