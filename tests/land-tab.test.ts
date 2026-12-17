@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { loadData } from "../src/lib/data";
-import { centrePoint, townHeights } from "../src/lib/land";
+import { centrePoint, loadLandFeatures, townHeights } from "../src/lib/land";
 import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { TABS } from "../src/config/tabs";
@@ -200,5 +200,23 @@ describe("links to the Land tab", () => {
     const group = nav.find((n) => n.label === "Data" && "items" in n) as { items: { label: string; href: string }[] };
     expect(group.items.find((i) => i.label === "Land and climate")?.href).toBe("/data-bank/land/");
     expect(docOf("dist", "data-bank").querySelector('main ul.entries a[href="/data-bank/land/"]')?.textContent).toBe("Land and climate");
+  });
+});
+
+describe("Sources page counts the land feature rows", () => {
+  it("a source used only by land-features.csv does not read 'Not used for figures.'", () => {
+    const doc = docOf("dist", "sources");
+    const entry = (id: string) => squash(doc.getElementById(id)!.textContent);
+    const rows = loadLandFeatures("data/land-features.csv").filter((r) => r.value !== null || r.whole !== null || r.kind === "river_basin" || r.kind === "climate_type");
+    const landOnly = ["ra-11038-lawphil", "protected-planet-casecnan", "bswm-quirino-arabica", "wikipedia-quirino", "peakvisor-quirino", "wikipedia-cagayan-river", "scene-land-2026-other"];
+    for (const id of landOnly) {
+      const n = rows.filter((r) => r.sources.includes(id)).length;
+      expect(n, id).toBeGreaterThan(0);
+      expect(entry(id), id).not.toContain("Not used for figures");
+      expect(entry(id), id).toContain(`Supplies ${n} ${n === 1 ? "figure" : "figures"}`);
+    }
+    // scene-land-2026 also supplies one observation, the river count.
+    const sceneRows = rows.filter((r) => r.sources.includes("scene-land-2026")).length;
+    expect(entry("scene-land-2026")).toContain(`Supplies ${sceneRows + 1} figures`);
   });
 });

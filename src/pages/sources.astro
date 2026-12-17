@@ -8,6 +8,8 @@ import { loadHistoryOrEmpty } from "../lib/history";
 import { loadStoriesOrEmpty } from "../lib/stories";
 import { loadAgeSex, loadVoters } from "../lib/people";
 import { loadOsmNames } from "../lib/osm";
+import { loadLandFeatures } from "../lib/land";
+import { join } from "node:path";
 
 const ds = loadData();
 const stories = loadStoriesOrEmpty(defaultDir());
@@ -15,13 +17,18 @@ const historyIds = new Set([...loadHistoryOrEmpty(defaultDir()).map((h) => h.sou
 // Rows of age-sex.csv and voters.csv are figures too (one row per age band), shown on the People tab.
 // Rows of osm-names.csv (station and park names) are figures too, shown on the Places tab.
 const bandRows = [...loadAgeSex(defaultDir()), ...loadVoters(defaultDir()), ...loadOsmNames(defaultDir())];
+// Rows of land-features.csv are figures too, shown on the Land tab: a row counts once for each source in its source cell.
+// A peak with no height is not a figure. Like osm-names.csv, the file has no year column, so the page shows no years for it.
+const landRows = loadLandFeatures(join(defaultDir(), "land-features.csv"))
+  .filter((r) => r.value !== null || r.whole !== null || r.kind === "river_basin" || r.kind === "climate_type")
+  .flatMap((r) => r.sources.map((source) => ({ source })));
 const storyImageIds = new Set(stories.map((s) => s.image));
 // A source used only by history.csv or stories.csv (no observations) is listed on the History or Featured places page instead; a featured place photo is credited next to it there, and a town photo next to it on its town page.
 const sources = ds.sources
   .filter((s) => !historyIds.has(s.id) || ds.observations.some((o) => o.source === s.id))
   .map((s) => ({
     ...s,
-    figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length + bandRows.filter((r) => r.source === s.id).length,
+    figures: ds.observations.filter((o) => o.source === s.id && o.value !== null).length + bandRows.filter((r) => r.source === s.id).length + landRows.filter((r) => r.source === s.id).length,
   }));
 
 const photoCredits = ds.images.filter((i) => !storyImageIds.has(i.id) && !i.id.startsWith("town-"));
