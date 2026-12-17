@@ -19,29 +19,37 @@ Checked on 17 December 2026. Results: `match`, `differs`, `not reachable`.
 1. scene.ph says 15 rivers but lists 8. The page can only list 8; the count 15 is stored as `river_count` (2026).
 2. Mount Dialanese is 1,808 m on the map, higher than the model's highest point (1,767 m). Different measures (mapped summit against a 30 m elevation model); the page needs one plain line saying so.
 
-## Figures
+## Figures (raw-text check)
 
-| Item | Our value | scene.ph | Source and where | Result |
+On 17 December 2026 the scene.ph page was downloaded once with curl (HTTP 200, 831,045 bytes) and every figure below was searched in its raw text (tags stripped). "scene.ph text" quotes the number only. Land area and the three heights are stored from original sources and compared here.
+
+| Item | Our value | scene.ph text matched | Source id | Result |
 |---|---|---|---|---|
-| Land area | 3,139.48 km² | 3,139.48 km² | PSA OpenSTAT (LMB 2019 masterlist), stored; scene.ph Land section | match |
-| Lowest height | 78 m | 78 m | Copernicus DEM, stored; scene.ph | match |
-| Average height | 561 m | 561 m | same | match |
-| Highest height | 1,767 m | 1,767 m | same | match |
-| Number of rivers | 15 | 15 | scene.ph | not reachable (original); value is scene.ph's |
-| Cagayan River | 102.3 km inside, 521.5 km whole | same | scene.ph | not reachable (original); scene.ph's |
-| Dumatata River | 47.6 km inside | same, no whole length | scene.ph | not reachable (original); scene.ph's |
-| Addalam River | 39.9 of 84.6 km | same | scene.ph | not reachable (original); scene.ph's |
-| Manglad River | 31.0 of 42.7 km | same | scene.ph | not reachable (original); scene.ph's |
-| Ngilinan River | 29.7 of 38.8 km | same | scene.ph | not reachable (original); scene.ph's |
-| Dibuluan River | 27.6 of 65.4 km | same | scene.ph | not reachable (original); scene.ph's |
-| Lagoy River | 24.3 of 39.5 km | same | scene.ph | not reachable (original); scene.ph's |
-| Tungcab River | 21.5 km inside | same, no whole length | scene.ph | not reachable (original); scene.ph's |
-| Mount Dialanese | 1,808 m | 1,808 m | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
-| Mount Otundo | 1,455 m | 1,455 m | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
-| Mount Blanco, Mount Difun, Mount Dumapata, Mount Katgipsipan | no height | height not mapped | scene.ph (OpenStreetMap) | not reachable (original); scene.ph's |
-| Casecnan Protected Landscape, inside Quirino | 203.45 km² (20,345 ha) | 20,345 ha, about 7 of every 100 hectares | scene.ph (`scene-land-2026-other`) | not reachable (BMB 403); scene.ph's |
-| Casecnan Protected Landscape, whole | 862.47 km² (86,247 ha), in the note | 86,247 ha, Republic Act 11038 (re-read 17 Dec: confirmed) | scene.ph | not reachable (BMB 403); scene.ph's |
-| River basin | Cagayan River Basin; note says 132 barangays is unclear | 132 barangays "lie inside it" (also Quirino's whole barangay count) | scene.ph | not reachable (RBCO not found, NWRB 403); scene.ph's |
-| Climate type | Type III | Type III, covers "95 of every 100 parts" of the land (confirmed on re-read; not stored), from the PAGASA climate map, approximate | scene.ph | not reachable (PAGASA page does not name it); scene.ph's |
+| Land area | 3,139.48 km² | "3,139.48 km²" | psa-openstat-land-area (stored) | match |
+| Lowest, average, highest height | 78, 561, 1,767 m | "78 m", "561 m", "1,767 m" | copernicus-dem-30m (stored) | match |
+| Number of rivers | 15 | "15 in all" | scene-land-2026 | match |
+| Cagayan River | 102.3 km inside, 521.5 whole | "102.3 of 521.5 km" | scene-land-2026 | match |
+| Dumatata River | 47.6 inside, no whole | "47.6 km" | scene-land-2026 | match |
+| Addalam River | 39.9 of 84.6 | "39.9 of 84.6 km" | scene-land-2026 | match |
+| Manglad River | 31.0 of 42.7 | "31.0 of 42.7 km" | scene-land-2026 | match |
+| Ngilinan River | 29.7 of 38.8 | "29.7 of 38.8 km" | scene-land-2026 | match |
+| Dibuluan River | 27.6 of 65.4 | "27.6 of 65.4 km" | scene-land-2026 | match |
+| Lagoy River | 24.3 of 39.5 | "24.3 of 39.5 km" | scene-land-2026 | match |
+| Tungcab River | 21.5 inside, no whole | "21.5 km" | scene-land-2026 | match |
+| Mount Dialanese | 1,808 m | "1,808 m" | scene-land-2026 | match |
+| Mount Otundo | 1,455 m | "1,455 m" | scene-land-2026 | match |
+| Blanco, Difun, Dumapata, Katgipsipan | no height | "height not mapped" (each) | scene-land-2026 | match |
+| Casecnan, whole | 86,247 ha (note) | "86,247 ha" with Republic Act No. 11038 | scene-land-2026-other | match |
+| Casecnan, inside Quirino | 203.45 km² (20,345 ha) | "20,345 ha", "7 of every 100 hectares" | scene-land-2026-other | match |
+| Cagayan River Basin | named; note on 132 | "132 of its barangays lie inside it" | scene-land-2026-other | match (wording unclear, flagged in note) |
+| Climate type | Type III | "Type III", "95 of every 100 parts" (95 not stored) | scene-land-2026-other | match |
 
-Counts: 4 match (stored figures compared with scene.ph), 0 differ, all other items not reachable at the original.
+All of these are scene.ph's, not checked against the original (see How the sources were read).
+
+## Validation
+
+- Each river's inside length is at most its whole length: passes for all 6 rivers with both (checked by `checkLandFeatures` in `npm run check:data`).
+- Peak heights against the highest town height stored (Maddela 1,767 m, the province's highest): Mount Dialanese 1,808 m is 41 m above it, under the 100 m flag; Otundo 1,455 m is below. No peak flagged. They differ because a mapped summit and a 30 m elevation model are different measures.
+- Peaks in Quirino: scene.ph lists them under Quirino's "Peaks" but gives no town for any, so no town is kept in a note.
+- Notes: every note is our own wording. A comparison with the raw scene.ph text found no run of 5 or more consecutive words in common (after one note was reworded).
+- Credits: rivers, peaks and river_count point to scene-land-2026 (ODbL, OpenStreetMap contributors via scene.ph); Casecnan, basin and climate point to scene-land-2026-other (scene.ph's reading of named government sources; no ODbL claim).
