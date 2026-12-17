@@ -195,9 +195,9 @@ describe("page banners and footer credits (every built page)", () => {
   const isForward = (d: Document) => d.querySelector('meta[http-equiv="refresh"]') !== null;
   const pages = all.filter(([, d]) => !isForward(d));
 
-  it("finds all the built pages, and only the three old addresses forward", () => {
+  it("finds all the built pages, and only the four old addresses forward", () => {
     expect(files.length).toBeGreaterThanOrEqual(22);
-    expect(all.filter(([, d]) => isForward(d)).map(([f]) => f).sort()).toEqual(["data-bank/infrastructure/index.html", "data-bank/other/index.html", "data-bank/social/index.html"]);
+    expect(all.filter(([, d]) => isForward(d)).map(([f]) => f).sort()).toEqual(["data-bank/environmental/index.html", "data-bank/infrastructure/index.html", "data-bank/other/index.html", "data-bank/social/index.html"]);
   });
 
   it("each page has exactly one h1, inside .page-banner in main; the homepage has its own heading instead", () => {

@@ -93,7 +93,7 @@ export const RAIN_MONTHS: string[] = Array.from({ length: 12 }, (_, i) => `rainf
 export const TEMP_MONTHS: string[] = Array.from({ length: 12 }, (_, i) => `temperature_m${String(i + 1).padStart(2, "0")}_c`);
 export const CLIMATE_INDICATORS: string[] = [...RAIN_MONTHS, ...TEMP_MONTHS, "rainfall_annual_mm", "temperature_mean_c"];
 
-// What the Land and climate page (/data-bank/environmental) shows, always for the province, plus the months above.
+// What the Land tab (/data-bank/land/) shows, always for the province, plus the months above.
 // Elevation is also in the town table and on every town page. Rainy days and rivers have no source yet: the page says "Data pending".
 export const LAND = {
   area: "land_area_km2",

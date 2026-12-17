@@ -1,0 +1,361 @@
+---
+// The Land tab: area, heights, rivers, mountains, protected areas, weather and climate type. Sources are numbered marks
+// linking to the list at the bottom, in order of first use. A block without data shows "Data pending". The charts are
+// drawn at build time; the page has no chart library. Rivers, mountains, the protected area, the river basin and the
+// climate type come from scene.ph and are marked as not checked by this site.
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import TabBar from "../../components/TabBar.astro";
+import DataTable from "../../components/DataTable.astro";
+import KeyFigure from "../../components/KeyFigure.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import RefMark from "../../components/RefMark.astro";
+import RefList from "../../components/RefList.astro";
+import HazardsBox from "../../components/HazardsBox.astro";
+import BarList from "../../components/charts/BarList.astro";
+import { join } from "node:path";
+import { defaultDir, formatLongDate, formatYears, latest, loadData, provinceOf } from "../../lib/data";
+import { centrePoint, featuresOf, loadLandFeatures, townHeights } from "../../lib/land";
+import { categoryInfo } from "../../config/categories";
+import { LAND, RAIN_MONTHS, TEMP_MONTHS } from "../../config/shown";
+import { createRefs } from "../../lib/refs";
+
+const data = loadData();
+const province = provinceOf(data).id;
+const features = loadLandFeatures(join(defaultDir(), "land-features.csv"));
+const num = (n: number) => n.toLocaleString("en-US");
+const dec = (n: number, d: number) => n.toLocaleString("en-US", { maximumFractionDigits: d });
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// scene.ph was read on 17 December 2026.
+const READ_ON = formatLongDate("2026-12-17");
+const READ_YEAR = 2026;
+
+const refs = createRefs(data.sources);
+const years = new Map<string, Set<number>>();
+const known = new Set(data.sources.map((s) => s.id));
+const cite = (points: ({ source: string; year: number } | null | undefined)[]) => {
+  const ok = points.filter((p): p is { source: string; year: number } => !!p && known.has(p.source));
+  for (const p of ok) years.set(p.source, (years.get(p.source) ?? new Set()).add(p.year));
+  return refs.mark([...new Set(ok.map((p) => p.source))]).sort((a, b) => a - b);
+};
+const pt = (indicator: string, place = province) => latest(data, place, indicator);
+const featRefs = (rows: { source: string }[]) => cite(rows.map((r) => ({ source: r.source, year: READ_YEAR })));
+
+// 1. Key figures.
+const area = pt(LAND.area);
+const low = pt(LAND.elevationLowest);
+const avg = pt(LAND.elevationAverage);
+const high = pt(LAND.elevationHighest);
+const areaRefs = cite([area]);
+const lowRefs = cite([low]);
+const avgRefs = cite([avg]);
+const highRefs = cite([high]);
+// Inland and the centre point are this site's reading of the town outlines (geoBoundaries), shown only when that source is listed.
+const outlineSource = "geoboundaries-phl-adm3";
+const outlineRefs = cite([{ source: outlineSource, year: 2020 }]);
+const centre = outlineRefs.length > 0 ? centrePoint() : null;
+const lede =
+  (area ? `Land area ${num(area.value)} km².` : "") +
+  (low && high ? ` The land rises from ${num(low.value)} m to ${num(high.value)} m above sea level.` : "");
+
+// 2. Heights by town.
+const towns = townHeights(data);
+const townsWithHeights = towns.filter((t) => t.lowest !== null || t.average !== null || t.highest !== null);
+const heightRefs = cite(towns.flatMap((t) => ["elevation_lowest_m", "elevation_average_m", "elevation_highest_m"].map((i) => pt(i, t.id))));
+const cell = (n: number | null) => (n === null ? null : num(n));
+const heightRows = towns.map((t) => ({ town: t.name, href: `/towns/${t.id}`, lowest: cell(t.lowest), average: cell(t.average), highest: cell(t.highest) }));
+const heightBars = towns
+  .filter((t) => t.average !== null)
+  .sort((a, b) => b.average! - a.average!)
+  .map((t) => ({ label: t.name, value: t.average!, display: `${num(t.average!)} m`, href: `/towns/${t.id}` }));
+
+// 3. Rivers (OpenStreetMap, read by scene.ph).
+const rivers = featuresOf(features, "river", 10);
+const riverCount = pt("river_count");
+const riverRefs = rivers.length ? cite([...rivers.map((r) => ({ source: r.source, year: READ_YEAR })), riverCount]) : [];
+const riverBars = rivers.map((r) => ({ label: r.name, value: r.value ?? 0, display: r.value === null ? "length not given" : `${dec(r.value, 1)} km` }));
+const riverText = (r: (typeof rivers)[number]) =>
+  r.value === null ? `${r.name}: length not given.` : r.whole === null ? `${r.name}: ${dec(r.value, 1)} km inside Quirino.` : `${r.name}: ${dec(r.value, 1)} km inside Quirino, ${dec(r.whole, 1)} km in all.`;
+
+// 4. Mountains (OpenStreetMap, read by scene.ph).
+const peaks = featuresOf(features, "peak", 10);
+const peakRefs = peaks.length ? featRefs(peaks) : [];
+const peakBars = peaks.map((p) => ({ label: p.name, value: p.value ?? 0, display: p.value === null ? "height not mapped" : `${num(p.value)} m` }));
+const topPeak = peaks.find((p) => p.value !== null) ?? null;
+const mappedCount = peaks.filter((p) => p.value !== null).length;
+
+// 5. Protected areas and the river basin.
+const protectedAreas = featuresOf(features, "protected_area");
+const basins = featuresOf(features, "river_basin");
+const protectedRefs = protectedAreas.map((r) => featRefs([r]));
+const basinRefs = basins.map((r) => featRefs([r]));
+const barangayCount = pt("barangay_count");
+const hasLandOther = protectedAreas.length + basins.length > 0;
+
+// 6. Weather through the year: NASA POWER estimate.
+const rain = RAIN_MONTHS.map((id) => pt(id));
+const temp = TEMP_MONTHS.map((id) => pt(id));
+const rainYear = pt(LAND.rainfall);
+const tempYear = pt(LAND.temperature);
+const rainyDays = pt("rainy_days");
+const weatherRefs = cite([rainYear, tempYear, ...rain, ...temp]);
+const rainyRefs = cite([rainyDays]);
+const rainBars = rain.flatMap((p, i) => (p ? [{ label: MONTHS[i].slice(0, 3), value: p.value, display: `${num(p.value)} mm` }] : []));
+const tempBars = temp.flatMap((p, i) => (p ? [{ label: MONTHS[i].slice(0, 3), value: p.value, display: `${p.value.toFixed(1)} °C` }] : []));
+const monthRows = MONTHS.map((m, i) => ({ month: m, rain: rain[i] ? num(rain[i]!.value) : null, temp: temp[i] ? temp[i]!.value.toFixed(1) : null }));
+
+// 7. Climate type.
+const climate = featuresOf(features, "climate_type")[0] ?? null;
+const climateRefs = climate ? featRefs([climate]) : [];
+const TYPE_TEXT: Record<string, string> = {
+  "Type III": "Rain falls through the year, with no very pronounced wet season and only a short dry spell of one to three months.",
+};
+
+const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
+const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are not checked by this site.`;
+---
+
+<Base title="Land" description="Quirino's land area, how high the land rises town by town, its rivers and mountains, protected areas, monthly rain and temperature estimates, and its climate type.">
+  <PageBanner title="Land" lede={lede || categoryInfo.environmental.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
+  <TabBar current="land" />
+
+  <section aria-labelledby="figures-heading">
+    <h2 id="figures-heading">Key figures</h2>
+    <div class="figures">
+      <KeyFigure label="Land area" place={province} indicator={LAND.area} data={data} refs={areaRefs} />
+      <KeyFigure label="Lowest point" place={province} indicator={LAND.elevationLowest} data={data} refs={lowRefs} />
+      <KeyFigure label="Average height" place={province} indicator={LAND.elevationAverage} data={data} refs={avgRefs} />
+      <KeyFigure label="Highest point" place={province} indicator={LAND.elevationHighest} data={data} refs={highRefs} />
+      {
+        outlineRefs.length > 0 ? (
+          <div class="fact">
+            <p class="label">Coast</p>
+            <p class="value">Inland</p>
+            <p class="year">No coastline <RefMark n={outlineRefs} /></p>
+          </div>
+        ) : (
+          <div class="fact"><p class="label">Coast</p><PendingNotice /></div>
+        )
+      }
+      {
+        centre ? (
+          <div class="fact">
+            <p class="label">Centre point</p>
+            <p class="value"><span>{centre.lat.toFixed(5)}° N</span> <span>{centre.lon.toFixed(5)}° E</span></p>
+            <p class="year">Latitude and longitude <RefMark n={outlineRefs} /></p>
+          </div>
+        ) : (
+          <div class="fact"><p class="label">Centre point</p><PendingNotice /></div>
+        )
+      }
+    </div>
+    {
+      outlineRefs.length > 0 && (
+        <p>
+          That the province is inland, and where its centre is, are this site's own reading of the town outlines, not a measured or published figure. The centre is the middle of the six outlines, weighted by their area.
+        </p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="heights-heading">
+    <h2 id="heights-heading">Heights by town</h2>
+    {
+      townsWithHeights.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <DataTable
+            caption="Height above sea level by town, in metres"
+            columns={[
+              { key: "town", label: "Town", hrefKey: "href" },
+              { key: "lowest", label: "Lowest (m)", numeric: true },
+              { key: "average", label: "Average (m)", numeric: true },
+              { key: "highest", label: "Highest (m)", numeric: true },
+            ]}
+            rows={heightRows}
+          />
+          {heightBars.length > 0 && <BarList items={heightBars} label="Towns by average height above sea level" />}
+          <p>
+            Heights are worked out from the satellite elevation model with this site's simplified town outlines. Near a boundary they can differ a little from the government's own maps. The bars show each town's average height.
+            {heightRefs.length > 0 && <RefMark n={heightRefs} />}
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="rivers-heading">
+    <h2 id="rivers-heading">Rivers</h2>
+    {
+      rivers.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            {riverCount ? `Of the ${num(riverCount.value)} rivers scene.ph counts, these ${rivers.length} are listed.` : `These ${rivers.length} rivers are listed.`} The bars show how long each is inside Quirino.
+            <RefMark n={riverRefs} />
+          </p>
+          <BarList items={riverBars} label="Rivers by length inside Quirino, in kilometres" />
+          <ul>{rivers.map((r) => <li>{riverText(r)}</li>)}</ul>
+          <p>{sceneNote} Rivers are as mapped on OpenStreetMap, so a river may be missing or split. © OpenStreetMap contributors, ODbL.</p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="mountains-heading">
+    <h2 id="mountains-heading">Mountains</h2>
+    {
+      peaks.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            scene.ph lists {peaks.length} named {peaks.length === 1 ? "peak" : "peaks"} in Quirino; {mappedCount === 0 ? "none has" : `${mappedCount} ${mappedCount === 1 ? "has" : "have"}`} a mapped height.
+            <RefMark n={peakRefs} />
+          </p>
+          <BarList items={peakBars} label="Named peaks by mapped height, in metres" ranked={false} />
+          {
+            topPeak && high && (
+              <p>
+                {topPeak.name} is mapped at {num(topPeak.value!)} m, while the highest point of the satellite elevation model above is {num(high.value)} m. A mapped summit height and a 30 metre satellite model are different measures, so they need not agree.
+              </p>
+            )
+          }
+          <p>{sceneNote} Peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="protected-heading">
+    <h2 id="protected-heading">Protected areas and river basin</h2>
+    {
+      !hasLandOther ? (
+        <PendingNotice />
+      ) : (
+        <>
+          {
+            protectedAreas.map((r, i) => (
+              <p>
+                {r.value === null ? `Part of the ${r.name} lies in Quirino.` : `About ${dec(r.value, 2)} km² of the ${r.name} lies in Quirino.`}
+                {protectedRefs[i].length > 0 && <RefMark n={protectedRefs[i]} />}
+              </p>
+            ))
+          }
+          {
+            basins.map((r, i) => (
+              <p>
+                {barangayCount ? `scene.ph places all ${num(barangayCount.value)} of Quirino's barangays in the ${r.name}.` : `scene.ph places Quirino's barangays in the ${r.name}.`}
+                {basinRefs[i].length > 0 && <RefMark n={basinRefs[i]} />}
+              </p>
+            ))
+          }
+          <p>These figures come from scene.ph, read on {READ_ON}, and are not checked by this site.</p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="weather-heading">
+    <h2 id="weather-heading">Weather through the year</h2>
+    {
+      rainBars.length === 0 && tempBars.length === 0 && !rainYear && !tempYear ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            These are estimates, not weather-station readings. They come from NASA POWER, a satellite and weather-model estimate for one point inside the province, for the years 2001 to 2025. They show the usual pattern, so the lowlands and the mountains cannot be told apart.
+            {weatherRefs.length > 0 && <RefMark n={weatherRefs} />}
+          </p>
+        </>
+      )
+    }
+    <div class="figures">
+      <KeyFigure label="Rain in a year (estimate)" place={province} indicator={LAND.rainfall} data={data} refs={weatherRefs} />
+      <KeyFigure label="Average temperature (estimate)" place={province} indicator={LAND.temperature} data={data} refs={weatherRefs} />
+      <KeyFigure label="Rainy days a year" place={province} indicator="rainy_days" data={data} refs={rainyRefs} />
+    </div>
+    <div>
+      <h3>Rain by month (estimate)</h3>
+      {rainBars.length > 0 ? <BarList items={rainBars} label="Estimated rain in each month, in millimetres" ranked={false} /> : <PendingNotice />}
+    </div>
+    <div>
+      <h3>Temperature by month (estimate)</h3>
+      {tempBars.length > 0 ? <BarList items={tempBars} label="Estimated average temperature in each month, in degrees Celsius" ranked={false} /> : <PendingNotice />}
+    </div>
+    <DataTable
+      caption="Estimated rain and temperature by month"
+      columns={[
+        { key: "month", label: "Month" },
+        { key: "rain", label: "Rain (mm)", numeric: true },
+        { key: "temp", label: "Temperature (°C)", numeric: true },
+      ]}
+      rows={monthRows}
+    />
+  </section>
+
+  <section aria-labelledby="climate-heading">
+    <h2 id="climate-heading">Climate type</h2>
+    {
+      climate === null ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            Quirino is in climate <strong>{climate.name}</strong> on PAGASA's climate map. {TYPE_TEXT[climate.name] ?? ""}
+            {climateRefs.length > 0 && <RefMark n={climateRefs} />}
+          </p>
+          <p>{sceneNote} The type is approximate.</p>
+          <p>The nearest PAGASA weather station, at Casiguran in Aurora, is on the coast, so its readings are not used here: they would not describe inland Quirino.</p>
+        </>
+      )
+    }
+  </section>
+
+  <HazardsBox />
+
+  <section aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Sources for this page</h2>
+    {sourceItems.length > 0 ? <RefList items={sourceItems} /> : <PendingNotice />}
+  </section>
+</Base>
+
+<style>
+  /* Cards for the two figures this site works out itself; same look as the key figure cards. */
+  .fact {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-block-start: var(--border-width-accent) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+  .fact .label {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+  }
+  .fact .value {
+    margin: 0;
+    font-size: var(--text-2xl);
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--line-height-heading);
+    color: var(--color-brand-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .fact .value span {
+    display: block;
+  }
+  .fact .year {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-text);
+  }
+</style>

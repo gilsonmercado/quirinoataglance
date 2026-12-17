@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "csv-parse/sync";
+import { latest, type Dataset } from "./data";
 
 export const LAND_KINDS = ["river", "peak", "protected_area", "river_basin", "climate_type"] as const;
 
@@ -70,4 +71,66 @@ export function featuresOf(rows: LandFeature[], kind: LandFeature["kind"], n?: n
       .map((x) => x.r);
   }
   return n === undefined ? out : out.slice(0, n);
+}
+
+export type TownHeights = { id: string; name: string; lowest: number | null; average: number | null; highest: number | null };
+
+// The six towns' lowest, average and highest height in metres (file order); null where a town has no figure.
+export function townHeights(ds: Dataset): TownHeights[] {
+  return ds.places
+    .filter((p) => p.type === "municipality")
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      lowest: latest(ds, t.id, "elevation_lowest_m")?.value ?? null,
+      average: latest(ds, t.id, "elevation_average_m")?.value ?? null,
+      highest: latest(ds, t.id, "elevation_highest_m")?.value ?? null,
+    }));
+}
+
+type Ring = number[][];
+
+// Area and centroid of one ring by the shoelace formula, in degrees (a flat reading is fine for a province this small).
+function ringArea(ring: Ring): { a: number; x: number; y: number } {
+  let a = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x0, y0] = ring[i];
+    const [x1, y1] = ring[i + 1];
+    const f = x0 * y1 - x1 * y0;
+    a += f;
+    cx += (x0 + x1) * f;
+    cy += (y0 + y1) * f;
+  }
+  a /= 2;
+  return a === 0 ? { a: 0, x: 0, y: 0 } : { a, x: cx / (6 * a), y: cy / (6 * a) };
+}
+
+// The centre of the six town outlines taken together: each polygon's centre weighted by its area (holes subtract).
+// This site's own calculation from the simplified outlines in public/geo, rounded to 5 decimals; null if there is no outline.
+export function centrePoint(file: string = join(process.cwd(), "public", "geo", "quirino-municipalities.geojson")): { lat: number; lon: number } | null {
+  if (!existsSync(file)) return null;
+  const fc = JSON.parse(readFileSync(file, "utf8")) as { features?: { geometry?: { type: string; coordinates: unknown } }[] };
+  let area = 0;
+  let sx = 0;
+  let sy = 0;
+  for (const f of fc.features ?? []) {
+    const g = f.geometry;
+    if (!g) continue;
+    const polys = (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []) as Ring[][];
+    for (const poly of polys) {
+      poly.forEach((ring, k) => {
+        const r = ringArea(ring);
+        const sign = k === 0 ? 1 : -1;
+        const w = Math.abs(r.a) * sign;
+        area += w;
+        sx += r.x * w;
+        sy += r.y * w;
+      });
+    }
+  }
+  if (area <= 0) return null;
+  const round = (n: number) => Math.round(n * 1e5) / 1e5;
+  return { lat: round(sy / area), lon: round(sx / area) };
 }
