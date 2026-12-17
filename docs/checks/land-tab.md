@@ -2,7 +2,7 @@
 
 Checked on 17 December 2026. Results: `match`, `differs`, `not reachable`.
 
-**Every figure in the features table below comes from scene.ph (Quirino page, Land section, read once on 17 December 2026), not from the original, and is not checked by this site.** The page must say so. The original sources were tried first (see How the sources were read). Our notes are in our own wording.
+**Unless the cross-check section below says otherwise, a figure in the features table comes from scene.ph (Quirino page, Land section, read once on 17 December 2026), not from the original, and is not checked by this site.** The page says so. The original sources were tried first (see How the sources were read). Our notes are in our own wording.
 
 ## How the sources were read
 
@@ -53,3 +53,24 @@ All of these are scene.ph's, not checked against the original (see How the sourc
 - Peaks in Quirino: scene.ph lists them under Quirino's "Peaks" but gives no town for any, so no town is kept in a note.
 - Notes: every note is our own wording. A comparison with the raw scene.ph text found no run of 5 or more consecutive words in common (after one note was reworded).
 - Credits: rivers, peaks and river_count point to scene-land-2026 (ODbL, OpenStreetMap contributors via scene.ph); Casecnan, basin and climate point to scene-land-2026-other (scene.ph's reading of named government sources; no ODbL claim).
+
+## Cross-check against other sources (17 December 2026, owner-approved)
+
+One page per source, downloaded once with curl and searched in its raw text (tags stripped). Wikipedia, PeakVisor and Protected Planet were all reachable. Status: match, differs, single source (only one source, not checked by this site).
+
+| Figure | Sources on the page | Quoted number | Status |
+|---|---|---|---|
+| Casecnan Protected Landscape, whole area | Republic Act No. 11038 (Lawphil); Protected Planet | law: "86,246.77" hectares, listed as "Quirino, Nueva Vizacaya, and Aurora"; Protected Planet: "Reported area (km²)" 862.47 | match (86,246.77 ha is 862.47 km²; scene.ph's 86,247 ha agrees). The page states it as fact from the law. |
+| Casecnan, part inside Quirino | scene.ph (other) | 20,345 ha (203.45 km²) | single source |
+| Cagayan River Basin, province inside it | scene.ph (other); Wikipedia, Quirino | Wikipedia: "situated within the upper portion of the Cagayan River basin" | match for the province being in the basin. scene.ph's "132 barangays" is single source (it equals the province's whole barangay count). |
+| Climate Type III | DA Bureau of Soils and Water Management (Arabica suitability map, Quirino) | "The whole part of Quirino classified as climatic Type III." Type III: "No very pronounced maximum rain period, with a dry season lasting only from one to three months, either during the period from December to February or from March to May" | match with scene.ph's Type III. Not marked unchecked. Our sentence is reworded. |
+| Nearest weather station | scene.ph (other) | "At Casiguran, the nearest PAGASA station, 51 km away" (scene.ph averages 1991 to 2020) | single source; the page says "scene.ph names". |
+| Mount Dialanese, 1,808 m | scene.ph; Wikipedia, Quirino; PeakVisor | Wikipedia: "Highest elevation (Mount Dialanese) 1,808 m"; PeakVisor: "The highest is Mount Dialanese (1,808 m)" | match across three sources |
+| Mount Difun, 836 m | PeakVisor | "Mount Difun 836 m" | single source (scene.ph has no height); not checked by this site |
+| Mount Dumapata, 659 m | PeakVisor | "Mount Dumapata 659 m" | single source (scene.ph has no height); not checked by this site |
+| Mount Blanco | scene.ph | no height | PeakVisor lists "Mount Blanco 263 m" and calls it a hill. That is probably a different feature from the one scene.ph names, so the page keeps "height not mapped". Not adopted. |
+| Mount Katgipsipan | scene.ph | no height | PeakVisor lists no such peak. Stays "height not mapped". |
+| Cagayan River, whole length | scene.ph 521.5 km; Wikipedia, Cagayan River | Wikipedia: "approximately 505 kilometres" | differs (521.5 against about 505). Both shown, each with its own source mark; the page says it depends on how the river is measured. |
+| Cagayan River, 102.3 km inside Quirino; the other rivers' lengths; river count 15; Otundo 1,455 m | scene.ph | - | single source, OpenStreetMap via scene.ph (ODbL) |
+
+The page's own sentences and the notes in land-features.csv for these rows were compared with each new source's text: no run of 5 or more words in common except proper names ("Cagayan River Basin", "Bureau of Soils and Water Management").

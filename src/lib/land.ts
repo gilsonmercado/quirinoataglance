@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 import { latest, type Dataset } from "./data";
 
-export const LAND_KINDS = ["river", "peak", "protected_area", "river_basin", "climate_type"] as const;
+// river_whole_alt: a second, differently measured whole length for a river already listed (same name).
+// protected_area_whole: the whole area (km²) of a protected area already listed (same name); the protected_area row holds the part inside Quirino.
+export const LAND_KINDS = ["river", "river_whole_alt", "peak", "protected_area", "protected_area_whole", "river_basin", "climate_type"] as const;
 
 export type LandFeature = {
   kind: (typeof LAND_KINDS)[number];
@@ -12,7 +14,8 @@ export type LandFeature = {
   value: number | null;
   whole: number | null;
   note: string;
-  source: string;
+  // One or more source ids (separated by ";" in the file); each figure of the row is credited to all of them.
+  sources: string[];
 };
 
 const num = (s: string | undefined): number | null => {
@@ -36,7 +39,7 @@ export function loadLandFeatures(file: string = defaultLandFile()): LandFeature[
     value: num(r.value),
     whole: num(r.whole),
     note: r.note ?? "",
-    source: r.source ?? "",
+    sources: (r.source ?? "").split(";").map((x) => x.trim()).filter((x) => x !== ""),
   }));
 }
 
@@ -45,7 +48,8 @@ export function checkLandFeatures(rows: LandFeature[], sourceIds: Set<string>): 
   rows.forEach((r, i) => {
     const where = `land-features.csv row ${i + 1}`;
     if (!(LAND_KINDS as readonly string[]).includes(r.kind)) errors.push(`${where}: unknown kind "${r.kind}"`);
-    if (!sourceIds.has(r.source)) errors.push(`${where}: unknown source "${r.source}"`);
+    if (r.sources.length === 0) errors.push(`${where}: no source`);
+    for (const id of r.sources) if (!sourceIds.has(id)) errors.push(`${where}: unknown source "${id}"`);
     if (!r.name.trim()) errors.push(`${where}: empty name`);
     if (r.value !== null && (Number.isNaN(r.value) || r.value < 0)) errors.push(`${where}: value must be a number of 0 or more`);
     if (r.whole !== null && (Number.isNaN(r.whole) || r.whole < 0)) errors.push(`${where}: whole must be a number of 0 or more`);
@@ -53,6 +57,13 @@ export function checkLandFeatures(rows: LandFeature[], sourceIds: Set<string>): 
       errors.push(`${where}: river whole length ${r.whole} is less than the length inside Quirino ${r.value}`);
     }
   });
+  const named = (kind: LandFeature["kind"]) => new Set(rows.filter((r) => r.kind === kind).map((r) => r.name));
+  for (const [extra, base] of [["river_whole_alt", "river"], ["protected_area_whole", "protected_area"]] as const) {
+    const names = named(base);
+    rows.forEach((r, i) => {
+      if (r.kind === extra && !names.has(r.name)) errors.push(`land-features.csv row ${i + 1}: ${extra} "${r.name}" has no ${base} row of that name`);
+    });
+  }
   return errors;
 }
 

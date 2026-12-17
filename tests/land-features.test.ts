@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { checkLandFeatures, featuresOf, loadLandFeatures, type LandFeature } from "../src/lib/land";
 import { loadData } from "../src/lib/data";
 
-const row = (o: Partial<LandFeature>): LandFeature => ({ kind: "river", name: "X River", value: 10, whole: 20, note: "", source: "s", ...o });
+const row = (o: Partial<LandFeature>): LandFeature => ({ kind: "river", name: "X River", value: 10, whole: 20, note: "", sources: ["s"], ...o });
 const ids = new Set(["s"]);
 
 describe("loadLandFeatures", () => {
@@ -14,8 +14,8 @@ describe("loadLandFeatures", () => {
     writeFileSync(f, "kind,name,value,whole,note,source\r\nriver,A River,12.5,30,,s\r\npeak,Mount B,,,\"no height, yet\",s\r\n");
     const rows = loadLandFeatures(f);
     expect(rows).toEqual([
-      { kind: "river", name: "A River", value: 12.5, whole: 30, note: "", source: "s" },
-      { kind: "peak", name: "Mount B", value: null, whole: null, note: "no height, yet", source: "s" },
+      { kind: "river", name: "A River", value: 12.5, whole: 30, note: "", sources: ["s"] },
+      { kind: "peak", name: "Mount B", value: null, whole: null, note: "no height, yet", sources: ["s"] },
     ]);
   });
   it("gives no rows when the file is missing", () => {
@@ -29,7 +29,24 @@ describe("checkLandFeatures", () => {
     expect(checkLandFeatures([row({ kind: "lake" as never })], ids).join()).toMatch(/unknown kind "lake"/);
   });
   it("reports an unknown source", () => {
-    expect(checkLandFeatures([row({ source: "nope" })], ids).join()).toMatch(/unknown source "nope"/);
+    expect(checkLandFeatures([row({ sources: ["nope"] })], ids).join()).toMatch(/unknown source "nope"/);
+  });
+  it("accepts several sources, and names the one that is unknown", () => {
+    expect(checkLandFeatures([row({ sources: ["s", "s"] })], ids)).toEqual([]);
+    expect(checkLandFeatures([row({ sources: ["s", "nope"] })], ids).join()).toMatch(/unknown source "nope"/);
+  });
+  it("reports a row with no source", () => {
+    expect(checkLandFeatures([row({ sources: [] })], ids).join()).toMatch(/no source/);
+  });
+  it("needs the base row for a second whole length or a whole area", () => {
+    expect(checkLandFeatures([row({ kind: "river_whole_alt", name: "Other River" })], ids).join()).toMatch(/no river row/);
+    expect(checkLandFeatures([row({}), row({ kind: "river_whole_alt" })], ids)).toEqual([]);
+    expect(checkLandFeatures([row({ kind: "protected_area_whole", name: "P" })], ids).join()).toMatch(/no protected_area row/);
+  });
+  it("reads several sources from one cell", () => {
+    const f = join(mkdtempSync(join(tmpdir(), "land-")), "land-features.csv");
+    writeFileSync(f, "kind,name,value,whole,note,source\r\npeak,Mount B,1,,,a;b\r\n");
+    expect(loadLandFeatures(f)[0].sources).toEqual(["a", "b"]);
   });
   it("reports a negative or non-numeric value", () => {
     expect(checkLandFeatures([row({ value: -1 })], ids)).toHaveLength(1);

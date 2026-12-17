@@ -33,13 +33,15 @@ const READ_YEAR = 2026;
 const refs = createRefs(data.sources);
 const years = new Map<string, Set<number>>();
 const known = new Set(data.sources.map((s) => s.id));
+// A figure whose source is not in sources.csv stops the build (refs.mark throws), never a missing mark.
 const cite = (points: ({ source: string; year: number } | null | undefined)[]) => {
-  const ok = points.filter((p): p is { source: string; year: number } => !!p && known.has(p.source));
+  const ok = points.filter((p): p is { source: string; year: number } => !!p);
   for (const p of ok) years.set(p.source, (years.get(p.source) ?? new Set()).add(p.year));
   return refs.mark([...new Set(ok.map((p) => p.source))]).sort((a, b) => a - b);
 };
 const pt = (indicator: string, place = province) => latest(data, place, indicator);
-const featRefs = (rows: { source: string }[]) => cite(rows.map((r) => ({ source: r.source, year: READ_YEAR })));
+// Marks for the sources of one or more land features (each row can have several sources).
+const featRefs = (rows: { sources: string[] }[]) => cite(rows.flatMap((r) => r.sources.map((source) => ({ source, year: READ_YEAR }))));
 
 // 1. Key figures.
 const area = pt(LAND.area);
@@ -52,7 +54,7 @@ const avgRefs = cite([avg]);
 const highRefs = cite([high]);
 // Inland and the centre point are this site's reading of the town outlines (geoBoundaries), shown only when that source is listed.
 const outlineSource = "geoboundaries-phl-adm3";
-const outlineRefs = cite([{ source: outlineSource, year: 2020 }]);
+const outlineRefs = known.has(outlineSource) ? cite([{ source: outlineSource, year: 2020 }]) : [];
 const centre = outlineRefs.length > 0 ? centrePoint() : null;
 const lede =
   (area ? `Land area ${num(area.value)} km².` : "") +
@@ -72,14 +74,20 @@ const heightBars = towns
 // 3. Rivers (OpenStreetMap, read by scene.ph).
 const rivers = featuresOf(features, "river", 10);
 const riverCount = pt("river_count");
-const riverRefs = rivers.length ? cite([...rivers.map((r) => ({ source: r.source, year: READ_YEAR })), riverCount]) : [];
+const riverRefs = rivers.length ? cite([...rivers.flatMap((r) => r.sources.map((source) => ({ source, year: READ_YEAR }))), riverCount]) : [];
+// A second whole length for a river, measured another way, with its own source.
+const altWhole = featuresOf(features, "river_whole_alt");
+const riverMarks = rivers.map((r) => featRefs([r]));
+const altMarks = rivers.map((r) => { const a = altWhole.find((x) => x.name === r.name && x.whole !== null); return a ? { whole: a.whole!, marks: featRefs([a]) } : null; });
 const riverBars = rivers.map((r) => ({ label: r.name, value: r.value ?? 0, display: r.value === null ? "length not given" : `${dec(r.value, 1)} km` }));
+// The text of a river's line without its marks: inside length, whole length where known.
 const riverText = (r: (typeof rivers)[number]) =>
-  r.value === null ? `${r.name}: length not given.` : r.whole === null ? `${r.name}: ${dec(r.value, 1)} km inside Quirino.` : `${r.name}: ${dec(r.value, 1)} km inside Quirino, ${dec(r.whole, 1)} km in all.`;
+  r.value === null ? `${r.name}: length not given` : r.whole === null ? `${r.name}: ${dec(r.value, 1)} km inside Quirino` : `${r.name}: ${dec(r.value, 1)} km inside Quirino, ${dec(r.whole, 1)} km in all`;
 
 // 4. Mountains (OpenStreetMap, read by scene.ph).
 const peaks = featuresOf(features, "peak", 10);
 const peakRefs = peaks.length ? featRefs(peaks) : [];
+const peakMarks = peaks.map((p) => featRefs([p]));
 const peakBars = peaks.map((p) => ({ label: p.name, value: p.value ?? 0, display: p.value === null ? "height not mapped" : `${num(p.value)} m` }));
 const topPeak = peaks.find((p) => p.value !== null) ?? null;
 const mappedCount = peaks.filter((p) => p.value !== null).length;
@@ -87,6 +95,9 @@ const mappedCount = peaks.filter((p) => p.value !== null).length;
 // 5. Protected areas and the river basin.
 const protectedAreas = featuresOf(features, "protected_area");
 const basins = featuresOf(features, "river_basin");
+const protectedWhole = featuresOf(features, "protected_area_whole");
+const wholeOf = (name: string) => protectedWhole.find((w) => w.name === name && w.value !== null) ?? null;
+const wholeMarks = protectedAreas.map((r) => { const w = wholeOf(r.name); return w ? featRefs([w]) : []; });
 const protectedRefs = protectedAreas.map((r) => featRefs([r]));
 const basinRefs = basins.map((r) => featRefs([r]));
 const barangayCount = pt("barangay_count");
@@ -107,12 +118,13 @@ const monthRows = MONTHS.map((m, i) => ({ month: m, rain: rain[i] ? num(rain[i]!
 // 7. Climate type.
 const climate = featuresOf(features, "climate_type")[0] ?? null;
 const climateRefs = climate ? featRefs([climate]) : [];
+// The nearest weather station is named by scene.ph (read 17 December 2026): Casiguran, 51 km away.
+const stationRefs = climate ? cite([{ source: "scene-land-2026-other", year: READ_YEAR }]) : [];
 const TYPE_TEXT: Record<string, string> = {
-  "Type III": "Rain falls through the year, with no very pronounced wet season and only a short dry spell of one to three months.",
+  "Type III": "In this type the rain does not peak sharply in any one season, and the dry season is short, lasting between one and three months. It falls in one of two windows: December to February, or March to May.",
 };
 
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
-const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are not checked by this site.`;
 ---
 
 <Base title="Land" description="Quirino's land area, how high the land rises town by town, its rivers and mountains, protected areas, monthly rain and temperature estimates, and its climate type.">
@@ -197,8 +209,21 @@ const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are
             <RefMark n={riverRefs} />
           </p>
           <BarList items={riverBars} label="Rivers by length inside Quirino, in kilometres" />
-          <ul>{rivers.map((r) => <li>{riverText(r)}</li>)}</ul>
-          <p>{sceneNote} Rivers are as mapped on OpenStreetMap, so a river may be missing or split. © OpenStreetMap contributors, ODbL.</p>
+          <ul>
+            {
+              rivers.map((r, i) => (
+                <li>
+                  {riverText(r)}
+                  {riverMarks[i].length > 0 && <RefMark n={riverMarks[i]} />}
+                  {altMarks[i] && (
+                    <>, or about {dec(altMarks[i]!.whole, 1)} km<RefMark n={altMarks[i]!.marks} />; the two differ because it depends on how the river is measured</>
+                  )}
+                  .
+                </li>
+              ))
+            }
+          </ul>
+          <p>The river figures from scene.ph are not checked by this site. Rivers are as mapped on OpenStreetMap, so a river may be missing or split. © OpenStreetMap contributors, ODbL.</p>
         </>
       )
     }
@@ -216,6 +241,16 @@ const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are
             <RefMark n={peakRefs} />
           </p>
           <BarList items={peakBars} label="Named peaks by mapped height, in metres" ranked={false} />
+          <ul>
+            {
+              peaks.map((p, i) => (
+                <li>
+                  {p.name}: {p.value === null ? "height not mapped" : `${num(p.value)} m`}
+                  {peakMarks[i].length > 0 && <RefMark n={peakMarks[i]} />}
+                </li>
+              ))
+            }
+          </ul>
           {
             topPeak && high && (
               <p>
@@ -223,7 +258,7 @@ const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are
               </p>
             )
           }
-          <p>{sceneNote} Peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
+          <p>The peak figures from scene.ph and PeakVisor are not checked by this site. Peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
         </>
       )
     }
@@ -237,22 +272,34 @@ const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are
       ) : (
         <>
           {
-            protectedAreas.map((r, i) => (
-              <p>
-                {r.value === null ? `Part of the ${r.name} lies in Quirino.` : `About ${dec(r.value, 2)} km² of the ${r.name} lies in Quirino.`}
-                {protectedRefs[i].length > 0 && <RefMark n={protectedRefs[i]} />}
-              </p>
-            ))
+            protectedAreas.map((r, i) => {
+              const w = wholeOf(r.name);
+              return (
+                <>
+                  {w && (
+                    <p>
+                      Republic Act No. 11038 lists the {r.name} as covering about {dec(w.value!, 2)} km², across Quirino, Nueva Vizcaya and Aurora.
+                      {wholeMarks[i].length > 0 && <RefMark n={wholeMarks[i]} />}
+                    </p>
+                  )}
+                  <p>
+                    {r.value === null ? `scene.ph says part of it lies in Quirino.` : `scene.ph gives about ${dec(r.value, 2)} km² of it as lying inside Quirino.`}
+                    {protectedRefs[i].length > 0 && <RefMark n={protectedRefs[i]} />}
+                  </p>
+                </>
+              );
+            })
           }
           {
             basins.map((r, i) => (
               <p>
-                {barangayCount ? `scene.ph places all ${num(barangayCount.value)} of Quirino's barangays in the ${r.name}.` : `scene.ph places Quirino's barangays in the ${r.name}.`}
+                {barangayCount ? `scene.ph places all ${num(barangayCount.value)} of Quirino's barangays in the ${r.name}` : `scene.ph places Quirino's barangays in the ${r.name}`}
+                {r.sources.length > 1 ? ", and Wikipedia puts the province in the upper part of the basin." : "."}
                 {basinRefs[i].length > 0 && <RefMark n={basinRefs[i]} />}
               </p>
             ))
           }
-          <p>These figures come from scene.ph, read on {READ_ON}, and are not checked by this site.</p>
+          <p>The figures from scene.ph and Wikipedia are not checked by this site (scene.ph was read on {READ_ON}).</p>
         </>
       )
     }
@@ -304,11 +351,13 @@ const sceneNote = `These figures come from scene.ph, read on ${READ_ON}, and are
       ) : (
         <>
           <p>
-            Quirino is in climate <strong>{climate.name}</strong> on PAGASA's climate map. {TYPE_TEXT[climate.name] ?? ""}
+            The Department of Agriculture's Bureau of Soils and Water Management puts the whole of Quirino in climate <strong>{climate.name}</strong>. {TYPE_TEXT[climate.name] ?? ""}
             {climateRefs.length > 0 && <RefMark n={climateRefs} />}
           </p>
-          <p>{sceneNote} The type is approximate.</p>
-          <p>The nearest PAGASA weather station, at Casiguran in Aurora, is on the coast, so its readings are not used here: they would not describe inland Quirino.</p>
+          <p>
+            scene.ph names the PAGASA station at Casiguran, 51 km away, as the nearest. This site does not use its readings, which describe another place. This is scene.ph's statement and is not checked by this site.
+            {stationRefs.length > 0 && <RefMark n={stationRefs} />}
+          </p>
         </>
       )
     }

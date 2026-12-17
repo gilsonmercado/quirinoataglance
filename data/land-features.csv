@@ -1,5 +1,6 @@
 kind,name,value,whole,note,source
 river,Cagayan River,102.3,521.5,Longest river listed,scene-land-2026
+river_whole_alt,Cagayan River,,505,"About 505 km by the measure Wikipedia uses; scene.ph gives 521.5, and the two differ with how the river is measured",wikipedia-cagayan-river
 river,Dumatata River,47.6,,Whole length not given,scene-land-2026
 river,Addalam River,39.9,84.6,,scene-land-2026
 river,Manglad River,31,42.7,,scene-land-2026
@@ -7,12 +8,13 @@ river,Ngilinan River,29.7,38.8,,scene-land-2026
 river,Dibuluan River,27.6,65.4,,scene-land-2026
 river,Lagoy River,24.3,39.5,,scene-land-2026
 river,Tungcab River,21.5,,Whole length not given,scene-land-2026
-peak,Mount Dialanese,1808,,Mapped summit height,scene-land-2026
+peak,Mount Dialanese,1808,,Mapped summit height; Wikipedia and PeakVisor give the same figure,scene-land-2026;wikipedia-quirino;peakvisor-quirino
 peak,Mount Otundo,1455,,Mapped summit height,scene-land-2026
 peak,Mount Blanco,,,Height not mapped,scene-land-2026
-peak,Mount Difun,,,Height not mapped,scene-land-2026
-peak,Mount Dumapata,,,Height not mapped,scene-land-2026
+peak,Mount Difun,836,,Height from PeakVisor; scene.ph maps none,peakvisor-quirino
+peak,Mount Dumapata,659,,Height from PeakVisor; scene.ph maps none,peakvisor-quirino
 peak,Mount Katgipsipan,,,Height not mapped,scene-land-2026
-protected_area,Casecnan Protected Landscape,203.45,,"Part inside Quirino, 20,345 ha; scene.ph gives the whole landscape as 86,247 ha and names Republic Act 11038",scene-land-2026-other
-river_basin,Cagayan River Basin,,,"scene.ph says 132 barangays lie in it; that is also the province's whole barangay count, so the wording is unclear",scene-land-2026-other
-climate_type,Type III,,,"Rain falls through the year with only a brief dry spell that lasts one to three months; approximate, from the PAGASA climate map as scene.ph reads it",scene-land-2026-other
+protected_area,Casecnan Protected Landscape,203.45,,"Part inside Quirino, 20,345 ha; only scene.ph gives it",scene-land-2026-other
+protected_area_whole,Casecnan Protected Landscape,862.47,,"Whole landscape: the law lists 86,246.77 ha across Quirino, Nueva Vizcaya and Aurora; Protected Planet reports the same area",ra-11038-lawphil;protected-planet-casecnan
+river_basin,Cagayan River Basin,,,"scene.ph says 132 barangays lie in it; Wikipedia puts the province in the upper part of the basin",scene-land-2026-other;wikipedia-quirino
+climate_type,Type III,,,"The soils bureau classes the whole province in this type; rain has no sharp peak and the dry season is one to three months",bswm-quirino-arabica

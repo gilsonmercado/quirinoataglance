@@ -76,6 +76,9 @@ describe("Land tab, real build", () => {
     for (const id of ["rivers-heading", "mountains-heading", "protected-heading", "climate-heading"]) {
       expect(section(doc, id), id).toContain("not checked by this site");
     }
+    // The climate type itself is from the soils bureau: only the station sentence says "not checked".
+    const typeLine = [...doc.querySelectorAll('[aria-labelledby="climate-heading"] p')].find((p) => p.textContent!.includes("Type III"))!;
+    expect(typeLine.textContent).not.toContain("not checked");
     for (const id of ["rivers-heading", "mountains-heading"]) expect(section(doc, id), id).toContain("© OpenStreetMap contributors, ODbL");
   });
   it("loads no chart library, canvas or script chart; no NaN, undefined or official", () => {
@@ -86,18 +89,32 @@ describe("Land tab, real build", () => {
     expect(text).not.toMatch(/\bNaN\b|undefined|\[object/);
     expect(text).not.toMatch(/official/i);
   });
-  it("lists rivers from the data: the count line, whole length only where known", () => {
+  it("lists rivers from the data: the count line, whole length only where known, each with its own marks", () => {
     const s = section(doc, "rivers-heading");
     expect(s).toContain("Of the 15 rivers scene.ph counts, these 8 are listed.");
-    expect(s).toContain("Cagayan River: 102.3 km inside Quirino, 521.5 km in all.");
-    expect(s).toContain("Dumatata River: 47.6 km inside Quirino.");
+    expect(s).toMatch(/Cagayan River: 102\.3 km inside Quirino, 521\.5 km in all\[\d+\], or about 505 km\[\d+\]; the two differ because it depends on how the river is measured\./);
+    expect(s).toMatch(/Dumatata River: 47\.6 km inside Quirino\[\d+\]\./);
     expect(s).not.toContain("Dumatata River: 47.6 km inside Quirino, ");
   });
-  it("lists peaks, those without a height as height not mapped", () => {
-    const s = section(doc, "mountains-heading");
-    expect(s).toContain("1,808 m");
-    expect(s).toContain("Mount Blanco");
-    expect((s.match(/height not mapped/g) ?? []).length).toBe(4);
+  it("the two Cagayan lengths carry different marks, to scene.ph and to Wikipedia's Cagayan River page", () => {
+    const li = [...doc.querySelectorAll('[aria-labelledby="rivers-heading"] li')].find((l) => l.textContent!.startsWith("Cagayan River:"))!;
+    const hrefs = [...li.querySelectorAll("a[aria-label^='Source ']")].map((x) => x.getAttribute("href")!.slice(1));
+    expect(hrefs).toHaveLength(2);
+    expect(hrefs[0]).not.toBe(hrefs[1]);
+    const urls = hrefs.map((h) => doc.getElementById(h)!.querySelector("a")!.getAttribute("href"));
+    expect(urls).toEqual(["https://scene.ph/atlas/quirino", "https://en.wikipedia.org/wiki/Cagayan_River"]);
+  });
+  it("lists peaks: Dialanese with three sources, Difun and Dumapata from PeakVisor, the others height not mapped", () => {
+    const items = [...doc.querySelectorAll('[aria-labelledby="mountains-heading"] ul li')].map((l) => squash(l.textContent));
+    const find = (n: string) => items.find((t) => t.startsWith(n))!;
+    expect(find("Mount Dialanese")).toMatch(/^Mount Dialanese: 1,808 m\[\d+\], \[\d+\], \[\d+\]$/);
+    expect(find("Mount Difun")).toMatch(/^Mount Difun: 836 m\[\d+\]$/);
+    expect(find("Mount Dumapata")).toMatch(/^Mount Dumapata: 659 m\[\d+\]$/);
+    expect(find("Mount Blanco")).toMatch(/^Mount Blanco: height not mapped/);
+    expect(find("Mount Katgipsipan")).toMatch(/^Mount Katgipsipan: height not mapped/);
+    const li = [...doc.querySelectorAll('[aria-labelledby="mountains-heading"] ul li')].find((l) => l.textContent!.startsWith("Mount Difun"))!;
+    const target = doc.getElementById(li.querySelector("a")!.getAttribute("href")!.slice(1))!;
+    expect(target.querySelector("a")!.getAttribute("href")).toBe("https://peakvisor.com/adm/quirino.html");
   });
   it("explains that a mapped summit and the model's highest point are different measures", () => {
     expect(section(doc, "mountains-heading")).toMatch(/different measures/);
@@ -105,8 +122,27 @@ describe("Land tab, real build", () => {
   });
   it("says what scene.ph says about the river basin, without the unclear-wording note", () => {
     const s = section(doc, "protected-heading");
-    expect(s).toContain("scene.ph places all 132 of Quirino's barangays in the Cagayan River Basin");
+    expect(s).toContain("scene.ph places all 132 of Quirino's barangays in the Cagayan River Basin, and Wikipedia puts the province in the upper part of the basin.");
     expect(s).not.toMatch(/unclear/i);
+  });
+  it("states Casecnan's whole area from Republic Act No. 11038, with Protected Planet as a second credit", () => {
+    const p = [...doc.querySelectorAll('[aria-labelledby="protected-heading"] p')].find((x) => x.textContent!.includes("Republic Act No. 11038"))!;
+    expect(squash(p.textContent)).toMatch(/Casecnan Protected Landscape as covering about 862\.47 km², across Quirino, Nueva Vizcaya and Aurora\.\[\d+\], \[\d+\]/);
+    const urls = [...p.querySelectorAll("a[aria-label^='Source ']")].map((a) => doc.getElementById(a.getAttribute("href")!.slice(1))!.querySelector("a")!.getAttribute("href"));
+    expect(urls).toEqual(["https://www.lawphil.net/statutes/repacts/ra2018/ra_11038_2018.html", "https://www.protectedplanet.net/61479"]);
+    expect(section(doc, "protected-heading")).toContain("scene.ph gives about 203.45 km² of it as lying inside Quirino.");
+  });
+  it("credits the climate type to the soils bureau, not scene.ph", () => {
+    const p = [...doc.querySelectorAll('[aria-labelledby="climate-heading"] p')].find((x) => x.textContent!.includes("Type III"))!;
+    expect(squash(p.textContent)).toContain("Bureau of Soils and Water Management puts the whole of Quirino in climate Type III");
+    const url = doc.getElementById(p.querySelector("a")!.getAttribute("href")!.slice(1))!.querySelector("a")!.getAttribute("href");
+    expect(url).toBe("https://www.bswm.da.gov.ph/wp-content/uploads/QUIRINO_SUITABILITY_ARABICA.pdf");
+  });
+  it("names the Casiguran station as scene.ph's statement, with scene.ph's mark", () => {
+    const p = [...doc.querySelectorAll('[aria-labelledby="climate-heading"] p')].find((x) => x.textContent!.includes("Casiguran"))!;
+    expect(squash(p.textContent)).toContain("scene.ph names the PAGASA station at Casiguran, 51 km away, as the nearest.");
+    const url = doc.getElementById(p.querySelector("a")!.getAttribute("href")!.slice(1))!.querySelector("a")!.getAttribute("href");
+    expect(url).toBe("https://scene.ph/atlas/quirino");
   });
   it("shows rainy days as Data pending and all 12 months in the table", () => {
     const w = doc.querySelector('[aria-labelledby="weather-heading"]')!;
@@ -145,7 +181,7 @@ describe("Land tab, build without land data", () => {
   }
   it("a river without a whole length shows only the length inside Quirino (checked on the real build)", () => {
     const text = squash(docOf("dist", "data-bank/land").querySelector('[aria-labelledby="rivers-heading"]')!.textContent);
-    expect(text).toContain("Tungcab River: 21.5 km inside Quirino.");
+    expect(text).toMatch(/Tungcab River: 21\.5 km inside Quirino\[\d+\]\./);
   });
 });
 
