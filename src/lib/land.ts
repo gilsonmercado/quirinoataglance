@@ -145,3 +145,39 @@ export function centrePoint(file: string = join(process.cwd(), "public", "geo", 
   const round = (n: number) => Math.round(n * 1e5) / 1e5;
   return { lat: round(sy / area), lon: round(sx / area) };
 }
+
+// The id of the source that carries scene.ph's reading of OpenStreetMap peaks and rivers.
+export const SCENE_MAP_SOURCE = "scene-land-2026";
+export const SCENE_OTHER_SOURCE = "scene-land-2026-other";
+export const BSWM_SOURCE = "bswm-quirino-arabica";
+export const WIKIPEDIA_SOURCE = "wikipedia-quirino";
+
+// How many peaks have a height from scene.ph's map, and how many only from another source (PeakVisor).
+export function peakHeightSources(peaks: LandFeature[]): { scene: number; other: number } {
+  let scene = 0;
+  let other = 0;
+  for (const p of peaks) {
+    if (p.value === null) continue;
+    if (p.sources.includes(SCENE_MAP_SOURCE)) scene += 1;
+    else other += 1;
+  }
+  return { scene, other };
+}
+
+// The sentence for the river basin row, built from the sources the row names. Marks follow the sentence.
+export function basinSentence(name: string, sources: string[], barangays: number | null): string {
+  const fromScene = sources.includes(SCENE_OTHER_SOURCE);
+  const head = fromScene
+    ? barangays !== null
+      ? `scene.ph places all ${barangays.toLocaleString("en-US")} of Quirino's barangays in the ${name}`
+      : `scene.ph places Quirino's barangays in the ${name}`
+    : `Quirino lies in the ${name}`;
+  return sources.includes(WIKIPEDIA_SOURCE) ? `${head}, and Wikipedia puts the province in the upper part of the basin.` : `${head}.`;
+}
+
+// The sentence for the climate type row, built from the sources the row names.
+export function climateSentence(type: string, sources: string[]): string {
+  return sources.includes(BSWM_SOURCE)
+    ? `The Department of Agriculture's Bureau of Soils and Water Management puts the whole of Quirino in climate ${type}.`
+    : `Quirino is listed in climate ${type}.`;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { loadData } from "../src/lib/data";
-import { centrePoint, loadLandFeatures, townHeights } from "../src/lib/land";
+import { basinSentence, centrePoint, climateSentence, loadLandFeatures, peakHeightSources, townHeights, type LandFeature } from "../src/lib/land";
 import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { TABS } from "../src/config/tabs";
@@ -116,6 +116,13 @@ describe("Land tab, real build", () => {
     const target = doc.getElementById(li.querySelector("a")!.getAttribute("href")!.slice(1))!;
     expect(target.querySelector("a")!.getAttribute("href")).toBe("https://peakvisor.com/adm/quirino.html");
   });
+  it("counts scene.ph heights apart from PeakVisor heights, and credits OpenStreetMap only for scene.ph", () => {
+    const s = section(doc, "mountains-heading");
+    expect(s).toContain("scene.ph lists 6 named peaks in Quirino; 2 have a mapped height. PeakVisor gives heights for 2 more.");
+    expect(s).toContain("The scene.ph peaks are as mapped on OpenStreetMap.");
+    expect(s).not.toContain("Peaks are as mapped on OpenStreetMap");
+    expect(s).not.toContain("mapped height, in metres");
+  });
   it("explains that a mapped summit and the model's highest point are different measures", () => {
     expect(section(doc, "mountains-heading")).toMatch(/different measures/);
     expect(section(doc, "mountains-heading")).toContain("1,767 m");
@@ -167,6 +174,25 @@ describe("Land tab, real build", () => {
     for (const t of targets) expect(marks, t).toContain(t);
     const firstSeen = [...new Set(marks.map((m) => Number(m.replace("ref-", ""))))];
     expect(firstSeen).toEqual([...firstSeen].sort((a, b) => a - b));
+  });
+});
+
+const row = (kind: LandFeature["kind"], value: number | null, sources: string[]): LandFeature => ({ kind, name: "X", value, whole: null, note: "", sources });
+describe("credit sentences follow the sources named in the row", () => {
+  it("counts peak heights by where the height comes from", () => {
+    const peaks = [row("peak", 1, ["scene-land-2026"]), row("peak", 2, ["peakvisor-quirino"]), row("peak", 3, ["wikipedia-quirino", "scene-land-2026"]), row("peak", null, ["scene-land-2026"])];
+    expect(peakHeightSources(peaks)).toEqual({ scene: 2, other: 1 });
+  });
+  it("basin: Wikipedia sentence only with the Wikipedia id, scene.ph only with its id", () => {
+    expect(basinSentence("Basin", ["scene-land-2026-other", "wikipedia-quirino"], 132)).toBe("scene.ph places all 132 of Quirino's barangays in the Basin, and Wikipedia puts the province in the upper part of the basin.");
+    expect(basinSentence("Basin", ["scene-land-2026-other", "peakvisor-quirino"], 132)).toBe("scene.ph places all 132 of Quirino's barangays in the Basin.");
+    expect(basinSentence("Basin", ["wikipedia-quirino"], null)).toBe("Quirino lies in the Basin, and Wikipedia puts the province in the upper part of the basin.");
+    expect(basinSentence("Basin", ["other-source"], null)).toBe("Quirino lies in the Basin.");
+  });
+  it("climate: the Bureau sentence only with the BSWM id", () => {
+    expect(climateSentence("Type III", ["bswm-quirino-arabica"])).toContain("Bureau of Soils and Water Management puts the whole of Quirino in climate Type III");
+    expect(climateSentence("Type III", ["scene-land-2026-other"])).toBe("Quirino is listed in climate Type III.");
+    expect(climateSentence("Type III", ["scene-land-2026-other"])).not.toContain("Bureau");
   });
 });
 

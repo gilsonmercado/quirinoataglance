@@ -12,7 +12,7 @@ Checked on 17 December 2026. Results: `match`, `differs`, `not reachable`.
 - **DENR River Basin Control Office** `rbco.denr.gov.ph`: not reachable (host not found).
 - **DENR-BMB Casecnan page** `https://bmb.gov.ph/casecnan-protected-landscape/`: not reachable (HTTP 403, 17 December 2026).
 - **NWRB** `https://nwrb.gov.ph/`: not reachable (HTTP 403, 17 December 2026). Nothing about the Cagayan River Basin was read.
-- Sources: `scene-land-2026` covers rivers, peaks and river_count (OpenStreetMap data, ODbL). `scene-land-2026-other` covers the protected landscape, basin and climate type (scene.ph's reading of government sources; no ODbL claim).
+- Sources: `scene-land-2026` covers rivers, peaks and river_count (OpenStreetMap data, ODbL). `scene-land-2026-other` covers Casecnan's part inside Quirino and the river basin (scene.ph's reading of government sources; no ODbL claim). Casecnan's whole area comes from `ra-11038-lawphil` and `protected-planet-casecnan`, and the climate type from `bswm-quirino-arabica`.
 
 ## To decide
 
@@ -39,10 +39,10 @@ On 17 December 2026 the scene.ph page was downloaded once with curl (HTTP 200, 8
 | Mount Dialanese | 1,808 m | "1,808 m" | scene-land-2026 | match |
 | Mount Otundo | 1,455 m | "1,455 m" | scene-land-2026 | match |
 | Blanco, Difun, Dumapata, Katgipsipan | no height | "height not mapped" (each) | scene-land-2026 | match |
-| Casecnan, whole | 86,247 ha (note) | "86,247 ha" with Republic Act No. 11038 | scene-land-2026-other | match |
+| Casecnan, whole | 86,247 ha (note) | "86,247 ha" with Republic Act No. 11038 | ra-11038-lawphil;protected-planet-casecnan | match |
 | Casecnan, inside Quirino | 203.45 km² (20,345 ha) | "20,345 ha", "7 of every 100 hectares" | scene-land-2026-other | match |
 | Cagayan River Basin | named; note on 132 | "132 of its barangays lie inside it" | scene-land-2026-other | match (wording unclear, flagged in note) |
-| Climate type | Type III | "Type III", "95 of every 100 parts" (95 not stored) | scene-land-2026-other | match |
+| Climate type | Type III | "Type III", "95 of every 100 parts" (95 not stored) | bswm-quirino-arabica | match |
 
 This is the first read, all from scene.ph. The Cross-check section below supersedes it for Casecnan's whole area, the climate type, Mount Dialanese, Difun, Dumapata, the basin and the Cagayan River's whole length.
 

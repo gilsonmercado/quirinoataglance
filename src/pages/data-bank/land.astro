@@ -15,7 +15,7 @@ import HazardsBox from "../../components/HazardsBox.astro";
 import BarList from "../../components/charts/BarList.astro";
 import { join } from "node:path";
 import { defaultDir, formatLongDate, formatYears, latest, loadData, provinceOf } from "../../lib/data";
-import { centrePoint, featuresOf, loadLandFeatures, townHeights } from "../../lib/land";
+import { basinSentence, centrePoint, climateSentence, featuresOf, loadLandFeatures, peakHeightSources, townHeights } from "../../lib/land";
 import { categoryInfo } from "../../config/categories";
 import { LAND, RAIN_MONTHS, TEMP_MONTHS } from "../../config/shown";
 import { createRefs } from "../../lib/refs";
@@ -90,7 +90,10 @@ const peakRefs = peaks.length ? featRefs(peaks) : [];
 const peakMarks = peaks.map((p) => featRefs([p]));
 const peakBars = peaks.map((p) => ({ label: p.name, value: p.value ?? 0, display: p.value === null ? "height not mapped" : `${num(p.value)} m` }));
 const topPeak = peaks.find((p) => p.value !== null) ?? null;
-const mappedCount = peaks.filter((p) => p.value !== null).length;
+const { scene: sceneHeights, other: otherHeights } = peakHeightSources(peaks);
+const peakLine =
+  `scene.ph lists ${peaks.length} named ${peaks.length === 1 ? "peak" : "peaks"} in Quirino; ${sceneHeights === 0 ? "none has" : `${sceneHeights} ${sceneHeights === 1 ? "has" : "have"}`} a mapped height.` +
+  (otherHeights > 0 ? ` PeakVisor gives ${otherHeights === 1 ? "a height" : "heights"} for ${otherHeights} more.` : "");
 
 // 5. Protected areas and the river basin.
 const protectedAreas = featuresOf(features, "protected_area");
@@ -237,10 +240,10 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       ) : (
         <>
           <p>
-            scene.ph lists {peaks.length} named {peaks.length === 1 ? "peak" : "peaks"} in Quirino; {mappedCount === 0 ? "none has" : `${mappedCount} ${mappedCount === 1 ? "has" : "have"}`} a mapped height.
+            {peakLine}
             <RefMark n={peakRefs} />
           </p>
-          <BarList items={peakBars} label="Named peaks by mapped height, in metres" ranked={false} />
+          <BarList items={peakBars} label="Named peaks by height, in metres" ranked={false} />
           <ul>
             {
               peaks.map((p, i) => (
@@ -258,7 +261,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
               </p>
             )
           }
-          <p>The peak figures from scene.ph and PeakVisor are not checked by this site. Peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
+          <p>The peak figures from scene.ph and PeakVisor are not checked by this site. The scene.ph peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
         </>
       )
     }
@@ -293,13 +296,12 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           {
             basins.map((r, i) => (
               <p>
-                {barangayCount ? `scene.ph places all ${num(barangayCount.value)} of Quirino's barangays in the ${r.name}` : `scene.ph places Quirino's barangays in the ${r.name}`}
-                {r.sources.length > 1 ? ", and Wikipedia puts the province in the upper part of the basin." : "."}
+                {basinSentence(r.name, r.sources, barangayCount ? barangayCount.value : null)}
                 {basinRefs[i].length > 0 && <RefMark n={basinRefs[i]} />}
               </p>
             ))
           }
-          <p>The river basin figure is not checked by this site (scene.ph was read on {READ_ON}).</p>
+          {basins.length > 0 && <p>The river basin figure is not checked by this site (scene.ph was read on {READ_ON}).</p>}
         </>
       )
     }
@@ -351,7 +353,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       ) : (
         <>
           <p>
-            The Department of Agriculture's Bureau of Soils and Water Management puts the whole of Quirino in climate <strong>{climate.name}</strong>. {TYPE_TEXT[climate.name] ?? ""}
+            {climateSentence(climate.name, climate.sources)} {TYPE_TEXT[climate.name] ?? ""}
             {climateRefs.length > 0 && <RefMark n={climateRefs} />}
           </p>
           <p>
