@@ -6,6 +6,7 @@ import { checkHistory, loadHistory } from "./history";
 import { checkStories, loadStories } from "./stories";
 import { checkLeaders, loadLeaders } from "./officials";
 import { CENSUS_DATES } from "../config/census";
+import { checkLandFeatures, loadLandFeatures } from "./land";
 import { checkOsmNames, loadOsmNames, OSM_NAMED_KINDS } from "./osm";
 import { checkAgeSex, checkVoters, loadAgeSex, loadVoters } from "./people";
 
@@ -370,6 +371,12 @@ export function validate(dir: string = defaultDir(), photosDir: string = PHOTOS_
     errors.push(...checkOsmNames(loadOsmNames(dir), sources, new Set(OSM_NAMED_KINDS)));
   } catch (e) {
     errors.push(`osm-names.csv: cannot load: ${(e as Error).message}`);
+  }
+  // land-features.csv is optional: without it the Land tab says "Data pending".
+  try {
+    errors.push(...checkLandFeatures(loadLandFeatures(join(dir, "land-features.csv")), sources));
+  } catch (e) {
+    errors.push(`land-features.csv: cannot load: ${(e as Error).message}`);
   }
   // age-sex.csv and voters.csv are optional: without them the loaders give no rows and the site says "Data pending".
   const figure = (indicator: string) => (place: string, year: number) =>

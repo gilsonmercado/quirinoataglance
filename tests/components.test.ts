@@ -343,7 +343,7 @@ describe("TabBar", () => {
       "/data-bank/",
       "/data-bank/people/",
       "/data-bank/places/",
-      "/data-bank/environmental/",
+      "/data-bank/land/",
       "/data-bank/economic/",
       "/government/",
       "/history/",

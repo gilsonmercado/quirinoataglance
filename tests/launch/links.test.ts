@@ -107,3 +107,20 @@ describe("old Public places address", () => {
     }
   });
 });
+
+// Old links to Land and climate land on the Land tab (Review Focus 3).
+describe("old Land and climate address", () => {
+  it.each(["/data-bank/environmental/", "/data-bank/environmental"])("%s ends on /data-bank/land/", async (path) => {
+    const { server, origin } = await serveDist();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + path);
+      await page.waitForURL(`${origin}/data-bank/land/`);
+      expect(await page.locator("h1").textContent()).toBe("Land");
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

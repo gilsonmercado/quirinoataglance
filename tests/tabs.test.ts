@@ -11,7 +11,7 @@ describe("tab bar on built pages", () => {
       ["data-bank", "overview"],
       ["data-bank/people", "people"],
       ["data-bank/places", "places"],
-      ["data-bank/environmental", "land"],
+      ["data-bank/land", "land"],
       ["data-bank/economic", "economy"],
       ["government", "government"],
       ["history", "history"],

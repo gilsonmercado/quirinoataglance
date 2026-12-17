@@ -12,5 +12,7 @@ export default defineConfig({
     "/data-bank/other": "/data-bank/people/",
     // Public places became the Places tab.
     "/data-bank/infrastructure": "/data-bank/places/",
+    // Land and climate became the Land tab.
+    "/data-bank/environmental": "/data-bank/land/",
   },
 });

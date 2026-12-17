@@ -5,8 +5,8 @@ import CategoryList from "../../components/CategoryList.astro";
 import { CATEGORIES } from "../../lib/data";
 import { categoryInfo } from "../../config/categories";
 
-// The Economy, Land and climate and Infrastructure pages have their own files (economic.astro, environmental.astro,
-// infrastructure.astro), so their styles (the tab bar's among them) are not sent with the other categories. People
+// The Economy, Land and Places pages have their own files (economic.astro, land.astro,
+// places.astro), so their styles (the tab bar's among them) are not sent with the other categories. People
 // (social) and registered voters (other) are on the People tab, people.astro; their old addresses forward there.
 export function getStaticPaths() {
   return CATEGORIES.filter((category) => !["economic", "social", "environmental", "infrastructure", "other"].includes(category)).map((category) => ({ params: { category } }));

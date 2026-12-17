@@ -10,8 +10,8 @@ import VitalSections from "../src/components/VitalSections.astro";
 
 // The category pages. People (social) and registered voters (other) are on the People tab, /data-bank/people/
 // (tests/people-tab.test.ts); their old addresses forward there.
-const CATEGORIES = ["economic", "environmental", "institutional"];
-const PAGES = [...CATEGORIES, "people", "places"];
+const CATEGORIES = ["economic", "institutional"];
+const PAGES = [...CATEGORIES, "people", "places", "land"];
 const ECONOMY_HEADINGS = [
   "Key figures",
   "Size of the economy",
@@ -34,7 +34,7 @@ for (const [name, root] of [
       const doc = page(root, "data-bank");
       expect(doc.querySelectorAll("h1")).toHaveLength(1);
       expect(doc.querySelector("h1")?.textContent).toBe("Data Bank");
-      for (const href of [...CATEGORIES.map((c) => `/data-bank/${c}`), "/data-bank/people/", "/data-bank/places/"]) {
+      for (const href of [...CATEGORIES.map((c) => `/data-bank/${c}`), "/data-bank/people/", "/data-bank/places/", "/data-bank/land/"]) {
         const a = doc.querySelector(`main ul.entries a[href="${href}"]`);
         expect(a, href).not.toBeNull();
         expect(a!.closest("li")!.textContent).toMatch(/\d+ indicators?/);
@@ -94,13 +94,6 @@ describe("data bank, fixture build", () => {
     }
   });
 
-  it("shows the newest annual rainfall as a key figure, with months and other figures pending", () => {
-    const doc = page("dist-fixture", "data-bank/environmental");
-    expect(doc.querySelectorAll(".chart")).toHaveLength(0);
-    expect(doc.body.textContent).toContain("2,200 mm");
-    expect(doc.querySelectorAll(".pending").length).toBeGreaterThan(0);
-  });
-
   it("index counts indicators from the data", () => {
     const doc = page("dist-fixture", "data-bank");
     const li = doc.querySelector('main ul.entries a[href="/data-bank/people/"]')!.closest("li")!;
@@ -137,9 +130,8 @@ describe("section headings are unchanged by the page banner", () => {
       expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent), path).toEqual(sections);
     };
     check("data-bank", ["Categories"]);
-    for (const c of CATEGORIES.filter((c) => c !== "economic" && c !== "environmental")) check(`data-bank/${c}`, ["Indicators"]);
+    for (const c of CATEGORIES.filter((c) => c !== "economic")) check(`data-bank/${c}`, ["Indicators"]);
     check("data-bank/economic", ECONOMY_HEADINGS);
-    check("data-bank/environmental", ["Key figures", "Rain and temperature through the year", "Height above sea level", "Know your hazards", "Not yet available"]);
   });
 });
 
