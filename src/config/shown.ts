@@ -56,6 +56,7 @@ export const ECONOMY = {
   povertyLow: "poverty_margin_low_pct",
   povertyHigh: "poverty_margin_high_pct",
   povertyLine: "poverty_line_php",
+  incomeClass: "income_class",
   palay: "palay_production_t",
   corn: "corn_production_t",
 } as const;

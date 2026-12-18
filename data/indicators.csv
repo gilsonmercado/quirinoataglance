@@ -107,3 +107,4 @@ livestock_chicken_head,economic,Chicken (number on 1 January),head,0,
 livestock_duck_head,economic,Duck (number on 1 January),head,0,
 fish_aquaculture_t,economic,Fish farming (aquaculture),metric tons,0,
 fish_municipal_t,economic,Municipal fishing,metric tons,0,
+income_class,economic,Income class (1 is the highest),class,0,income_class

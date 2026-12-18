@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
-import { matchByPsgc, mergeRows, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
+import { matchByPsgc, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
 import { readPsgcWorkbook, selectProvince, checkSums, PSGC_POP_HEADER } from "./psgc-parse";
 
 export const SRC_PSGC = "psa-psgc-4q-2023";
@@ -39,7 +39,7 @@ function main() {
   const missingInFile = ours.filter((p) => !sel.barangays.some((b) => b.code === p.psgc));
   const fresh: Row[] = withCount.map((m) => ({ place: m.id, indicator: "population", year: "2020", value: String(m.item.pop), source: SRC_PSGC, licence: LICENCE }));
   const own = new Set([SRC_PSGC]);
-  writeFileSync("data/observations.csv", crlf(toCsv(["place", "indicator", "year", "value", "source", "licence"], mergeRows(obsAll, fresh, own))));
+  writeFileSync("data/observations.csv", crlf(toCsv(["place", "indicator", "year", "value", "source", "licence"], [...obsAll.filter((r) => !(own.has(r.source) && r.indicator === "population")), ...fresh])));
   const src = [{ id: SRC_PSGC, name: SRC_PSGC_NAME, url: ARCHIVE_URL, licence: LICENCE, short_name: "PSA PSGC 4Q 2023, 2020 census (barangays)" }];
   writeFileSync("data/sources.csv", crlf(toCsv(["id", "name", "url", "licence", "short_name"], mergeSources(readCsv("sources.csv"), src, own))));
   writeLastChecked("data", todayIso());

@@ -113,7 +113,7 @@ describe("barangay 2020 rows in the data", () => {
   const obs = read("observations.csv");
   const places = read("places.csv");
   it("come from the PSGC source and add up to each town's 2020 count", () => {
-    const rows = obs.filter((o) => o.source === "psa-psgc-4q-2023");
+    const rows = obs.filter((o) => o.source === "psa-psgc-4q-2023" && o.indicator !== "income_class");
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.indicator === "population" && r.year === "2020")).toBe(true);
     for (const t of places.filter((p) => p.type === "municipality")) {

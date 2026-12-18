@@ -65,13 +65,13 @@ The poverty table `0041F3DF02A` (Table 2a) has the same Quirino values as `0031F
 | Municipal fishing 2025 | 413 t | `413.00` (all inland; the marine row has no figure) | "Municipal fishing 413" | psa-openstat-animals-fish | match |
 | Local government income FY 2025 | 2,200,000,000 PHP | not in PSA | "₱2.2 billion" | scene-economy-2026 | scene.ph only, not checked by this site |
 | Local government spending FY 2025 | 1,400,000,000 PHP | not in PSA | "₱1.4 billion" | scene-economy-2026 | scene.ph only, not checked by this site |
-| Income class | not stored | PSA PSGC 4Q 2023: `3rd` | "1st class" | none | differs (see below) |
+| Income class | 3 (2023) | PSA PSGC 4Q 2023: `3rd` | "1st class" | psa-psgc-4q-2023 | differs (see below); PSA figure stored |
 
 The latest GDP, growth, per person and poverty share in the data match PSA and scene.ph. The importer also found no change in any figure that was already stored: after the run, no existing observation changed.
 
 ## To decide
 
-1. **Income class.** The PSA PSGC datafile for the 4th quarter of 2023 (Internet Archive copy) gives `"0205700000","Quirino","025700000","Prov",...,"3rd"`. scene.ph says "1st class" and Wikipedia says "1st provincial income class". The PSA file is older than both, and PSA's own page is not reachable now. The data model has no text values: an observation value must be a number. So `income_class_text` stays pending. No figure is stored. The owner needs to choose: store PSA's "3rd" with the year 2023, or wait for a newer PSGC file.
+1. **Income class (decided by the controller, 18 December 2026: PSA figure stored).** Stored as `income_class` = 3, year 2023, source `psa-psgc-4q-2023` (Internet Archive copy of the PSA PSGC datafile, 4th quarter 2023). Exact quote from the xlsx row: `["0205700000","Quirino","025700000","Prov","","","3rd",...,"188991","","203828"]`, column "Income Classification" = "3rd". scene.ph says "1st class" and Wikipedia says "1st provincial income class": these **differ** from PSA. The PSA figure is as of the 4th quarter of 2023, and the class may have changed since. `income_class_text` stays defined and pending.
 2. **Poverty margin.** PSA publishes the limits as whole numbers (8 and 13 for 2023). scene.ph shows 7.5% to 12.9%. These come from the share (10.2) and the standard error (1.4): 10.2 - 1.96 x 1.4 = 7.5, 10.2 + 1.96 x 1.4 = 12.9. The stored figures are the PSA ones. The page shows "8% to 13%".
 3. **Local government money.** Neither PSA nor BLGF (403) could be read. The two figures come from scene.ph and carry its rounding (0.1 billion pesos).
 4. **Sources page size.** `/sources/` measures 10,225 B gzip against the 10,240 B budget (15 B to spare). It was about 10,059 B before. Two new rows (animals and fish; scene.ph economy) and the longer poverty and crops names use the difference. One more source row will go over the budget.
