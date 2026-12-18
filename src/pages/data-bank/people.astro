@@ -177,7 +177,7 @@ const vitalMarks = {
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
 ---
 
-<Base title="People" description="How many people live in Quirino at each census. Also the province compared with its neighbours, towns, age and sex, voters, households, births and deaths.">
+<Base title="People" description="How many people lived in Quirino at each census, how the province compares with its neighbours, and its towns, age and sex, voters, households, births and deaths.">
   <PageBanner title="People" lede={lede} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
   <TabBar current="people" />
 

@@ -86,7 +86,7 @@ describe("Places tab, real build", () => {
     expect(doc.body.textContent).not.toMatch(/\bNaN\b|undefined/);
   });
   it("links to the Atlas and has the map once", () => {
-    expect(doc.querySelector('main a[href="/atlas/"]')?.textContent).toBe("Look closely at the Atlas");
+    expect(doc.querySelector('main a[href="/atlas/"]')?.textContent).toBe("See the towns in more detail on the Atlas");
     expect(doc.querySelectorAll(".townmap")).toHaveLength(1);
   });
   it("has the town table, six rows, the town linked", () => {

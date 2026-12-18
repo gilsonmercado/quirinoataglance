@@ -108,7 +108,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       Pick what the map shows. A darker town has more of the chosen figure. Each town has a name on the map. The table below gives the same figures in words and numbers.
       {mapRefs.length > 0 && <RefMark n={mapRefs} />}
     </p>
-    <p><a href="/atlas/">Look closely at the Atlas</a></p>
+    <p><a href="/atlas/">See the towns in more detail on the Atlas</a></p>
   </section>
 
   <section aria-labelledby="towns-heading">
@@ -191,7 +191,10 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {shownKinds.map((k, i) => <KeyFigure label={osmLabel(k.indicator)} place={province.id} indicator={k.indicator} data={data} refs={osmMarks[i]} />)}
     </div>
     <p>
-      These counts are the places that people drew on OpenStreetMap, a map that anyone can edit.{readOn && ` The counts are for ${readOn}.`} The counts show only mapped places. Some places can be missing or counted two times. {osmNote} © OpenStreetMap contributors, ODbL.
+      These counts are the places that people drew on OpenStreetMap, a map that anyone can edit.{readOn && ` The counts are for ${readOn}.`} The counts show only mapped places. Some places can be missing or counted two times.
+    </p>
+    <p>
+      {osmNote} © OpenStreetMap contributors, ODbL.
     </p>
     {
       nameLists.map((l) => (

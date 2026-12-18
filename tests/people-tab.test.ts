@@ -356,6 +356,8 @@ describe("Sources page counts the age and voter rows", () => {
   it("credits geoBoundaries for the map outlines, not 'Not used for figures.'", () => {
     const li = squash(docOf(read("dist", "sources")).querySelector("li#geoboundaries-phl-adm3")!.textContent);
     expect(li).toContain("Supplies the map outlines on this site.");
+    const ocha = squash(docOf(read("dist", "sources")).querySelector("li#ocha-cod-ab-phl")!.textContent);
+    expect(ocha).toContain("Supplies the map outlines on this site.");
     expect(li).not.toContain("Not used for figures.");
   });
 });

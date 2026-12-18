@@ -151,7 +151,7 @@ describe("Land tab, real build", () => {
   });
   it("names the Casiguran station as scene.ph's statement, with scene.ph's mark", () => {
     const p = [...doc.querySelectorAll('[aria-labelledby="climate-heading"] p')].find((x) => x.textContent!.includes("Casiguran"))!;
-    expect(squash(p.textContent)).toContain("scene.ph names the PAGASA station at Casiguran, 51 km away, as the nearest.");
+    expect(squash(p.textContent)).toContain("scene.ph names the station of the Philippine Atmospheric, Geophysical and Astronomical Services Administration (PAGASA) at Casiguran, 51 km away, as the nearest.");
     const url = doc.getElementById(p.querySelector("a")!.getAttribute("href")!.slice(1))!.querySelector("a")!.getAttribute("href");
     expect(url).toBe("https://scene.ph/atlas/quirino");
   });
