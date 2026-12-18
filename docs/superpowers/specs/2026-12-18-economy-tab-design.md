@@ -58,3 +58,8 @@ Town-level economy figures; prices, wages or jobs (no source chosen); projection
 ## Left to the builder
 
 Which other crops, livestock and fish to show (up to 8, the biggest by volume in the newest year PSA or DA gives); line or bars for each series; how growth below zero is drawn.
+
+## Owner instructions added 18 December 2026
+
+- "if there is a PSA data use the PSA data": where PSA publishes a figure for Quirino, the PSA figure is the one shown. DA, BLGF or others are shown only where PSA has no figure, or credited as a second source when they agree with PSA. If another source differs from PSA, the PSA figure is shown and the difference is recorded in the check file only.
+- "in sentence or descriptions always use ASD-STE100": every sentence and description on the tab (lede, notes, captions, labels, pending and credit lines) follows ASD-STE100 Simplified Technical English (see `CLAUDE.md`). Names, source titles and units are not changed. This is a standing rule for all later work.

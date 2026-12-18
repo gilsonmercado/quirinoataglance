@@ -17,6 +17,8 @@
 - No chart library, no `data-chart`, no JavaScript charts. Existing tokens and components only.
 - Tab budget: measured gzip rounded up to the next 512 B, never above 20480. `/sources/` budget 10240 is not raised: if it would go over, stop and report BLOCKED so the owner can be asked.
 - "official" never in page text. No provincial seal. CSVs are CRLF; keep `data/sources.csv` order and append.
+- PSA wins: where PSA publishes a figure, show the PSA figure; other sources only where PSA has none, or as a second credit when they agree; a differing non-PSA value goes in the check file only.
+- All page text (lede, notes, captions, labels, pending and credit lines) in ASD-STE100 Simplified Technical English: descriptive sentences ≤ 25 words, one topic per sentence, active voice, simple tenses, no phrasal verbs, approved words, the same term for the same thing. Names, source titles and units unchanged. Tests check sentence length on the built page.
 - Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
