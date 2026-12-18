@@ -160,7 +160,7 @@ describe("People tab, births and deaths (real data)", () => {
 
   it("says that late registration can raise the latest year", () => {
     expect([...vital.querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
-      "These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.",
+      "These are births and deaths registered with the Philippine Statistics Authority (PSA). Some people register late. So the figure for the latest year can still rise.",
     );
   });
 
@@ -185,7 +185,7 @@ describe("People tab, births and deaths (real data)", () => {
 
   it("says the table lists the newest year first and scrolls back to 2013", () => {
     expect([...vital.querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
-      "The table lists the newest year first. Scroll inside the table to see earlier years, back to 2013.",
+      "The table lists the newest year first. To see earlier years back to 2013, scroll in the table.",
     );
   });
 

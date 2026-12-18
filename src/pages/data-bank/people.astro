@@ -48,7 +48,7 @@ const in2010 = census.find((r) => r.year === 2010);
 const change = newest && in2010 && newest.year > 2010 ? ((newest.population - in2010.population) / in2010.population) * 100 : null;
 const lede = newest
   ? `In the ${newest.year} census, ${num(newest.population)} people lived in ${province.name}` +
-    (change === null ? "." : `, ${Math.abs(change).toFixed(1)}% ${change >= 0 ? "more" : "fewer"} than in 2010.`)
+    (change === null ? "." : `. This is ${Math.abs(change).toFixed(1)}% ${change >= 0 ? "more" : "fewer"} than in 2010.`)
   : categoryInfo.social.text;
 const censusPoints = census.flatMap((r) => [pointAt(place, "population", r.year), pointAt(place, "households", r.year)]).filter((p) => p !== undefined);
 const censusRefs = cite(censusPoints);
@@ -177,7 +177,7 @@ const vitalMarks = {
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
 ---
 
-<Base title="People" description="How many people live in Quirino, census by census; the province among its neighbours; towns, age and sex, voters, households, births and deaths.">
+<Base title="People" description="How many people live in Quirino at each census. Also the province compared with its neighbours, towns, age and sex, voters, households, births and deaths.">
   <PageBanner title="People" lede={lede} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
   <TabBar current="people" />
 
@@ -200,19 +200,19 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             columns={[
               { key: "date", label: "Census and date" },
               { key: "population", label: "Population", numeric: true },
-              { key: "growth", label: "Growth a year since the census before", numeric: true },
+              { key: "growth", label: "Growth each year since the previous census", numeric: true },
               { key: "households", label: "Households", numeric: true },
               { key: "size", label: "People per household", numeric: true },
             ]}
             rows={censusTable}
           />
           <p>
-            Newest census first.{hasOld && ` Counts before 2000 cover the area as it was then, which is not always the same as today's province. In 1939 only the Maddela area had people counted. Quirino became a province in 1971, so growth is given only between counts from ${FIRST_COMPARABLE_CENSUS} on.`} – means no figure for that census.
+            The newest census is first. A dash (–) means there is no figure for that census.{hasOld && " Counts before 2000 cover the area as it was then. This area is not always the same as the province today. In 1939 the census counted people in the Maddela area only."}
             <RefMark n={censusRefs} />
           </p>
           <p>
-            Growth a year is worked out by this site from the counts and census dates.
-            {workedOut.length > 0 && ` So is people per household for ${[...workedOut].sort((a, b) => a - b).join(" and ")}: people in households divided by households.`}
+            {hasOld && `Quirino became a province in 1971. This site gives growth only between counts of ${FIRST_COMPARABLE_CENSUS} or later. `}This site calculates the growth each year from the counts and the census dates.
+            {workedOut.length > 0 && ` This site also calculates people per household for ${[...workedOut].sort((a, b) => a - b).join(" and ")}. It divides the number of people in households by the number of households.`}
             {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
           </p>
         </>
@@ -227,7 +227,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         <>
           <BarList items={cvItems} label={`People in each province of Cagayan Valley, ${cvYear}`} />
           <p>
-            In {cvYear}, {province.name} was {ordinal(cvRank)} of the {cvItems.length} provinces of Cagayan Valley by number of people: about {Math.round((newest.population / cvTotal) * 100)} of every 100 people in the region lived here.
+            In {cvYear}, {province.name} was {ordinal(cvRank)} of the {cvItems.length} provinces of Cagayan Valley by number of people. About {Math.round((newest.population / cvTotal) * 100)} of every 100 people in the region lived here.
             <RefMark n={cvRefs} />
           </p>
         </>
@@ -257,7 +257,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         <>
           <SplitBar parts={townParts} label={`Of every 100 people in ${province.name} in ${cvYear}, how many lived in each town`} />
           <p>
-            Of every 100 people in {province.name} in {cvYear}, the number living in each town, worked out by this site from the census counts.
+            This site calculates, from the census counts, how many of every 100 people in {province.name} lived in each town in {cvYear}.
             <RefMark n={townRefs} />
           </p>
         </>
@@ -303,7 +303,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             <PendingNotice />
           )}
           <p>
-            These count people living in households, so they add up to a little less than the whole population.
+            These figures count people who live in households. Their sum is a little less than the whole population.
             <RefMark n={[...new Set([...broadRefs, ...ageRefs])].sort((a, b) => a - b)} />
           </p>
         </>
@@ -335,7 +335,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={voterTable}
           />
           <p>
-            This is the voters' list on {formatLongDate(asOf!)}: people registered to vote, not the population. It was counted on a different day from the census.
+            This is the voters' list on {formatLongDate(asOf!)}. It counts people who are registered to vote. It is not the population. The census counted on a different day.
             <RefMark n={voterRefs} />
           </p>
         </>
@@ -371,7 +371,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={hhTable}
           />
           <p>
-            A household is people who live together and share meals. The number of people in households is a little less than the population.
+            A household is a group of people who live together and share meals. The number of people in households is a little less than the population.
             <RefMark n={hhRefs} />
           </p>
         </>

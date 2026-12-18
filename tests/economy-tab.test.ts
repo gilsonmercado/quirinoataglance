@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { JSDOM } from "jsdom";
 import { latest, loadData, provinceOf, series } from "../src/lib/data";
 import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { TABS } from "../src/config/tabs";
 import { ECONOMY_INDUSTRY_PREFIX } from "../src/config/shown";
-import { PHRASAL } from "./setup/ste";
+import { docOf, squash, steBlocks, steTabSuite } from "./setup/ste";
 
-const docOf = (root: string, path: string) => new JSDOM(readFileSync(`${root}/${path}/index.html`, "utf8")).window.document;
-const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 const data = loadData("data");
 const province = provinceOf(data).id;
 
@@ -167,30 +164,10 @@ describe("Economy tab, real build", () => {
   });
 });
 
-// The STE checks below cover sentence length (25 words), a list of phrasal verbs, "FY" and the abbreviations only.
-// They do not check passive voice or grammar, so a person must still read the text.
-// ASD-STE100 on the built page: sentence length, phrasal verbs, and no "FY". Names, source titles and units stay as they are.
-const blocks = (d: Document) => [...d.querySelectorAll("main p, main li, main caption, main th, main td, main h1, main h2, main h3")].map((e) => squash(e.textContent));
-const sentences = (block: string) => block.split(/(?<=[.!?])\s+/).filter(Boolean);
-describe("Economy tab text follows ASD-STE100 (checked on the built page)", () => {
-  for (const root of ["dist", "dist-fixture", "dist-pending"]) {
-    const doc = docOf(root, "data-bank/economy");
-    it(`${root}: no sentence has more than 25 words`, () => {
-      const long = blocks(doc).flatMap(sentences).filter((s) => s.split(" ").length > 25);
-      expect(long).toEqual([]);
-    });
-    it(`${root}: no phrasal verb from the shared list, and no "FY"`, () => {
-      const text = blocks(doc).join(" ");
-      for (const p of PHRASAL) expect(text, p).not.toMatch(new RegExp(`\\b${p}\\b`, "i"));
-      expect(text).not.toMatch(/\bFY\b/);
-    });
-  }
-  it("catches a long sentence and a phrasal verb (self check)", () => {
-    expect(sentences("One two. " + "word ".repeat(26).trim() + ".").filter((s) => s.split(" ").length > 25)).toHaveLength(1);
-    expect(PHRASAL).toContain("leaves out");
-  });
+steTabSuite("data-bank/economy");
+describe("Economy tab text rules that only Economy has", () => {
   it("explains PSA once before it is used, writes pesos and not PHP, and writes metric tons and not a bare t", () => {
-    const text = blocks(docOf("dist", "data-bank/economy")).join(" ");
+    const text = steBlocks(docOf("dist", "data-bank/economy")).join(" ");
     const full = text.indexOf("Philippine Statistics Authority (PSA)");
     const bare = text.search(/\bPSA\b/);
     expect(full).toBeGreaterThanOrEqual(0);
@@ -203,7 +180,7 @@ describe("Economy tab text follows ASD-STE100 (checked on the built page)", () =
     expect(/\d t\b/.test("49,084 t")).toBe(true);
   });
   it("uses one term for the size of the economy: no GDP or output on the page", () => {
-    const text = blocks(docOf("dist", "data-bank/economy")).join(" ");
+    const text = steBlocks(docOf("dist", "data-bank/economy")).join(" ");
     expect(text).not.toMatch(/\bGDP\b|gross domestic product|\boutput\b/i);
   });
 });
