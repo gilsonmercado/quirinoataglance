@@ -136,7 +136,7 @@ These show on the Economy page (`/data-bank/economy/`), and the size of the econ
 
 For these, the import also stops, and writes nothing, if a table has a new title or unit, if a cell holds something that is neither a number nor one of PSA's blank marks, if there are not exactly 16 industries or they do not add up to the total, if the total, the per-person figure and the population do not agree with each other, or if an industry has no row in `data/indicators.csv`. Ask someone who can program to look at the message.
 
-The Economy page says "The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise." That sentence is written into the page (`src/pages/data-bank/economy.astro`). Check that it is still true when PSA publishes new poverty figures.
+The Economy page says "The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise." The page file (`src/pages/data-bank/economy.astro`) contains that sentence. Check that it is still true when PSA publishes new poverty figures.
 
 **Still pending on the Economy page:** nothing. Local government income and spending come from scene.ph, and the income class comes from PSA's PSGC datafile. See "Adding to the Economy tab" below.
 
@@ -242,7 +242,7 @@ The Economy tab shows the size of the economy, growth, income per person, the 16
 - **To change the two money figures,** open `data/observations.csv`. Find the two rows for `quirino` with the indicators `lgu_income_php` and `lgu_expenditure_php`. Change the `year` and the `value` (in pesos, with no commas). Keep the source id `scene-economy-2026`. If you find the figures at PSA or BLGF, use that source instead. Add its row to `data/sources.csv` first. The importer does not touch these two rows.
 - **Income class.** The page shows the PSA figure as of the 4th quarter of 2023 (3rd class). PSA publishes it in the Philippine Standard Geographic Code (PSGC) datafile. Other pages say "1st class", but the PSA figure comes first. The class can change. When PSA publishes a new datafile, run `npm run import:psgc -- <path to the .xlsx>`. Then check the income class in `data/observations.csv`. Change the year to match the datafile.
 - **Check.** Run `npm run check:data`. It must print "Data OK". If it does not, read the message. It names the row and the problem.
-- **Page weight.** The Economy tab has its own size limit, 14 KB (14,336 bytes) after gzip compression. The limit is set in `TAB_BUDGETS` in `tests/launch/budget.test.ts`. The page measured 14,222 bytes on 18 December 2026. Gzip makes a file smaller for sending, and KB means 1,024 bytes. After you add data, run `npm run test:launch`. If the page is over its limit, do not raise the limit. Tell the owner first.
+- **Page weight.** The Economy tab has its own size limit, 14 KB (14,336 bytes) after gzip compression. `TAB_BUDGETS` in `tests/launch/budget.test.ts` sets the limit. The page measured 14,222 bytes on 18 December 2026. Gzip makes a file smaller for sending, and KB means 1,024 bytes. After you add data, run `npm run test:launch`. If the page is over its limit, do not raise the limit. Tell the owner first.
 - **Size limits.** Ask the owner before you raise any size limit. No tab page may go above 20 KB.
 - **Record.** The record of how each figure was checked is in `docs/checks/economy-tab.md`.
 
