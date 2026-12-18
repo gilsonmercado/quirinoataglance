@@ -44,8 +44,10 @@ describe("Economy tab, real build", () => {
     expect(text).toContain("134,518");
     expect(text).toContain("10.2");
     expect(squash(doc.querySelector(".page-banner .intro")!.textContent)).toBe(
-      "The size of the economy was 28,506 million pesos in 2025. In 2025, the size of the economy increased by 6.3%.",
+      "The size of the economy was 28,506 million pesos in 2025. In 2025, the size of the economy increased by 6.3%. This growth does not include price increases.",
     );
+    // The size is in the money of the year; the growth is not. The lede and the bar note must say so.
+    expect(squash(section(doc, "size-heading").textContent)).toContain("This growth does not include price increases.");
     const labels = [...section(doc, "figures-heading").querySelectorAll(".key-figure .label")].map((l) => l.textContent);
     expect(labels).toEqual(["Size of the economy", "Per person", "Growth in a year", "People below the poverty line"]);
   });
@@ -59,6 +61,11 @@ describe("Economy tab, real build", () => {
   });
 
   // Review Focus 1: growth below zero is a minus sign in the table and a bar below the zero line.
+  it("writes the rice line chart end values with the decimals of the indicator, like the table", () => {
+    const ends = squash(section(doc, "farming-heading").querySelector(".line .ends")!.textContent);
+    expect(ends).toContain("113,403");
+    expect(ends).not.toContain("113,403.47");
+  });
   it("shows 2020 growth with a minus sign in the table", () => {
     const table = [...doc.querySelectorAll("table")].find((t) => t.querySelector("caption")?.textContent === "Size of the economy and growth, by year")!;
     const rows = [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
@@ -160,6 +167,8 @@ describe("Economy tab, real build", () => {
   });
 });
 
+// The STE checks below cover sentence length (25 words), a list of phrasal verbs, "FY" and the abbreviations only.
+// They do not check passive voice or grammar, so a person must still read the text.
 // ASD-STE100 on the built page: sentence length, phrasal verbs, and no "FY". Names, source titles and units stay as they are.
 const blocks = (d: Document) => [...d.querySelectorAll("main p, main li, main caption, main th, main td, main h1, main h2, main h3")].map((e) => squash(e.textContent));
 const sentences = (block: string) => block.split(/(?<=[.!?])\s+/).filter(Boolean);

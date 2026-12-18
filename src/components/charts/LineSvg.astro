@@ -1,7 +1,7 @@
 ---
 interface Series { label: string; points: { x: number; y: number }[]; dash?: boolean }
-interface Props { series: Series[]; xLabels: number[]; label: string }
-const { series, xLabels } = Astro.props;
+interface Props { series: Series[]; xLabels: number[]; label: string; decimals?: number }
+const { series, xLabels, decimals } = Astro.props;
 const W = 100, H = 50, PAD = 3, XPAD = 6;
 const pts = series.flatMap((s) => s.points);
 const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
@@ -17,7 +17,7 @@ const paths = series.map((s, i) => ({
 }));
 const first = series[0]?.points[0];
 const last = series[0]?.points[series[0].points.length - 1];
-const fmt = (n: number) => n.toLocaleString("en-US");
+const fmt = (n: number) => n.toLocaleString("en-US", decimals === undefined ? {} : { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
 // With two or more lines, say which line the end values belong to.
 const prefix = series.length > 1 && series[0] ? `${series[0].label}, ` : "";
 ---

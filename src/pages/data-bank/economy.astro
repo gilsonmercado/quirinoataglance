@@ -19,6 +19,7 @@ import { formatParts, formatYears, latest, loadData, provinceOf, series } from "
 import { categoryInfo } from "../../config/categories";
 import { ECONOMY, ECONOMY_FARM_PREFIXES, ECONOMY_INDUSTRY_PREFIX } from "../../config/shown";
 import { createRefs } from "../../lib/refs";
+import { billions, classWhen, notChecked, ordinal, LGU_LABELS } from "../../lib/lgu-figures";
 
 const data = loadData();
 const province = provinceOf(data).id;
@@ -26,7 +27,6 @@ const num = (n: number) => n.toLocaleString("en-US");
 const dec = (n: number, d: number) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
 // A figure below zero gets a minus sign (U+2212); a figure that rounds to zero gets none.
 const signed = (n: number, d = 1) => `${Math.round(n * 10 ** d) < 0 ? "−" : ""}${dec(Math.abs(n), d)}`;
-const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 const show = (value: number, id: string) => formatParts(value, id, data).number;
 const stripNote = (label: string) => label.replace(/ \(number on 1 January\)$/, "");
 
@@ -47,7 +47,6 @@ const ticks = (ys: number[]) => {
   const first = ys[0], last = ys[ys.length - 1];
   return [first, ...ys.filter((y) => y % 10 === 0 && y - first >= 4 && last - y >= 4), last];
 };
-const NOT_CHECKED = (source: string) => source.startsWith("scene-");
 
 // 1. Key figures.
 const gdp = pt(ECONOMY.gdp);
@@ -55,7 +54,7 @@ const growthNow = pt(ECONOMY.growth);
 const lede =
   (gdp ? `The size of the economy was ${num(gdp.value)} million pesos in ${gdp.year}.` : "") +
   (growthNow
-    ? ` In ${growthNow.year}, the size of the economy ${growthNow.value < 0 ? "decreased" : "increased"} by ${signed(Math.abs(growthNow.value))}%.`
+    ? ` In ${growthNow.year}, the size of the economy ${growthNow.value < 0 ? "decreased" : "increased"} by ${signed(Math.abs(growthNow.value))}%. This growth does not include price increases.`
     : "");
 const gdpRefs = cite([gdp]);
 const perPersonRefs = cite([pt(ECONOMY.perPerson)]);
@@ -161,8 +160,6 @@ const incomeClass = pt(ECONOMY.incomeClass);
 const incomeRefs = cite([income]);
 const spendingRefs = cite([spending]);
 const classRefs = cite([incomeClass]);
-const billions = (n: number) => `${dec(n / 1e9, 1)} billion`;
-const classWhen = incomeClass ? (incomeClass.source === "psa-psgc-4q-2023" ? "as of the 4th quarter of 2023" : `as of ${incomeClass.year}`) : "";
 
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
 ---
@@ -198,7 +195,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           {
             growthBars.length > 0 ? (
               <>
-                <p>Growth is the change from the year before, after the removal of price increases. A bar below the line means the size of the economy decreased.</p>
+                <p>Growth is the change from the year before. This growth does not include price increases. A bar below the line means the size of the economy decreased.</p>
                 <SignedBars items={growthBars} label="Growth in a year, in percent" />
                 {belowZero.map((p) => <p>The bar for {p.year} is below the line, because growth was {signed(p.value)}%.</p>)}
               </>
@@ -319,7 +316,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             These figures are harvests in metric tons. The table lists the newest year first. Scroll in the table to see earlier years, back to {harvestYears[harvestYears.length - 1]}.
             {harvestRefs.length > 0 && <RefMark n={harvestRefs} />}
           </p>
-          <LineSvg series={lineSeries} xLabels={ticks([...harvestYears].reverse())} label="Rice (palay) and corn harvests by year, in metric tons" />
+          <LineSvg series={lineSeries} decimals={0} xLabels={ticks([...harvestYears].reverse())} label="Rice (palay) and corn harvests by year, in metric tons" />
           <DataTable
             caption="Rice (palay) and corn harvests by year, in metric tons"
             columns={[
@@ -383,34 +380,34 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {
         income ? (
           <div class="fact">
-            <p class="label">Income of the provincial government</p>
+            <p class="label">{LGU_LABELS.income}</p>
             <p class="value">{billions(income.value)} <span class="unit">pesos</span></p>
-            <p class="year">Fiscal year {income.year}{NOT_CHECKED(income.source) && ", not checked by this site"} {incomeRefs.length > 0 && <RefMark n={incomeRefs} />}</p>
+            <p class="year">Fiscal year {income.year}{notChecked(income.source) && ", not checked by this site"} {incomeRefs.length > 0 && <RefMark n={incomeRefs} />}</p>
           </div>
         ) : (
-          <div class="fact"><p class="label">Income of the provincial government</p><PendingNotice /></div>
+          <div class="fact"><p class="label">{LGU_LABELS.income}</p><PendingNotice /></div>
         )
       }
       {
         spending ? (
           <div class="fact">
-            <p class="label">Spending of the provincial government</p>
+            <p class="label">{LGU_LABELS.spending}</p>
             <p class="value">{billions(spending.value)} <span class="unit">pesos</span></p>
-            <p class="year">Fiscal year {spending.year}{NOT_CHECKED(spending.source) && ", not checked by this site"} {spendingRefs.length > 0 && <RefMark n={spendingRefs} />}</p>
+            <p class="year">Fiscal year {spending.year}{notChecked(spending.source) && ", not checked by this site"} {spendingRefs.length > 0 && <RefMark n={spendingRefs} />}</p>
           </div>
         ) : (
-          <div class="fact"><p class="label">Spending of the provincial government</p><PendingNotice /></div>
+          <div class="fact"><p class="label">{LGU_LABELS.spending}</p><PendingNotice /></div>
         )
       }
       {
         incomeClass ? (
           <div class="fact">
-            <p class="label">Income class</p>
+            <p class="label">{LGU_LABELS.incomeClass}</p>
             <p class="value">{ordinal(incomeClass.value)} income class</p>
-            <p class="year">{classWhen}{NOT_CHECKED(incomeClass.source) && ", not checked by this site"} {classRefs.length > 0 && <RefMark n={classRefs} />}</p>
+            <p class="year">{classWhen(incomeClass.source, incomeClass.year)}{notChecked(incomeClass.source) && ", not checked by this site"} {classRefs.length > 0 && <RefMark n={classRefs} />}</p>
           </div>
         ) : (
-          <div class="fact"><p class="label">Income class</p><PendingNotice /></div>
+          <div class="fact"><p class="label">{LGU_LABELS.incomeClass}</p><PendingNotice /></div>
         )
       }
     </div>

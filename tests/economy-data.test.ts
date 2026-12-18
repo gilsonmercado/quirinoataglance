@@ -19,7 +19,9 @@ import {
 const data = loadData("data");
 const obs = (indicator: string) => data.observations.filter((o) => o.place === "quirino" && o.indicator === indicator);
 // A sentence needs a verb. This is a plain check: a known verb form or an "-s", "-ed" or "-ing" word that is not a noun in our texts.
-const VERB = /\b(is|are|was|were|does|do|did|has|have|had|gives?|shows?|counts?|rounds?|lists?|reads?|holds?|means?|uses?|checks?|keeps?|publishes?|publish|published|includes?|produces?|measures?|takes?|makes?|comes?|stays?|goes?|says?|calls?)\b/i;
+const VERB = /\b(is|are|was|were|does|do|did|has|have|had|reports?|gives?|shows?|counts?|rounds?|lists?|reads?|holds?|means?|uses?|checks?|keeps?|publishes?|publish|published|includes?|produces?|measures?|takes?|makes?|comes?|stays?|goes?|says?|calls?)\b/i;
+// These STE checks cover sentence length, a list of phrasal verbs, "FY" and the abbreviations only.
+// They do not check passive voice or grammar, so a person must still read the text.
 const steProblems = (text: string): string[] => {
   const problems: string[] = [];
   for (const p of PHRASAL) if (new RegExp(`\\b${p}\\b`, "i").test(text)) problems.push(`phrasal verb "${p}"`);
@@ -85,6 +87,9 @@ describe("economy data files", () => {
     for (const o of money) expect(o.source).toBe("scene-economy-2026");
     const scene = data.sources.find((s) => s.id === "scene-economy-2026")!;
     expect(scene.name).toMatch(/did not check them/);
+    // The money belongs to the provincial government. BLGF only reports it.
+    expect(scene.name).toContain("It gives the income and spending of the provincial government for the 2025 fiscal year. The Bureau of Local Government Finance (BLGF) reports these figures.");
+    expect(scene.name).not.toMatch(/income and spending of the Bureau/);
   });
   it("keeps every new source description in short sentences", () => {
     for (const s of [...ECONOMY_SOURCES, ...FARM_SOURCES, data.sources.find((x) => x.id === "scene-economy-2026")!]) {

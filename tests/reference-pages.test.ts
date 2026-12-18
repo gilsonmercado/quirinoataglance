@@ -177,6 +177,12 @@ describe("Glossary", () => {
     // These indicators have no glossary entry on purpose: the glossary page has no room (its budget is 8 KB).
     // An id that is not in this list must have a glossary id.
     const noGlossary = new Set(NO_GLOSSARY_ON_PURPOSE);
+    // A stale entry fails: each listed id must exist and must have an empty glossary_id.
+    for (const id of NO_GLOSSARY_ON_PURPOSE) {
+      const ind = ds.indicators.find((i) => i.id === id);
+      expect(ind, `${id} is not in data/indicators.csv`).toBeDefined();
+      expect(ind!.glossary_id, `${id} now has a glossary_id; remove it from the list`).toBe("");
+    }
     for (const i of ds.indicators) if (!i.glossary_id) expect(noGlossary.has(i.id), `${i.id} has no glossary_id`).toBe(true);
     for (const id of new Set(ds.indicators.filter((i) => i.glossary_id).map((i) => i.glossary_id))) {
       expect(d.getElementById(id), id).not.toBeNull();

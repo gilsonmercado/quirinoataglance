@@ -286,6 +286,8 @@ describe("economy data in the repository", () => {
   });
   it("keeps the animal and fish note exactly, and every importer-owned source row equals sources.csv", () => {
     const sources = read("sources.csv");
+    // Every economy source row (PPA, poverty, crops), compared in full.
+    for (const s of ECONOMY_SOURCES) expect(sources.find((x) => x.id === s.id)!.name, s.id).toBe(s.name);
     for (const s of FARM_SOURCES) {
       expect(sources.find((x) => x.id === s.id)!.name, s.id).toBe(s.name);
       expect(s.name).toContain("Fish figures do not include the current year, because its data is not complete".trim());

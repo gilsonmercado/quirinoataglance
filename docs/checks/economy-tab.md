@@ -74,8 +74,8 @@ The latest GDP, growth, per person and poverty share in the data match PSA and s
 1. **Income class (decided by the controller, 18 December 2026: PSA figure stored).** Stored as `income_class` = 3, year 2023, source `psa-psgc-4q-2023` (Internet Archive copy of the PSA PSGC datafile, 4th quarter 2023). Exact quote from the xlsx row: `["0205700000","Quirino","025700000","Prov","","","3rd",...,"188991","","203828"]`, column "Income Classification" = "3rd". scene.ph says "1st class" and Wikipedia says "1st provincial income class": these **differ** from PSA. The PSA figure is as of the 4th quarter of 2023, and the class may have changed since. `income_class_text` stays defined and pending.
 2. **Poverty margin.** PSA publishes the limits as whole numbers (8 and 13 for 2023). scene.ph shows 7.5% to 12.9%. These come from the share (10.2) and the standard error (1.4): 10.2 - 1.96 x 1.4 = 7.5, 10.2 + 1.96 x 1.4 = 12.9. The stored figures are the PSA ones. The page shows "8% to 13%".
 3. **Local government money.** Neither PSA nor BLGF (403) could be read. The two figures come from scene.ph and carry its rounding (0.1 billion pesos).
-4. **Sources page size.** `/sources/` measures 10,225 B gzip against the 10,240 B budget (15 B to spare). It was about 10,059 B before. Two new rows (animals and fish; scene.ph economy) and the longer poverty and crops names use the difference. One more source row will go over the budget.
-5. **Glossary.** No glossary entry was added, because the glossary page (8,141 B of 8,192 B) has no room. The new indicators have an empty `glossary_id`. `tests/reference-pages.test.ts` now skips an empty one.
+4. **Sources page size.** The Sources budget is now 12,288 B gzip (owner approved 18 December 2026). The page measures about 10,317 B in the build used for this check. It was about 10,059 B before the Economy rows. The new rows (animals and fish; scene.ph economy) and the longer poverty and crops names use the difference.
+5. **Glossary.** No glossary entry was added, because the glossary page (8,141 B of 8,192 B) has no room. The new indicators have an empty `glossary_id`. `tests/reference-pages.test.ts` holds an allowlist of these indicators. The test fails if an id on the list is missing from `data/indicators.csv` or has a `glossary_id`. It also fails if any other indicator has no `glossary_id`.
 
 ## Choices in the farm lists
 
@@ -103,6 +103,6 @@ One line for each figure on the page: the figure, its source and its status.
 - Rice (palay) and corn harvests, 1987 to 2025: PSA OpenSTAT (`psa-openstat-crops`). Checked against PSA.
 - Other crops 2025 (banana, cassava, coconut, mango, squash, gabi, mandarin, avocado): PSA OpenSTAT (`psa-openstat-crops`). Checked against PSA. Where scene.ph lists the same product, the value matches. No DA figure is used.
 - Animals on 1 January 2026 (swine, carabao, goat, cattle, chicken, duck) and fish 2025 (aquaculture, municipal fishing): PSA OpenSTAT (`psa-openstat-animals-fish`). Checked against PSA.
-- Local government income FY 2025 (2.2 billion PHP) and spending FY 2025 (1.4 billion PHP): scene.ph (`scene-economy-2026`). Not checked by this site. PSA has no figure and BLGF could not be read (HTTP 403). The page says so.
+- Local government income FY 2025 (2.2 billion PHP) and spending FY 2025 (1.4 billion PHP): scene.ph (`scene-economy-2026`). The page marks both figures "not checked by this site". The page does not say why PSA and BLGF figures are missing. This record says so: PSA has no figure, and BLGF could not be read (HTTP 403).
 - Income class, 3rd, 2023: PSA PSGC 4th quarter 2023 (`psa-psgc-4q-2023`). Checked against PSA. It differs from scene.ph and Wikipedia ("1st class"). The PSA figure is shown.
-- Page size: 14,209 bytes gzip against a limit of 14,336 bytes.
+- Page size: 14,222 bytes gzip against a limit of 14,336 bytes.

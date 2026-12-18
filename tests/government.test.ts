@@ -91,10 +91,22 @@ describe("/government/ (real data)", () => {
     }
     expect(leaders.filter((l) => l.as_of !== "2025-05-15").map((l) => l.office)).toEqual(["governor", "vice-governor"]);
   });
-  it("lists the three local government money items as pending", () => {
+  it("shows the money of the provincial government and the income class, with sources, and links to the Economy tab", () => {
     const section = [...d.querySelectorAll("section")].find((s) => s.querySelector("h2")?.textContent === "Local government money")!;
-    expect(section.querySelectorAll(".pending")).toHaveLength(3);
-    expect(section.querySelectorAll("h3")).toHaveLength(3);
+    expect(section.querySelectorAll(".pending")).toHaveLength(0);
+    const items = [...section.querySelectorAll("li")].map((li) => li.textContent!.replace(/\s+/g, " ").trim());
+    expect(items).toHaveLength(3);
+    expect(items[0]).toContain("Income of the provincial government: 2.2 billion pesos, fiscal year 2025, not checked by this site.");
+    expect(items[1]).toContain("Spending of the provincial government: 1.4 billion pesos, fiscal year 2025, not checked by this site.");
+    expect(items[2]).toContain("Income class: 3rd income class, as of the 4th quarter of 2023.");
+    expect(items[2]).not.toContain("not checked");
+    expect(items[0]).toContain("Source: scene.ph");
+    expect(items[2]).toContain("Source: PSA");
+    expect(section.querySelector('a[href="/data-bank/economy/"]')).not.toBeNull();
+    // The Economy tab uses the same terms.
+    const eco = page("dist", "data-bank/economy");
+    const ecoText = eco.body.textContent!.replace(/\s+/g, " ");
+    for (const t of ["Income of the provincial government", "Spending of the provincial government", "3rd income class"]) expect(ecoText).toContain(t);
   });
   it("never uses the letters 'official' in text, title or description", () => {
     expect(text(d)).not.toMatch(/official/i);

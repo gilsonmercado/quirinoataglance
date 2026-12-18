@@ -63,7 +63,6 @@ export const ECONOMY = {
 export const ECONOMY_INDUSTRY_PREFIX = "gdp_industry_";
 // Other crops (metric tons), livestock and poultry (head) and fish (metric tons): ids that start with one of these.
 export const ECONOMY_FARM_PREFIXES = ["farm_", "livestock_", "fish_"];
-export const ECONOMY_LOCAL_GOVERNMENT = ["lgu_income_php", "lgu_expenditure_php", "income_class_text"];
 
 // Indicators that stay defined in data/indicators.csv but are not shown on any page and are not counted as
 // missing: PSA publishes age head counts only, and the site never computes shares, so the pages show the
