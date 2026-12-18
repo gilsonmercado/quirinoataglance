@@ -7,6 +7,7 @@ import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { TABS } from "../src/config/tabs";
 import { RAIN_MONTHS, TEMP_MONTHS } from "../src/config/shown";
+import { steTabSuite } from "./setup/ste";
 
 const docOf = (root: string, path: string) => new JSDOM(readFileSync(`${root}/${path}/index.html`, "utf8")).window.document;
 const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -91,8 +92,8 @@ describe("Land tab, real build", () => {
   });
   it("lists rivers from the data: the count line, whole length only where known, each with its own marks", () => {
     const s = section(doc, "rivers-heading");
-    expect(s).toContain("Of the 15 rivers scene.ph counts, these 8 are listed.");
-    expect(s).toMatch(/Cagayan River: 102\.3 km inside Quirino, 521\.5 km in all\[\d+\], or about 505 km\[\d+\]; the two differ because it depends on how the river is measured\./);
+    expect(s).toContain("scene.ph counts 15 rivers. This page lists these 8.");
+    expect(s).toMatch(/Cagayan River: 102\.3 km inside Quirino, 521\.5 km in all\[\d+\]\. A second source gives about 505 km\[\d+\]\. The two lengths differ because the length depends on how people measure the river\./);
     expect(s).toMatch(/Dumatata River: 47\.6 km inside Quirino\[\d+\]\./);
     expect(s).not.toContain("Dumatata River: 47.6 km inside Quirino, ");
   });
@@ -118,18 +119,18 @@ describe("Land tab, real build", () => {
   });
   it("counts scene.ph heights apart from PeakVisor heights, and credits OpenStreetMap only for scene.ph", () => {
     const s = section(doc, "mountains-heading");
-    expect(s).toContain("scene.ph lists 6 named peaks in Quirino; 2 have a mapped height. PeakVisor gives heights for 2 more.");
-    expect(s).toContain("The scene.ph peaks are as mapped on OpenStreetMap.");
-    expect(s).not.toContain("Peaks are as mapped on OpenStreetMap");
+    expect(s).toContain("scene.ph lists 6 named peaks in Quirino. Of these, 2 have a mapped height. PeakVisor gives heights for 2 more.");
+    expect(s).toContain("OpenStreetMap contributors mapped the scene.ph peaks.");
+    expect(s).not.toContain("mapped the peaks");
     expect(s).not.toContain("mapped height, in metres");
   });
   it("explains that a mapped summit and the model's highest point are different measures", () => {
-    expect(section(doc, "mountains-heading")).toMatch(/different measures/);
+    expect(section(doc, "mountains-heading")).toMatch(/measure different things/);
     expect(section(doc, "mountains-heading")).toContain("1,767 m");
   });
   it("says what scene.ph says about the river basin, without the unclear-wording note", () => {
     const s = section(doc, "protected-heading");
-    expect(s).toContain("scene.ph places all 132 of Quirino's barangays in the Cagayan River Basin, and Wikipedia puts the province in the upper part of the basin.");
+    expect(s).toContain("scene.ph places all 132 of Quirino's barangays in the Cagayan River Basin. Wikipedia puts the province in the upper part of the basin.");
     expect(s).not.toMatch(/unclear/i);
   });
   it("states Casecnan's whole area from Republic Act No. 11038, with Protected Planet as a second credit", () => {
@@ -184,14 +185,14 @@ describe("credit sentences follow the sources named in the row", () => {
     expect(peakHeightSources(peaks)).toEqual({ scene: 2, other: 1 });
   });
   it("basin: Wikipedia sentence only with the Wikipedia id, scene.ph only with its id", () => {
-    expect(basinSentence("Basin", ["scene-land-2026-other", "wikipedia-quirino"], 132)).toBe("scene.ph places all 132 of Quirino's barangays in the Basin, and Wikipedia puts the province in the upper part of the basin.");
+    expect(basinSentence("Basin", ["scene-land-2026-other", "wikipedia-quirino"], 132)).toBe("scene.ph places all 132 of Quirino's barangays in the Basin. Wikipedia puts the province in the upper part of the basin.");
     expect(basinSentence("Basin", ["scene-land-2026-other", "peakvisor-quirino"], 132)).toBe("scene.ph places all 132 of Quirino's barangays in the Basin.");
-    expect(basinSentence("Basin", ["wikipedia-quirino"], null)).toBe("Quirino lies in the Basin, and Wikipedia puts the province in the upper part of the basin.");
+    expect(basinSentence("Basin", ["wikipedia-quirino"], null)).toBe("Quirino lies in the Basin. Wikipedia puts the province in the upper part of the basin.");
     expect(basinSentence("Basin", ["other-source"], null)).toBe("Quirino lies in the Basin.");
   });
   it("climate: the Bureau sentence only with the BSWM id", () => {
     expect(climateSentence("Type III", ["bswm-quirino-arabica"])).toContain("Bureau of Soils and Water Management puts the whole of Quirino in climate Type III");
-    expect(climateSentence("Type III", ["scene-land-2026-other"])).toBe("Quirino is listed in climate Type III.");
+    expect(climateSentence("Type III", ["scene-land-2026-other"])).toBe("A source lists Quirino in climate Type III.");
     expect(climateSentence("Type III", ["scene-land-2026-other"])).not.toContain("Bureau");
   });
 });
@@ -249,3 +250,4 @@ describe("Sources page counts the land feature rows", () => {
     expect(entry("scene-land-2026")).toContain(`Supplies ${sceneRows + 1} figures`);
   });
 });
+steTabSuite("data-bank/land");

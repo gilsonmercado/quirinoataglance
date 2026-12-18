@@ -442,6 +442,10 @@ The town boundaries on the Atlas are already in place (geoBoundaries, 2020), and
 - `npm run build` fails with a data message: it stopped at the data check. Fix the file and row it names, then build again.
 - Need to undo a change: you can restore the file from the project history, or ask whoever set the project up.
 
+## Text checks (ASD-STE100)
+
+All four province tabs (People, Places, Land and Economy) have automatic text checks in their test files. They use `steTabSuite` from `tests/setup/ste.ts`. The checks cover sentence length and a list of phrasal verbs. A person must still read the text for passive voice and grammar.
+
 ## Re-reading OpenStreetMap (public places)
 
 `npm run import:osm -- <relation id>` counts, for Quirino province, the government offices, hospitals, health centres, schools, places of worship, markets, stations and terminals, and parks that are mapped on OpenStreetMap, through the Overpass API (`overpass-api.de`), one query at a time with a pause. The relation id is the OpenStreetMap relation of the province boundary; write it in `docs/checks/places-tab.md`. It writes `data/observations.csv` (source `osm-<today>`), a source row, and `data/osm-names.csv` (names of stations, terminals and parks, sorted; unnamed features are counted but not listed). It replaces only its own rows. The tags used per kind are in `src/lib/osm.ts` and in the check file. These counts are what is mapped, not a complete register. The page states the read date, and lists the tags only when the counts come from our own read (the source row points at openstreetmap.org); for the scene.ph rows it says they are scene.ph's counts and not checked. The import refuses an Overpass answer that carries an error remark or has no elements, and writes nothing then. After a re-read, compare with the table in `docs/checks/places-tab.md` and record any difference there. Licence: ODbL, credit "© OpenStreetMap contributors". Overpass is a shared free service: do not run the import more than needed, and if it answers that you are blocked, do not try other ways round it; ask the owner.

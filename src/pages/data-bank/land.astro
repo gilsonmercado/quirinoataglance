@@ -57,7 +57,7 @@ const outlineSource = "geoboundaries-phl-adm3";
 const outlineRefs = known.has(outlineSource) ? cite([{ source: outlineSource, year: 2020 }]) : [];
 const centre = outlineRefs.length > 0 ? centrePoint() : null;
 const lede =
-  (area ? `Land area ${num(area.value)} km².` : "") +
+  (area ? `Quirino has a land area of ${num(area.value)} km².` : "") +
   (low && high ? ` The land rises from ${num(low.value)} m to ${num(high.value)} m above sea level.` : "");
 
 // 2. Heights by town.
@@ -92,7 +92,7 @@ const peakBars = peaks.map((p) => ({ label: p.name, value: p.value ?? 0, display
 const topPeak = peaks.find((p) => p.value !== null) ?? null;
 const { scene: sceneHeights, other: otherHeights } = peakHeightSources(peaks);
 const peakLine =
-  `scene.ph lists ${peaks.length} named ${peaks.length === 1 ? "peak" : "peaks"} in Quirino; ${sceneHeights === 0 ? "none has" : `${sceneHeights} ${sceneHeights === 1 ? "has" : "have"}`} a mapped height.` +
+  `scene.ph lists ${peaks.length} named ${peaks.length === 1 ? "peak" : "peaks"} in Quirino. ${sceneHeights === 0 ? "None has" : `Of these, ${sceneHeights} ${sceneHeights === 1 ? "has" : "have"}`} a mapped height.` +
   (otherHeights > 0 ? ` PeakVisor gives ${otherHeights === 1 ? "a height" : "heights"} for ${otherHeights} more.` : "");
 
 // 5. Protected areas and the river basin.
@@ -124,7 +124,7 @@ const climateRefs = climate ? featRefs([climate]) : [];
 // The nearest weather station is named by scene.ph (read 17 December 2026): Casiguran, 51 km away.
 const stationRefs = climate ? cite([{ source: "scene-land-2026-other", year: READ_YEAR }]) : [];
 const TYPE_TEXT: Record<string, string> = {
-  "Type III": "In this type the rain does not peak sharply in any one season, and the dry season is short, lasting between one and three months. It falls in one of two windows: December to February, or March to May.",
+  "Type III": "In this type, the rain does not peak sharply in any one season. The dry season is short and lasts one to three months. The dry season occurs in one of two periods: December to February, or March to May.",
 };
 
 const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
@@ -167,7 +167,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
     {
       outlineRefs.length > 0 && (
         <p>
-          That the province is inland, and where its centre is, are this site's own reading of the town outlines, not a measured or published figure. The centre is the middle of the six outlines, weighted by their area.
+          This site calculates two things from the town outlines: that the province is inland, and where its centre is. Neither is a measured or published figure. The centre is the middle of the six outlines, and each outline counts in proportion to its area.
         </p>
       )
     }
@@ -192,7 +192,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           />
           {heightBars.length > 0 && <BarList items={heightBars} label="Towns by average height above sea level" />}
           <p>
-            Heights are worked out from the satellite elevation model with this site's simplified town outlines. Near a boundary they can differ a little from the government's own maps. The bars show each town's average height.
+            This site calculates the heights from the satellite elevation model and its simplified town outlines. Near a boundary, they can differ a little from the government's own maps. The bars show the average height of each town.
             {heightRefs.length > 0 && <RefMark n={heightRefs} />}
           </p>
         </>
@@ -208,7 +208,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       ) : (
         <>
           <p>
-            {riverCount ? `Of the ${num(riverCount.value)} rivers scene.ph counts, these ${rivers.length} are listed.` : `These ${rivers.length} rivers are listed.`} The bars show how long each is inside Quirino.
+            {riverCount ? `scene.ph counts ${num(riverCount.value)} rivers. This page lists these ${rivers.length}.` : `This page lists these ${rivers.length} rivers.`} The bars show the length of each river inside Quirino.
             <RefMark n={riverRefs} />
           </p>
           <BarList items={riverBars} label="Rivers by length inside Quirino, in kilometres" />
@@ -219,14 +219,14 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
                   {riverText(r)}
                   {riverMarks[i].length > 0 && <RefMark n={riverMarks[i]} />}
                   {altMarks[i] && (
-                    <>, or about {dec(altMarks[i]!.whole, 1)} km<RefMark n={altMarks[i]!.marks} />; the two differ because it depends on how the river is measured</>
+                    <>. A second source gives about {dec(altMarks[i]!.whole, 1)} km<RefMark n={altMarks[i]!.marks} />. The two lengths differ because the length depends on how people measure the river</>
                   )}
                   .
                 </li>
               ))
             }
           </ul>
-          <p>The river figures from scene.ph are not checked by this site. Rivers are as mapped on OpenStreetMap, so a river may be missing or split. © OpenStreetMap contributors, ODbL.</p>
+          <p>The river figures from scene.ph are not checked by this site. OpenStreetMap contributors mapped the rivers, so a river can be missing or split. © OpenStreetMap contributors, ODbL.</p>
         </>
       )
     }
@@ -257,11 +257,11 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
           {
             topPeak && high && (
               <p>
-                {topPeak.name} is mapped at {num(topPeak.value!)} m, while the highest point of the satellite elevation model above is {num(high.value)} m. A mapped summit height and a 30 metre satellite model are different measures, so they need not agree.
+                The map gives {topPeak.name} a height of {num(topPeak.value!)} m. The highest point of the satellite elevation model above is {num(high.value)} m. A mapped summit height and a 30 metre satellite model measure different things, so the two figures can differ.
               </p>
             )
           }
-          <p>The peak figures from scene.ph and PeakVisor are not checked by this site. The scene.ph peaks are as mapped on OpenStreetMap. © OpenStreetMap contributors, ODbL.</p>
+          <p>The peak figures from scene.ph and PeakVisor are not checked by this site. OpenStreetMap contributors mapped the scene.ph peaks. © OpenStreetMap contributors, ODbL.</p>
         </>
       )
     }
@@ -301,7 +301,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
               </p>
             ))
           }
-          {basins.length > 0 && <p>The river basin figure is not checked by this site (scene.ph was read on {READ_ON}).</p>}
+          {basins.length > 0 && <p>The river basin figure is not checked by this site. This site read scene.ph on {READ_ON}.</p>}
         </>
       )
     }
@@ -315,7 +315,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       ) : (
         <>
           <p>
-            These are estimates, not weather-station readings. They come from NASA POWER, a satellite and weather-model estimate for one point inside the province, for the years 2001 to 2025. They show the usual pattern, so the lowlands and the mountains cannot be told apart.
+            These are estimates, not weather-station readings. They come from NASA POWER, a satellite and weather-model estimate for one point inside the province. The estimates cover the years 2001 to 2025. They show the usual pattern. They do not show the difference between the lowlands and the mountains.
             {weatherRefs.length > 0 && <RefMark n={weatherRefs} />}
           </p>
         </>
@@ -357,7 +357,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             {climateRefs.length > 0 && <RefMark n={climateRefs} />}
           </p>
           <p>
-            scene.ph names the PAGASA station at Casiguran, 51 km away, as the nearest. This site does not use its readings, which describe another place. This is scene.ph's statement and is not checked by this site.
+            scene.ph names the PAGASA station at Casiguran, 51 km away, as the nearest. This site does not use the readings of this station. They describe another place. This statement is from scene.ph and is not checked by this site.
             {stationRefs.length > 0 && <RefMark n={stationRefs} />}
           </p>
         </>
