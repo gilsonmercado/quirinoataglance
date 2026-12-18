@@ -13,11 +13,11 @@ export const ECONOMY_SOURCES = [
   },
   {
     id: SRC_POVERTY,
-    name: "PSA OpenSTAT, poverty statistics by province: the share of people below the poverty line, as published",
+    name: "PSA OpenSTAT, poverty statistics by province. They give the share of people below the poverty line, the poverty line for each person, and the margin of error, as published",
   },
   {
     id: SRC_CROPS,
-    name: "PSA OpenSTAT, rice (palay) and corn harvests in metric tons, as published. This site leaves out the year still under way",
+    name: "PSA OpenSTAT, harvests of rice (palay) and corn, and of other crops, in metric tons, as published. This site leaves out the year still under way",
   },
 ];
 
@@ -185,4 +185,206 @@ export function economyFigures(csv: EconomyCsv, opts: { province: string; popula
   add("corn_production_t", corn, SRC_CROPS);
 
   return { figures, sectors, latestYear, gdpThousand: gdp.get(latestYear)!, impliedPopulation2024: Math.round((gdp2024 * 1000) / perPerson2024) };
+}
+
+// ---- Poverty detail, farm products, animals and fish (added for the Economy tab) ----
+
+export const SRC_ANIMALS_FISH = "psa-openstat-animals-fish";
+
+// The crop figures use the existing SRC_CROPS source row, so the Sources page gets one new row only.
+export const FARM_SOURCES = [
+  {
+    id: SRC_ANIMALS_FISH,
+    name: "PSA OpenSTAT, livestock and poultry counted on 1 January, and fish production in metric tons, as published. This site leaves out the year still under way",
+  },
+];
+
+export const POVERTY_DETAIL = {
+  line: "poverty_line_php",
+  low: "poverty_margin_low_pct",
+  high: "poverty_margin_high_pct",
+} as const;
+
+// The threshold and the 95% confidence limits of the poverty table, by year. PSA publishes the limits
+// as whole numbers. Each limit must sit on its own side of the incidence.
+export function povertyDetail(csv: string, province: string): Figure[] {
+  const line = valuesByYear(csv, { province, column: /^Annual Per Capita Poverty Threshold \(in PhP\) (\d{4})$/, table: "poverty line" });
+  const low = valuesByYear(csv, { province, column: /^95% Confidence Interval \(Lower Limits?\) (\d{4})$/, table: "poverty margin" });
+  const high = valuesByYear(csv, { province, column: /^95% Confidence Interval \(Upper Limits?\) (\d{4})$/, table: "poverty margin" });
+  const incidence = valuesByYear(csv, { province, column: /^Poverty Incidence among Population \(%\) (\d{4})$/, table: "poverty" });
+  const out: Figure[] = [];
+  for (const [year, share] of [...incidence].sort((a, b) => a[0] - b[0])) {
+    const [l, h, t] = [low.get(year), high.get(year), line.get(year)];
+    if (l === undefined || h === undefined || t === undefined) throw new Error(`poverty ${year}: the margin or the poverty line is missing for ${province}`);
+    if (!(l < share && share < h)) throw new Error(`poverty ${year}: the margin ${l} to ${h} does not surround the share ${share}`);
+    out.push({ indicator: POVERTY_DETAIL.low, year, value: l, source: SRC_POVERTY });
+    out.push({ indicator: POVERTY_DETAIL.high, year, value: h, source: SRC_POVERTY });
+    out.push({ indicator: POVERTY_DETAIL.line, year, value: t, source: SRC_POVERTY });
+  }
+  return out;
+}
+
+const FARM_MAX = 8;
+// Parts or by-products of a crop that has its own row in the same table.
+const BY_PRODUCT = /\b(blossom|leaves|tops|hay|pith|sap|flower|flowers|stalk|runner|pods)\b/i;
+
+// "Gabi [Taro]" and "Cassava, fresh tubers" and "Coconut (w/ husk)" get the ids farm_gabi_t, farm_cassava_t, farm_coconut_t.
+export const farmIndicatorId = (prefix: "farm" | "livestock" | "fish", name: string, suffix: "t" | "head") =>
+  `${prefix}_${slugify(name.replace(/\[.*?\]|\(.*?\)/g, "").split(",")[0]).replace(/-/g, "_")}_${suffix}`;
+
+function csvRows(csv: string): { header: string[]; body: string[][] } {
+  const [header, ...body] = records(csv);
+  return { header, body };
+}
+const isProvinceRow = (label: string, province: string) => placeName(label) === province;
+
+// "Coconut Young" and "Banana Saba" are kinds of "Coconut (w/ husk)" and "Banana", listed after them: the earlier name, without a
+// bracket or a part after a comma, starts the name and a space or comma follows.
+const baseName = (name: string) => name.replace(/\[.*?\]|\(.*?\)/g, "").split(",")[0].trim();
+export const isVarietyOf = (name: string, other: string) => {
+  const base = baseName(other);
+  return name.startsWith(base) && /^[\s,]/.test(name.slice(base.length));
+};
+
+// The newest year (before the year under way) in which the table has any figure for the province, and the
+// province's crop figures for it. Rows of a crop that sit one level down (names start with ".."), varieties
+// (a name that starts with another crop's name) and by-products are left out.
+export function cropVolumes(csv: string, province: string, today: string): { year: number; crops: { name: string; value: number }[] } {
+  const { header, body } = csvRows(csv);
+  const iCrop = column(header, "Crop");
+  const iGeo = column(header, "Geolocation");
+  const thisYear = Number(today.slice(0, 4));
+  const cols = header.flatMap((h, j) => {
+    const m = /^(\d{4}) Annual$/.exec(h);
+    return m && Number(m[1]) < thisYear ? [{ year: Number(m[1]), j }] : [];
+  });
+  const rows = body.filter((r) => isProvinceRow(r[iGeo], province));
+  if (rows.length === 0) throw new Error(`crop table: no row for "${province}"`);
+  const read = (r: string[], j: number) => numberOrBlank(r[j], "crop", `"${r[iCrop]}", column "${header[j]}"`);
+  const year = Math.max(...cols.filter((c) => rows.some((r) => read(r, c.j) !== null)).map((c) => c.year));
+  const j = cols.find((c) => c.year === year)!.j;
+  const named = rows.filter((r) => !r[iCrop].startsWith("."));
+  const names = named.map((r) => r[iCrop]);
+  const crops = named.flatMap((r) => {
+    const name = r[iCrop];
+    const value = read(r, j);
+    if (value === null || value <= 0) return [];
+    if (BY_PRODUCT.test(name)) return [];
+    if (names.slice(0, names.indexOf(name)).some((earlier) => isVarietyOf(name, earlier))) return [];
+    return [{ name, value }];
+  });
+  return { year, crops };
+}
+
+// The biggest crops by volume of the newest year, from the three crop tables read together (up to 8).
+export function biggestCrops(tables: string[], province: string, today: string, max = FARM_MAX): { year: number; crops: { name: string; value: number }[] } {
+  const parts = tables.map((t) => cropVolumes(t, province, today));
+  const year = Math.max(...parts.map((p) => p.year));
+  const all = parts.filter((p) => p.year === year).flatMap((p) => p.crops);
+  const seen = new Set<string>();
+  for (const c of all) {
+    if (seen.has(c.name)) throw new Error(`crop tables: "${c.name}" is listed in two tables`);
+    seen.add(c.name);
+  }
+  return { year, crops: all.sort((a, b) => b.value - a.value).slice(0, max) };
+}
+
+export type AnimalSpec = { indicator: string; animalType?: string };
+
+// Inventory on 1 January of the newest year in which every animal has a figure. `TOTAL` is the count for all
+// farm types together. `animalType` picks the rows of a table that holds several animals.
+export function inventoryOnJanuary(csv: string, province: string, pick: { animalType?: string }): Map<number, number> {
+  const { header, body } = csvRows(csv);
+  const iGeo = column(header, "Geolocation");
+  const iClass = column(header, "Classification");
+  const iType = pick.animalType ? column(header, "Animal Type") : -1;
+  const rows = body.filter((r) => isProvinceRow(r[iGeo], province) && r[iClass] === "TOTAL" && (!pick.animalType || r[iType] === pick.animalType));
+  if (rows.length !== 1) throw new Error(`inventory table: expected one TOTAL row for "${province}"${pick.animalType ? ` and "${pick.animalType}"` : ""}, found ${rows.length}`);
+  const out = new Map<number, number>();
+  header.forEach((h, j) => {
+    const m = /^(\d{4}) 01 Jan$/.exec(h);
+    if (!m) return;
+    const v = numberOrBlank(rows[0][j], "inventory", `"${pick.animalType ?? "all"}", column "${h}"`);
+    if (v !== null) out.set(Number(m[1]), v);
+  });
+  return out;
+}
+
+export function fishVolumes(csv: string, province: string, today: string): { year: number; aquaculture: number; municipal: number; total: number } {
+  const { header, body } = csvRows(csv);
+  const iGeo = column(header, "Geolocation");
+  const iSub = column(header, "Subsector");
+  const thisYear = Number(today.slice(0, 4));
+  const rows = body.filter((r) => isProvinceRow(r[iGeo], province));
+  const row = (sub: string) => {
+    const hits = rows.filter((r) => r[iSub].replace(/^\.+/, "") === sub);
+    if (hits.length !== 1) throw new Error(`fisheries table: expected one row "${sub}" for "${province}", found ${hits.length}`);
+    return hits[0];
+  };
+  const [total, aqua, muni] = [row("FISHERIES"), row("Aquaculture"), row("Municipal Fisheries")];
+  const years = header.flatMap((h, j) => {
+    const m = /^(\d{4}) Annual$/.exec(h);
+    return m && Number(m[1]) < thisYear ? [{ year: Number(m[1]), j }] : [];
+  });
+  const read = (r: string[], j: number) => numberOrBlank(r[j], "fisheries", `"${r[iSub]}", column "${header[j]}"`);
+  const year = Math.max(...years.filter((y) => read(total, y.j) !== null).map((y) => y.year));
+  const j = years.find((y) => y.year === year)!.j;
+  const [t, a, m] = [read(total, j), read(aqua, j), read(muni, j)];
+  if (t === null || a === null || m === null) throw new Error(`fisheries table ${year}: a figure is missing`);
+  // Commercial fisheries has no figure for the province, so aquaculture and municipal fisheries make up the total.
+  if (Math.abs(a + m - t) > 0.05) throw new Error(`fisheries table ${year}: aquaculture ${a} and municipal fisheries ${m} do not add up to ${t}`);
+  return { year, aquaculture: a, municipal: m, total: t };
+}
+
+export type FarmCsv = { cropTables: string[]; livestock: string; swine: string; chicken: string; duck: string; fish: string };
+
+export const LIVESTOCK_ANIMALS = [
+  { id: "livestock_carabao_head", table: "livestock", animalType: "Carabao" },
+  { id: "livestock_cattle_head", table: "livestock", animalType: "Cattle" },
+  { id: "livestock_goat_head", table: "livestock", animalType: "Goat" },
+  { id: "livestock_swine_head", table: "swine" },
+  { id: "livestock_chicken_head", table: "chicken", animalType: "CHICKEN" },
+  { id: "livestock_duck_head", table: "duck" },
+] as const;
+
+export function farmFigures(csv: FarmCsv, opts: { province: string; today: string }) {
+  const { province, today } = opts;
+  const figures: Figure[] = [];
+  const crops = biggestCrops(csv.cropTables, province, today);
+  for (const c of crops.crops) figures.push({ indicator: farmIndicatorId("farm", c.name, "t"), year: crops.year, value: c.value, source: SRC_CROPS });
+
+  const inventories = LIVESTOCK_ANIMALS.map((a) => ({ a, v: inventoryOnJanuary(csv[a.table], province, { animalType: "animalType" in a ? a.animalType : undefined }) }));
+  const year = Math.max(...[...inventories[0].v.keys()].filter((y) => inventories.every((i) => i.v.has(y))));
+  for (const { a, v } of inventories) figures.push({ indicator: a.id, year, value: v.get(year)!, source: SRC_ANIMALS_FISH });
+
+  const fish = fishVolumes(csv.fish, province, today);
+  figures.push({ indicator: "fish_aquaculture_t", year: fish.year, value: fish.aquaculture, source: SRC_ANIMALS_FISH });
+  figures.push({ indicator: "fish_municipal_t", year: fish.year, value: fish.municipal, source: SRC_ANIMALS_FISH });
+  return { figures, cropYear: crops.year, livestockYear: year, fishYear: fish.year };
+}
+
+// What each farm table calls itself. The crop and fish tables also give their unit in the px format; the
+// inventory tables have no px format, so only the title (from the table's metadata) is checked.
+export const FARM_TABLE_META = {
+  crops1: { title: /^Non-Food and Industrial Crops: Volume of Production/, units: "metric tons" },
+  crops2: { title: /^Fruit Crops: Volume of Production/, units: "metric tons" },
+  crops3: { title: /^Vegetables and Root Crops: Volume of Production/, units: "metric tons" },
+  fish: { title: /^Fisheries: Volume of Production by Geolocation, Subsector/, units: "metric tons" },
+  livestock: { title: /^Livestock: Inventory by Animal Type, Classification, Province/ },
+  swine: { title: /^Swine: Inventory by Classification, Province/ },
+  chicken: { title: /^Chicken: Inventory by Type, Classification, Province/ },
+  duck: { title: /^Duck: Inventory by Classification, Province/ },
+} as const;
+export type FarmTable = keyof typeof FARM_TABLE_META;
+
+// `px` is the px response (title and unit are read from it) or, where the table has none, the JSON metadata.
+export function checkFarmMeta(table: FarmTable, response: string): void {
+  const want: { title: RegExp; units?: string } = FARM_TABLE_META[table];
+  const isJson = response.trimStart().startsWith("{");
+  const title = isJson ? String((JSON.parse(response) as { title?: string }).title ?? "") : pxValue(response, "TITLE", table);
+  if (!want.title.test(title)) throw new Error(`${table} table: unexpected title "${title}" (expected to match ${want.title})`);
+  if (want.units !== undefined) {
+    const units = pxValue(response, "UNITS", table);
+    if (units !== want.units) throw new Error(`${table} table: unexpected unit "${units}" (expected "${want.units}")`);
+  }
 }

@@ -9,7 +9,7 @@ import {
   parseTable, findOnce, childrenOf, checkTownSum, codeIndex, mergeRows, toCsv, num, checkSameNames, checkSum, mergeSources, ageGroups2024, ageGroups2020, broadAges, AGE_SPEC_2024, AGE_SPEC_2020, writeLastChecked, yearbookPopulation, barangaysByTown, checkBarangays, matchByPsgc, LAND_AREA_YEAR, LAND_AREA_SOURCE_NAME, POP, HH, type Row,
 } from "./openstat-parse";
 import { VITAL_SOURCES, SRC_BIRTHS, SRC_DEATHS, vitalSeries, vitalLatest, joinYears, seriesDisagreement, checkVitalMeta, type VitalTable } from "./openstat-vital";
-import { ECONOMY_SOURCES, checkTableMeta, economyFigures, sectorIndicatorId, type EconomyCsv } from "./openstat-economy";
+import { ECONOMY_SOURCES, FARM_SOURCES, checkTableMeta, checkFarmMeta, economyFigures, farmFigures, povertyDetail, sectorIndicatorId, type EconomyCsv, type FarmTable } from "./openstat-economy";
 
 const BASE = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A";
 const LICENCE = "No licence stated by PSA; attributed to PSA";
@@ -40,6 +40,20 @@ const T_ECONOMY = {
   poverty: "1F/FY/0031F3DF020.px",
   crops: "2E/CS/0012E4EVCP0.px",
 };
+
+// Farm tables: crops (non-food and industrial, fruit, vegetables and root crops), animals on 1 January, and fish.
+const T_FARM: Record<FarmTable, string> = {
+  crops1: "2E/CS/0072E4EVCP1.px",
+  crops2: "2E/CS/0072E4EVCP2.px",
+  crops3: "2E/CS/0082E4EVCP3.px",
+  livestock: "2E/LP/INV/NEW/0022E4FINL5.px",
+  swine: "2E/LP/INV/NEW/0032E4FINS0.px",
+  chicken: "2E/LP/INV/NEW/0042E4FINC2.px",
+  duck: "2E/LP/INV/NEW/0052E4FIND2.px",
+  fish: "2E/FS/0132E4GVFP1.px",
+};
+// These tables give no px format, so the title comes from the metadata (a GET).
+const NO_PX: FarmTable[] = ["livestock", "swine", "chicken", "duck"];
 
 // Registered births and deaths: two series tables (province, to 2023) and two latest-year tables (province and towns).
 const VS = "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/VS";
@@ -150,6 +164,7 @@ const sources: Row[] = [
     licence: LICENCE,
   },
   ...ECONOMY_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
+  ...FARM_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
   ...VITAL_SOURCES.map((s) => ({ ...s, url: PORTAL, licence: LICENCE })),
 ];
 
@@ -173,6 +188,13 @@ async function post(table: string, format: "csv" | "json-stat2" | "px", base = B
     text = new TextDecoder("windows-1252").decode(bytes);
   }
   return text.replace(/^﻿/, "");
+}
+
+async function getJson(table: string, base: string): Promise<string> {
+  await sleep(DELAY_MS);
+  const res = await fetch(`${base}/${table}`);
+  if (!res.ok) throw new Error(`${table} (metadata): HTTP ${res.status}`);
+  return await res.text();
 }
 
 const readCsv = (file: string): Row[] =>
@@ -361,6 +383,24 @@ async function main() {
     if (!indicators.some((i) => i.id === id && i.label === sector)) throw new Error(`data/indicators.csv has no "${id}" labelled "${sector}"`);
   }
   for (const f of economy.figures) add(pid, f.indicator, f.year, f.value, f.source);
+  for (const f of povertyDetail(economyCsv.poverty, PROVINCE)) add(pid, f.indicator, f.year, f.value, f.source);
+
+  // Farm products, animals and fish. Every id must have its indicator row, or its figure would never be shown.
+  const farmText = {} as Record<FarmTable, string>;
+  for (const [key, table] of Object.entries(T_FARM) as [FarmTable, string][]) {
+    checkFarmMeta(key, NO_PX.includes(key) ? await getJson(table, DB) : await post(table, "px", DB));
+    farmText[key] = await post(table, "csv", DB);
+  }
+  console.log("farm tables: titles and units as expected");
+  const farm = farmFigures(
+    { cropTables: [farmText.crops1, farmText.crops2, farmText.crops3], livestock: farmText.livestock, swine: farmText.swine, chicken: farmText.chicken, duck: farmText.duck, fish: farmText.fish },
+    { province: PROVINCE, today: todayIso() },
+  );
+  for (const f of farm.figures) {
+    if (!indicators.some((i) => i.id === f.indicator)) throw new Error(`data/indicators.csv has no "${f.indicator}"`);
+    add(pid, f.indicator, f.year, f.value, f.source);
+  }
+  console.log(`farm figures: crops ${farm.cropYear}, animals on 1 January ${farm.livestockYear}, fish ${farm.fishYear}: ${farm.figures.map((f) => `${f.indicator} ${f.value}`).join(", ")}`);
   const sectorSum = economy.sectors.reduce((s, x) => s + x.value, 0);
   console.log(`GDP unit check 2024: GDP / per person = ${economy.impliedPopulation2024} people, census ${prov24.values[POP]}`);
   console.log(`${economy.latestYear} industries: ${economy.sectors.length} sectors sum ${sectorSum.toFixed(2)}, GDP ${economy.gdpThousand.toFixed(2)} (thousand pesos)`);
@@ -428,6 +468,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(`import-openstat FAILED: ${(e as Error).message}`);
+  console.error(`import-openstat FAILED: ${(e as Error).message}`); if (process.env.TRACE) console.error((e as Error).stack);
   process.exit(1);
 });

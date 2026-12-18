@@ -167,7 +167,7 @@ describe("Glossary", () => {
   it("has an anchored entry for every indicator glossary_id", () => {
     const d = page("dist", "glossary");
     const ds = loadData("data");
-    for (const id of new Set(ds.indicators.map((i) => i.glossary_id))) {
+    for (const id of new Set(ds.indicators.map((i) => i.glossary_id).filter(Boolean))) {
       expect(d.getElementById(id), id).not.toBeNull();
     }
   });

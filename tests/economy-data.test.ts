@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import { loadData, validate } from "../src/lib/data";
+import { ECONOMY, ECONOMY_FARM_PREFIXES } from "../src/config/shown";
+import {
+  biggestCrops,
+  checkFarmMeta,
+  cropVolumes,
+  farmIndicatorId,
+  fishVolumes,
+  inventoryOnJanuary,
+  isVarietyOf,
+  povertyDetail,
+  FARM_SOURCES,
+  ECONOMY_SOURCES,
+} from "../scripts/openstat-economy";
+
+const data = loadData("data");
+const obs = (indicator: string) => data.observations.filter((o) => o.place === "quirino" && o.indicator === indicator);
+const sentenceWords = (text: string) => text.split(/(?<=[.!?])\s+/).map((s) => s.trim().split(/\s+/).length);
+
+describe("economy data files", () => {
+  it("passes the data check", () => {
+    expect(validate("data")).toEqual([]);
+  });
+  it("defines every economy indicator that an observation uses, and every observation has a known source", () => {
+    const indicators = new Set(data.indicators.map((i) => i.id));
+    const sources = new Set(data.sources.map((s) => s.id));
+    for (const o of data.observations) {
+      expect(indicators.has(o.indicator), `indicator ${o.indicator}`).toBe(true);
+      expect(sources.has(o.source), `source ${o.source}`).toBe(true);
+    }
+  });
+  it("gives each new indicator the economic category, a plain label and a unit", () => {
+    const ids = [ECONOMY.povertyLow, ECONOMY.povertyHigh, ECONOMY.povertyLine, "lgu_income_php", "lgu_expenditure_php", "income_class_text"];
+    const farm = data.indicators.filter((i) => ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p)));
+    expect(farm.length).toBeGreaterThan(0);
+    for (const i of [...data.indicators.filter((x) => ids.includes(x.id)), ...farm]) {
+      expect(i.category, i.id).toBe("economic");
+      expect(i.label.length, i.id).toBeGreaterThan(0);
+      expect(i.unit.length, i.id).toBeGreaterThan(0);
+    }
+    for (const i of farm) {
+      const want = i.id.startsWith("livestock_") ? "head" : "metric tons";
+      expect(i.unit, i.id).toBe(want);
+      expect(i.id, i.id).toMatch(want === "head" ? /_head$/ : /_t$/);
+    }
+  });
+  it("has the poverty margin around 10.2 for 2023, and a poverty line", () => {
+    const share = obs(ECONOMY.poverty).find((o) => o.year === 2023)!.value!;
+    expect(share).toBe(10.2);
+    const low = obs(ECONOMY.povertyLow).find((o) => o.year === 2023)!.value!;
+    const high = obs(ECONOMY.povertyHigh).find((o) => o.year === 2023)!.value!;
+    expect(low).toBeLessThan(10.2);
+    expect(high).toBeGreaterThan(10.2);
+    expect(obs(ECONOMY.povertyLine).find((o) => o.year === 2023)!.value!).toBeGreaterThan(0);
+    for (const year of [2018, 2021, 2023]) {
+      for (const id of [ECONOMY.povertyLow, ECONOMY.povertyHigh, ECONOMY.povertyLine]) expect(obs(id).some((o) => o.year === year), `${id} ${year}`).toBe(true);
+    }
+  });
+  it("has at most 8 farm products in each group in the newest year, each from PSA", () => {
+    for (const prefix of ECONOMY_FARM_PREFIXES) {
+      const rows = data.observations.filter((o) => o.place === "quirino" && o.indicator.startsWith(prefix));
+      expect(rows.length, prefix).toBeGreaterThan(0);
+      const newest = Math.max(...rows.map((o) => o.year));
+      const inNewest = new Set(rows.filter((o) => o.year === newest).map((o) => o.indicator));
+      expect(inNewest.size, prefix).toBeLessThanOrEqual(8);
+      for (const o of rows) expect(o.source, o.indicator).toMatch(/^psa-openstat-/);
+    }
+  });
+  it("takes a figure from another source only where PSA has none, and marks scene.ph as not checked", () => {
+    const money = ["lgu_income_php", "lgu_expenditure_php"].flatMap(obs);
+    expect(money).toHaveLength(2);
+    for (const o of money) expect(o.source).toBe("scene-economy-2026");
+    const scene = data.sources.find((s) => s.id === "scene-economy-2026")!;
+    expect(scene.name).toMatch(/did not check it/);
+  });
+  it("keeps every new source description in short sentences", () => {
+    for (const s of [...ECONOMY_SOURCES, ...FARM_SOURCES, data.sources.find((x) => x.id === "scene-economy-2026")!]) {
+      for (const n of sentenceWords(s.name)) expect(n, s.id).toBeLessThanOrEqual(25);
+    }
+  });
+});
+
+describe("poverty detail", () => {
+  const csv = `"Geolocation","Annual Per Capita Poverty Threshold (in PhP) 2023","Poverty Incidence among Population (%) 2023","95% Confidence Interval (Lower Limits) 2023","95% Confidence Interval (Upper Limits) 2023"
+"....Quirino a/, b/, c/",29189,10.2,8,13
+`;
+  it("reads the line and the margin", () => {
+    expect(povertyDetail(csv, "Quirino").map((f) => [f.indicator, f.year, f.value])).toEqual([
+      ["poverty_margin_low_pct", 2023, 8],
+      ["poverty_margin_high_pct", 2023, 13],
+      ["poverty_line_php", 2023, 29189],
+    ]);
+  });
+  it("stops when the margin does not surround the share", () => {
+    expect(() => povertyDetail(csv.replace(",8,13", ",11,13"), "Quirino")).toThrow(/does not surround/);
+  });
+});
+
+describe("crops", () => {
+  const csv = `"Crop","Geolocation","2024 Annual","2025 Annual","2026 Annual"
+"Banana","....Quirino",100.00,120.00,..
+"Banana Saba","....Quirino",50.00,60.00,..
+"Banana blossom","....Quirino",10.00,12.00,..
+"Coconut (w/ husk)","....Quirino",20.00,25.00,..
+"Coconut Young","....Quirino",15.00,20.00,..
+"..Cassava for food","....Quirino",5.00,6.00,..
+"Gabi [Taro]","....Quirino",9.00,9.50,..
+"Gabi, leaves with stem","....Quirino",1.00,2.00,..
+"Banana","....Isabela",900.00,900.00,..
+"Rubber (dry)","....Quirino",..,..,..
+`;
+  it("knows a variety from another crop", () => {
+    expect(isVarietyOf("Banana Saba", "Banana")).toBe(true);
+    expect(isVarietyOf("Coconut Young", "Coconut (w/ husk)")).toBe(true);
+    expect(isVarietyOf("Bananas", "Banana")).toBe(false);
+  });
+  it("keeps whole crops, leaves out varieties, by-products, sub-rows, blanks and the year under way", () => {
+    const r = cropVolumes(csv, "Quirino", "2026-12-18");
+    expect(r.year).toBe(2025);
+    expect(r.crops.map((c) => c.name)).toEqual(["Banana", "Coconut (w/ husk)", "Gabi [Taro]"]);
+  });
+  it("takes the biggest first and stops at the limit", () => {
+    expect(biggestCrops([csv], "Quirino", "2026-12-18", 2).crops.map((c) => c.value)).toEqual([120, 25]);
+  });
+  it("makes ids from names", () => {
+    expect(farmIndicatorId("farm", "Gabi [Taro]", "t")).toBe("farm_gabi_t");
+    expect(farmIndicatorId("farm", "Cassava, fresh tubers", "t")).toBe("farm_cassava_t");
+    expect(farmIndicatorId("farm", "Coconut (w/ husk)", "t")).toBe("farm_coconut_t");
+    expect(farmIndicatorId("farm", "Squash fruit", "t")).toBe("farm_squash_fruit_t");
+    expect(farmIndicatorId("livestock", "Swine", "head")).toBe("livestock_swine_head");
+  });
+});
+
+describe("animals and fish", () => {
+  const inv = `"Animal Type","Classification","Geolocation","2025 01 Jan","2025 01 Apr","2026 01 Jan","2026 01 Apr"
+"Carabao","TOTAL","....Quirino",100,..,90,..
+"Carabao","Smallhold","....Quirino",100,..,90,..
+"Cattle","TOTAL","....Quirino",50,..,..,..
+`;
+  it("reads the count on 1 January", () => {
+    expect([...inventoryOnJanuary(inv, "Quirino", { animalType: "Carabao" })]).toEqual([[2025, 100], [2026, 90]]);
+    expect([...inventoryOnJanuary(inv, "Quirino", { animalType: "Cattle" })]).toEqual([[2025, 50]]);
+  });
+  it("needs exactly one total row", () => {
+    expect(() => inventoryOnJanuary(inv, "Quirino", { animalType: "Goat" })).toThrow(/expected one TOTAL row/);
+  });
+  const fish = `"Geolocation","Subsector","2024 Annual","2025 Annual","2026 Annual"
+"....Quirino","FISHERIES",1080.48,1177.39,..
+"....Quirino","..Commercial Fisheries",.,.,..
+"....Quirino","..Municipal Fisheries",406.55,413.00,..
+"....Quirino","..Aquaculture",673.93,764.39,..
+`;
+  it("reads fish and checks that the parts add up to the total", () => {
+    expect(fishVolumes(fish, "Quirino", "2026-12-18")).toEqual({ year: 2025, aquaculture: 764.39, municipal: 413, total: 1177.39 });
+    expect(() => fishVolumes(fish.replace("764.39", "700.00"), "Quirino", "2026-12-18")).toThrow(/do not add up/);
+  });
+});
+
+describe("table titles", () => {
+  it("accepts a JSON title and rejects another title", () => {
+    expect(() => checkFarmMeta("swine", JSON.stringify({ title: "Swine: Inventory by Classification, Province, and Quarter, 2010-2026" }))).not.toThrow();
+    expect(() => checkFarmMeta("swine", JSON.stringify({ title: "Duck: Inventory by Classification, Province" }))).toThrow(/unexpected title/);
+  });
+});

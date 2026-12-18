@@ -279,7 +279,7 @@ describe("economy data in the repository", () => {
     expect(name(SRC_PPA)).toMatch(/after removing price rises/);
     expect(name(SRC_PPA)).toMatch(/thousands of pesos into millions.*rounded/);
     expect(name(SRC_POVERTY)).toMatch(/poverty/);
-    expect(name(SRC_CROPS)).toMatch(/rice \(palay\) and corn/);
+    expect(name(SRC_CROPS)).toMatch(/rice \(palay\) and corn, and of other crops/);
     expect(name(SRC_CROPS)).toMatch(/leaves out the year still under way/);
   });
   it("lists the three sources with short names and the licence", () => {
@@ -287,6 +287,6 @@ describe("economy data in the repository", () => {
     for (const s of ECONOMY_SOURCES) {
       expect(sources.find((x) => x.id === s.id)).toMatchObject({ short_name: SHORT_NAMES[s.id], licence: "No licence stated by PSA; attributed to PSA" });
     }
-    expect(ECONOMY_SOURCES.map((s) => SHORT_NAMES[s.id])).toEqual(["PSA Provincial Product Accounts", "PSA poverty statistics", "PSA palay and corn statistics"]);
+    expect(ECONOMY_SOURCES.map((s) => SHORT_NAMES[s.id])).toEqual(["PSA Provincial Product Accounts", "PSA poverty statistics", "PSA crop statistics"]);
   });
 });

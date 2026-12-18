@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { site } from "../src/config/site";
-import { ECONOMY, ECONOMY_INDUSTRY_PREFIX, ECONOMY_LOCAL_GOVERNMENT } from "../src/config/shown";
+import { ECONOMY, ECONOMY_FARM_PREFIXES, ECONOMY_INDUSTRY_PREFIX, ECONOMY_LOCAL_GOVERNMENT } from "../src/config/shown";
 import { formatValue, latest, loadData, provinceOf, series } from "../src/lib/data";
 import EconomySections from "../src/components/EconomySections.astro";
 import VitalSections from "../src/components/VitalSections.astro";
@@ -279,7 +279,7 @@ describe("economy page (real data)", () => {
   it("shows every economic indicator the pending report counts", () => {
     const listed: string[] = [...Object.values(ECONOMY), ...ECONOMY_LOCAL_GOVERNMENT];
     for (const i of data.indicators.filter((i) => i.category === "economic")) {
-      expect(listed.includes(i.id) || i.id.startsWith(ECONOMY_INDUSTRY_PREFIX), i.id).toBe(true);
+      expect(listed.includes(i.id) || i.id.startsWith(ECONOMY_INDUSTRY_PREFIX) || ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p)), i.id).toBe(true);
     }
   });
 });
