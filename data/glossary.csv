@@ -7,7 +7,7 @@ population_share,Share of provincial population,"The part of the whole province'
 land_area,Land area,"The size of the land a place covers, measured in square kilometres."
 population_density,Population density,"How many people live in each square kilometre of land, found by dividing the population by the land area."
 barangay,Barangay,"The smallest local government unit in the Philippines, similar to a village or neighbourhood. Several barangays form a municipality."
-municipality,Municipality,"A town-level local government unit in the Philippines. A province is made up of several municipalities."
+municipality,Municipality,"A town-level local government unit in the Philippines. A province has several municipalities."
 age_under15,Population aged under 15,"The number of people in a place who are younger than 15 years old, added up from the census age groups under 5, 5 to 9 and 10 to 14. This counts household population, which does not include people living in places such as institutions."
 age_15_64,Population aged 15 to 64,"The number of people in a place who are between 15 and 64 years old, the ages when most people study or work. This counts household population, which does not include people living in places such as institutions."
 age_65plus,Population aged 65 and over,"The number of people in a place who are 65 years old or older. This counts household population, which does not include people living in places such as institutions."

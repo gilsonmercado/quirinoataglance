@@ -13,7 +13,7 @@ export function countIn(ds: Dataset, place: string, indicator: string, year: num
   return o ? (o.value as number) : null;
 }
 
-// Growth a year between the 2020 and 2024 counts; null unless both counts exist and the rate can be worked out.
+// Growth each year between the 2020 and 2024 counts; null unless both counts exist and the rate can be worked out.
 function growthOf(ds: Dataset, place: string): number | null {
   const p0 = countIn(ds, place, "population", OLD_YEAR);
   const p1 = countIn(ds, place, "population", NEW_YEAR);

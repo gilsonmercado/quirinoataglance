@@ -78,7 +78,7 @@ describe("TownMap", () => {
     expect(fs.querySelector("legend")?.textContent).toBe("Shade the towns by");
     const radios = [...fs.querySelectorAll('input[type="radio"]')] as HTMLInputElement[];
     expect(radios).toHaveLength(3);
-    expect(radios.map((r) => doc.querySelector(`label[for="${r.id}"]`)?.textContent)).toEqual(["People", "People per km²", "Growth a year"]);
+    expect(radios.map((r) => doc.querySelector(`label[for="${r.id}"]`)?.textContent)).toEqual(["People", "People per km²", "Growth each year"]);
     expect(radios.map((r) => r.hasAttribute("checked"))).toEqual([true, false, false]);
     expect(new Set(radios.map((r) => r.name)).size).toBe(1);
     expect(doc.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
