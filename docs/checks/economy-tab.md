@@ -90,3 +90,19 @@ The latest GDP, growth, per person and poverty share in the data match PSA and s
 - At most 8 products in each farm group in the newest year (8 crops, 6 animals, 2 fish).
 - No run of 5 or more words is shared between our new labels or source names and the scene.ph text (only the URL matches).
 - `npm run check:data`: Data OK.
+
+## Final status (18 December 2026)
+
+One line for each figure on the page: the figure, its source and its status.
+
+- Size of the economy (GDP) 2025, 28,506 PHP million: PSA OpenSTAT (`psa-openstat-ppa-2025`). Checked against PSA.
+- Growth 2025 (6.3%) and 2020 (-5.6%): PSA OpenSTAT (`psa-openstat-ppa-2025`). Checked against PSA. The 2020 figure is below zero and the page draws it below zero.
+- Size of the economy per person 2025, 134,518 PHP: PSA OpenSTAT (`psa-openstat-ppa-2025`). Checked against PSA.
+- The 16 industries, newest year: PSA OpenSTAT (`psa-openstat-ppa-2025`). Checked against PSA. The importer checks that they add up to the total.
+- Share of people below the poverty line 2018, 2021, 2023 (12.6%, 9.1%, 10.2%) and the poverty line: PSA OpenSTAT (`psa-openstat-poverty-2023`). Checked against PSA. The page shows the PSA margin (8% to 13% for 2023).
+- Rice (palay) and corn harvests, 1987 to 2025: PSA OpenSTAT (`psa-openstat-crops`). Checked against PSA.
+- Other crops 2025 (banana, cassava, coconut, mango, squash, gabi, mandarin, avocado): PSA OpenSTAT (`psa-openstat-crops`). Checked against PSA. Where scene.ph lists the same product, the value matches. No DA figure is used.
+- Animals on 1 January 2026 (swine, carabao, goat, cattle, chicken, duck) and fish 2025 (aquaculture, municipal fishing): PSA OpenSTAT (`psa-openstat-animals-fish`). Checked against PSA.
+- Local government income FY 2025 (2.2 billion PHP) and spending FY 2025 (1.4 billion PHP): scene.ph (`scene-economy-2026`). Not checked by this site. PSA has no figure and BLGF could not be read (HTTP 403). The page says so.
+- Income class, 3rd, 2023: PSA PSGC 4th quarter 2023 (`psa-psgc-4q-2023`). Checked against PSA. It differs from scene.ph and Wikipedia ("1st class"). The PSA figure is shown.
+- Page size: 14,209 bytes gzip against a limit of 14,336 bytes.
