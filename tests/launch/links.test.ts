@@ -124,3 +124,20 @@ describe("old Land and climate address", () => {
     }
   });
 });
+
+// Old links to Economy land on the Economy tab (Review Focus 3).
+describe("old Economy address", () => {
+  it.each(["/data-bank/economic/", "/data-bank/economic"])("%s ends on /data-bank/economy/", async (path) => {
+    const { server, origin } = await serveDist();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + path);
+      await page.waitForURL(`${origin}/data-bank/economy/`);
+      expect(await page.locator("h1").textContent()).toBe("Economy");
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

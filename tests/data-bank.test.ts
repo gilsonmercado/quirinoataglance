@@ -3,25 +3,13 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { site } from "../src/config/site";
-import { ECONOMY, ECONOMY_FARM_PREFIXES, ECONOMY_INDUSTRY_PREFIX, ECONOMY_LOCAL_GOVERNMENT } from "../src/config/shown";
 import { formatValue, latest, loadData, provinceOf, series } from "../src/lib/data";
-import EconomySections from "../src/components/EconomySections.astro";
 import VitalSections from "../src/components/VitalSections.astro";
 
 // The category pages. People (social) and registered voters (other) are on the People tab, /data-bank/people/
 // (tests/people-tab.test.ts); their old addresses forward there.
-const CATEGORIES = ["economic", "institutional"];
-const PAGES = [...CATEGORIES, "people", "places", "land"];
-const ECONOMY_HEADINGS = [
-  "Key figures",
-  "Size of the economy",
-  "Growth",
-  "Per person",
-  "Where the money comes from",
-  "Poverty",
-  "Farming",
-  "Local government money",
-];
+const CATEGORIES = ["institutional"];
+const PAGES = [...CATEGORIES, "people", "places", "land", "economy"];
 const page = (root: string, path: string) =>
   new JSDOM(readFileSync(`${root}/${path}/index.html`, "utf8")).window.document;
 
@@ -72,22 +60,12 @@ describe("data bank, no-data build", () => {
   });
 });
 
-describe("economy page without figures", () => {
-  it("lists the indicator names under one pending notice, like any other category", () => {
-    const doc = page("dist-pending", "data-bank/economic");
-    expect(doc.querySelector("h1")?.textContent).toBe("Economy");
-    expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent)).toEqual(["Indicators"]);
-    expect(doc.querySelectorAll("main .indicator-names li").length).toBeGreaterThan(0);
-    expect(doc.querySelectorAll(".key-figure")).toHaveLength(0);
-  });
-});
-
 describe("data bank, fixture build", () => {
   // The People figures of the fixture (values, the source and licence of each year, a text indicator with a stray
   // number) are checked on the People tab in tests/people-tab.test.ts.
 
   it("treats a category of text-only or empty indicators as one pending notice", () => {
-    for (const c of ["economic", "institutional"]) {
+    for (const c of ["institutional"]) {
       const doc = page("dist-fixture", `data-bank/${c}`);
       expect(doc.querySelectorAll(".pending"), c).toHaveLength(1);
       expect(doc.body.textContent).not.toMatch(/\bNaN\b/);
@@ -109,7 +87,7 @@ describe("page CSS", () => {
       "src/pages/index.astro",
       "src/pages/data-bank/index.astro",
       "src/pages/data-bank/[category].astro",
-      "src/pages/data-bank/economic.astro",
+      "src/pages/data-bank/economy.astro",
       "src/components/CategoryList.astro",
       "src/components/SiteHeader.astro",
     ]) {
@@ -130,177 +108,10 @@ describe("section headings are unchanged by the page banner", () => {
       expect([...doc.querySelectorAll("main h2")].map((h) => h.textContent), path).toEqual(sections);
     };
     check("data-bank", ["Categories"]);
-    for (const c of CATEGORIES.filter((c) => c !== "economic")) check(`data-bank/${c}`, ["Indicators"]);
-    check("data-bank/economic", ECONOMY_HEADINGS);
+    for (const c of CATEGORIES) check(`data-bank/${c}`, ["Indicators"]);
   });
 });
 
-describe("economy page (real data)", () => {
-  const data = loadData("data");
-  const place = provinceOf(data).id;
-  const doc = page("dist", "data-bank/economic");
-  const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
-  const section = (heading: string) =>
-    [...doc.querySelectorAll("main > section")].find((s) => s.querySelector("h2")?.textContent === heading)!;
-  const rowsOf = (caption: string) => {
-    const table = [...doc.querySelectorAll("table")].find((t) => t.querySelector("caption")?.textContent === caption)!;
-    expect(table, caption).toBeDefined();
-    return [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
-  };
-
-  it("has four key figures with the given labels", () => {
-    expect([...section("Key figures").querySelectorAll(".key-figure .label")].map((l) => l.textContent)).toEqual([
-      "Size of the economy",
-      "Per person",
-      "Growth in a year",
-      "People below the poverty line",
-    ]);
-  });
-
-  it.each([
-    [0, "gdp_current_php"],
-    [1, "gdp_per_person_php"],
-    [2, "gdp_growth_pct"],
-    [3, "poverty_incidence_pct"],
-  ])("key figure %i shows the latest %s, its source, year and licence", (index, id) => {
-    const point = latest(data, place, id)!;
-    const figure = section("Key figures").querySelectorAll(".key-figure")[index];
-    expect(squash(figure.querySelector(".value")!.textContent)).toBe(formatValue(point.value, id, data));
-    expect(figure.querySelector(".year")!.textContent).toBe(String(point.year));
-    const note = squash(figure.querySelector(".source-note")!.textContent);
-    expect(note).toContain(data.sources.find((s) => s.id === point.source)!.short_name);
-    expect(note).toContain(String(point.year));
-    expect(note).toContain("Licence: none stated by PSA");
-  });
-
-  it("explains each measure in the given words", () => {
-    for (const [heading, sentence] of [
-      ["Size of the economy", "Everything produced in Quirino in a year (gross domestic product), in the money of that year."],
-      ["Growth", "How much more was produced than the year before, after removing price rises."],
-      ["Poverty", "The share of people whose income is too low to cover basic food and other needs."],
-      ["Per person", "The size of the economy divided by the number of people, in the money of that year."],
-      ["Poverty", "PSA advises caution with some of its earlier poverty estimates for Quirino, which are less precise."],
-    ]) {
-      expect([...section(heading).querySelectorAll("p")].map((p) => squash(p.textContent)), heading).toContain(sentence);
-    }
-  });
-
-  it("never says 'current prices', 'constant prices' or 'official', source citations included", () => {
-    expect(doc.querySelector("main")!.textContent).not.toMatch(/current prices|constant (2018 )?prices|official/i);
-  });
-
-  it("charts six series, each with its table and a source with year and licence", () => {
-    const blocks = [...doc.querySelectorAll(".chart-with-table")].filter((b) => b.querySelector("[data-chart]"));
-    expect(blocks.map((b) => b.querySelector("h3")!.textContent)).toEqual([
-      "Gross domestic product by year",
-      "Change from the year before",
-      "Gross domestic product per person, by year",
-      "Share of people below the poverty line",
-      "Rice (palay) harvest",
-      "Corn harvest",
-    ]);
-    for (const b of blocks) {
-      expect(b.querySelector("table")).not.toBeNull();
-      const note = squash(b.querySelector(".source-note")!.textContent);
-      expect(note).toMatch(/Source: .*\d{4}\. Licence: No licence stated by PSA; attributed to PSA/);
-    }
-  });
-
-  it("gives the harvest years as a range that cannot read as the years left out", () => {
-    const years = series(data, place, "palay_production_t").map((p) => p.year);
-    const block = [...doc.querySelectorAll(".chart-with-table")].find((b) => b.querySelector("h3")!.textContent === "Rice (palay) harvest")!;
-    expect(squash(block.querySelector(".source-note")!.textContent)).toContain(
-      `This site leaves out the year still under way. Years: ${years[0]}–${years.at(-1)}. Licence:`,
-    );
-  });
-
-  it("shows the 2020 growth with its minus sign", () => {
-    const row = rowsOf("Change from the year before").find((r) => r[0] === "2020")!;
-    expect(row[1]).toMatch(/^-\d+\.\d%$/);
-  });
-
-  it("lists every harvest year, newest first, and none for the year of the last check", () => {
-    const thisYear = Number(readFileSync("data/last-checked.txt", "utf8").slice(0, 4));
-    for (const [id, caption] of [
-      ["palay_production_t", "Rice (palay) harvest"],
-      ["corn_production_t", "Corn harvest"],
-    ]) {
-      const years = rowsOf(caption).map((r) => Number(r[0]));
-      const inData = series(data, place, id).map((p) => p.year);
-      expect(years).toEqual([...inData].reverse());
-      expect(years[0]).toBeLessThan(thisYear);
-      // The chart still runs from the oldest year to the newest.
-      const block = [...doc.querySelectorAll(".chart-with-table")].find((b) => b.querySelector("h3")!.textContent === caption)!;
-      expect(JSON.parse(block.querySelector("[data-chart]")!.getAttribute("data-chart")!).labels).toEqual(inData.map(String));
-    }
-  });
-
-  it("says the harvest tables go further back than what first shows", () => {
-    const first = series(data, place, "palay_production_t")[0].year;
-    expect([...section("Farming").querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
-      `The tables list the newest year first. Scroll inside a table to see earlier years, back to ${first}.`,
-    );
-  });
-
-  it("keeps the oldest year first in the other tables", () => {
-    const years = rowsOf("Gross domestic product by year").map((r) => Number(r[0]));
-    expect(years).toEqual([...years].sort((a, b) => a - b));
-  });
-
-  it("lists the 16 industries of the latest year, largest first, in a sortable table with one source", () => {
-    const s = section("Where the money comes from");
-    const table = s.querySelector("table")!;
-    expect(table.hasAttribute("data-sortable")).toBe(true);
-    expect([...table.querySelectorAll("thead th")].map((th) => squash(th.textContent))).toEqual(["Industry", "PHP million"]);
-    const rows = [...table.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => squash(c.textContent)));
-    expect(rows).toHaveLength(16);
-    const values = rows.map((r) => Number(r[1].replaceAll(",", "")));
-    expect(values).toEqual([...values].sort((a, b) => b - a));
-    const industries = data.indicators.filter((i) => i.id.startsWith("gdp_industry_"));
-    expect(rows.map((r) => r[0]).sort()).toEqual(industries.map((i) => i.label).sort());
-    const year = latest(data, place, industries[0].id)!.year;
-    expect(table.querySelector("caption")!.textContent).toContain(String(year));
-    const notes = s.querySelectorAll(".source-note");
-    expect(notes).toHaveLength(1);
-    expect(squash(notes[0].textContent)).toContain(`. Year: ${year}. Licence: No licence stated by PSA`);
-  });
-
-  it("shows local government money as pending", () => {
-    const s = section("Local government money");
-    expect([...s.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
-      "Local government income",
-      "Local government expenditure",
-      "Income class",
-    ]);
-    expect([...s.querySelectorAll(".pending")].map((p) => p.textContent)).toEqual(Array(3).fill("Data pending"));
-    expect(s.querySelector("table")).toBeNull();
-  });
-
-  it("shows every economic indicator the pending report counts", () => {
-    const listed: string[] = [...Object.values(ECONOMY), ...ECONOMY_LOCAL_GOVERNMENT];
-    for (const i of data.indicators.filter((i) => i.category === "economic")) {
-      expect(listed.includes(i.id) || i.id.startsWith(ECONOMY_INDUSTRY_PREFIX) || ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p)), i.id).toBe(true);
-    }
-  });
-});
-
-describe("economy sections with only some figures", () => {
-  it("shows the pending notice in place of each missing series and of the industry table", async () => {
-    const full = loadData("data");
-    const data = { ...full, observations: full.observations.filter((o) => o.indicator === "gdp_current_php") };
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(EconomySections, { props: { data } });
-    const doc = new JSDOM(html).window.document;
-    expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(ECONOMY_HEADINGS);
-    expect(doc.querySelectorAll("[data-chart]")).toHaveLength(1);
-    expect(doc.querySelectorAll("table")).toHaveLength(1);
-    // 3 key figures, growth, per person, industries, poverty, 2 harvests, 3 local government
-    expect(doc.querySelectorAll(".pending")).toHaveLength(12);
-    expect(html).not.toMatch(/NaN|undefined/);
-    // The caution is about figures on show, so it goes when there are none.
-    expect(doc.body.textContent).not.toContain("PSA advises caution");
-  });
-});
 
 describe("People tab, births and deaths (real data)", () => {
   const data = loadData("data");

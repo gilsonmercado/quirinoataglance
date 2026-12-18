@@ -37,7 +37,7 @@ describe("Data Bank tab bar at phone width", () => {
     const page = await context.newPage();
     await page.goto(origin + "/data-bank/people/", { waitUntil: "networkidle" });
     await page.locator("nav.tab-bar").getByRole("link", { name: "Economy" }).click();
-    await page.waitForURL("**/data-bank/economic/");
+    await page.waitForURL("**/data-bank/economy/");
     expect(await page.locator("nav.tab-bar a[aria-current]").innerText()).toBe("Economy");
     await context.close();
   });

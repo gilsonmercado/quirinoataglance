@@ -7,7 +7,7 @@ export const TABS: Tab[] = [
   { id: "people", label: "People", href: "/data-bank/people/" },
   { id: "places", label: "Places", href: "/data-bank/places/" },
   { id: "land", label: "Land", href: "/data-bank/land/" },
-  { id: "economy", label: "Economy", href: "/data-bank/economic/" },
+  { id: "economy", label: "Economy", href: "/data-bank/economy/" },
   { id: "government", label: "Government", href: "/government/" },
   { id: "history", label: "History", href: "/history/" },
   { id: "sources", label: "Sources", href: "/sources/" },

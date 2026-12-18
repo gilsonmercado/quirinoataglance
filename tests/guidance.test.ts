@@ -140,8 +140,8 @@ describe("navbar", () => {
     expect(home.querySelector("nav summary[aria-current]")).toBeNull();
   });
   it("a category page marks Data and exactly its own link", () => {
-    const nav = dom("dist/data-bank/economic/index.html").querySelector("nav")!;
-    expect([...nav.querySelectorAll("a[aria-current]")].map((a) => a.getAttribute("href"))).toEqual(["/data-bank/economic"]);
+    const nav = dom("dist/data-bank/economy/index.html").querySelector("nav")!;
+    expect([...nav.querySelectorAll("a[aria-current]")].map((a) => a.getAttribute("href"))).toEqual(["/data-bank/economy/"]);
     expect(nav.querySelector("summary[aria-current]")?.textContent?.trim()).toBe("Data");
   });
   it("the Data Bank call to action is a brand button link and the search link is plain", () => {

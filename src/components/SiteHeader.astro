@@ -9,7 +9,7 @@ const path = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 const current = path(Astro.url.pathname);
 // A plain link is current on its own page and below it; a group's links only on exactly their page.
 const isCurrent = (href: string) => (href === "/" ? current === "/" : current === href || current.startsWith(`${href}/`));
-const isExact = (link: NavLink) => current === link.href;
+const isExact = (link: NavLink) => current === path(link.href);
 ---
 
 <header class="site-header">

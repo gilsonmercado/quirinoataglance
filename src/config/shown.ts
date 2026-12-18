@@ -46,7 +46,7 @@ export const HOME_FIGURES = [
   { label: "Urban population", indicator: "urban_population_pct" },
 ];
 
-// What the Economy page (/data-bank/economic) shows, always for the province: these series, every industry
+// What the Economy tab (/data-bank/economy/) shows, always for the province: these series, every industry
 // (ids that start with the prefix) and the local government indicators, which are still pending.
 export const ECONOMY = {
   gdp: "gdp_current_php",
@@ -82,7 +82,7 @@ export type TileSpec = {
 export const HOME_TILES: TileSpec[] = [
   { title: "People", href: "/data-bank/people", tone: "people", figures: [{ indicator: "population", noun: "people" }] },
   { title: "Land & Maps", href: "/atlas", tone: "land", figures: [{ indicator: "land_area_km2" }] },
-  { title: "Economy", href: "/data-bank/economic", tone: "economy", figures: [{ indicator: "gdp_current_php", noun: "PHP million produced in a year" }] },
+  { title: "Economy", href: "/data-bank/economy/", tone: "economy", figures: [{ indicator: "gdp_current_php", noun: "PHP million produced in a year" }] },
   {
     title: "Towns & Barangays",
     href: "/towns",

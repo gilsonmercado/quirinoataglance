@@ -118,7 +118,7 @@ What it covers (figures are copied as published, except that the barangays and m
 
 ### Economy, poverty and harvests
 
-These show on the Economy page (`/data-bank/economic`), and the size of the economy also shows on the home page. They are for the province only, not the towns.
+These show on the Economy page (`/data-bank/economy/`), and the size of the economy also shows on the home page. They are for the province only, not the towns.
 
 | Figure | Indicator ids | What the import does to it |
 | --- | --- | --- |

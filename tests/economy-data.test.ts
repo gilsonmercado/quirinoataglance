@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { loadData, validate } from "../src/lib/data";
+import { PHRASAL } from "./setup/ste";
 import { ECONOMY, ECONOMY_FARM_PREFIXES } from "../src/config/shown";
 import {
   biggestCrops,
@@ -17,7 +18,6 @@ import {
 
 const data = loadData("data");
 const obs = (indicator: string) => data.observations.filter((o) => o.place === "quirino" && o.indicator === indicator);
-const PHRASAL = ["leave out", "leaves out", "left out", "leaving out", "set up", "sets up", "carry out", "carries out", "find out", "finds out", "point out", "points out", "make up", "makes up", "take up", "takes up", "turn into", "turns into", "turned into"];
 // A sentence needs a verb. This is a plain check: a known verb form or an "-s", "-ed" or "-ing" word that is not a noun in our texts.
 const VERB = /\b(is|are|was|were|does|do|did|has|have|had|gives?|shows?|counts?|rounds?|lists?|reads?|holds?|means?|uses?|checks?|keeps?|publishes?|publish|published|includes?|produces?|measures?|takes?|makes?|comes?|stays?|goes?|says?|calls?)\b/i;
 const steProblems = (text: string): string[] => {
