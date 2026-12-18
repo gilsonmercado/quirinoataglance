@@ -163,11 +163,22 @@ describe("Contact", () => {
   });
 });
 
+const NO_GLOSSARY_ON_PURPOSE = [
+  "poverty_margin_low_pct", "poverty_margin_high_pct", "poverty_line_php",
+  "farm_banana_t", "farm_cassava_t", "farm_coconut_t", "farm_mango_t", "farm_squash_fruit_t", "farm_gabi_t", "farm_mandarin_t", "farm_avocado_t",
+  "livestock_swine_head", "livestock_carabao_head", "livestock_goat_head", "livestock_cattle_head", "livestock_chicken_head", "livestock_duck_head",
+  "fish_aquaculture_t", "fish_municipal_t",
+];
+
 describe("Glossary", () => {
   it("has an anchored entry for every indicator glossary_id", () => {
     const d = page("dist", "glossary");
     const ds = loadData("data");
-    for (const id of new Set(ds.indicators.map((i) => i.glossary_id).filter(Boolean))) {
+    // These indicators have no glossary entry on purpose: the glossary page has no room (its budget is 8 KB).
+    // An id that is not in this list must have a glossary id.
+    const noGlossary = new Set(NO_GLOSSARY_ON_PURPOSE);
+    for (const i of ds.indicators) if (!i.glossary_id) expect(noGlossary.has(i.id), `${i.id} has no glossary_id`).toBe(true);
+    for (const id of new Set(ds.indicators.filter((i) => i.glossary_id).map((i) => i.glossary_id))) {
       expect(d.getElementById(id), id).not.toBeNull();
     }
   });

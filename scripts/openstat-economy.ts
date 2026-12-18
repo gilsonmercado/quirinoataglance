@@ -195,7 +195,7 @@ export const SRC_ANIMALS_FISH = "psa-openstat-animals-fish";
 export const FARM_SOURCES = [
   {
     id: SRC_ANIMALS_FISH,
-    name: "PSA OpenSTAT, livestock and poultry counted on 1 January, and fish production in metric tons, as published. This site leaves out the year still under way",
+    name: "PSA OpenSTAT, animals counted on 1 January and fish production in metric tons, as published",
   },
 ];
 

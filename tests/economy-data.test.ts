@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { loadData, validate } from "../src/lib/data";
 import { ECONOMY, ECONOMY_FARM_PREFIXES } from "../src/config/shown";
 import {
@@ -16,6 +17,17 @@ import {
 
 const data = loadData("data");
 const obs = (indicator: string) => data.observations.filter((o) => o.place === "quirino" && o.indicator === indicator);
+const PHRASAL = ["leave out", "leaves out", "left out", "leaving out", "set up", "sets up", "carry out", "carries out", "find out", "finds out", "point out", "points out", "make up", "makes up", "take up", "takes up", "turn into", "turns into", "turned into"];
+// A sentence needs a verb. This is a plain check: a known verb form or an "-s", "-ed" or "-ing" word that is not a noun in our texts.
+const VERB = /\b(is|are|was|were|does|do|did|has|have|had|gives?|shows?|counts?|rounds?|lists?|reads?|holds?|means?|uses?|checks?|keeps?|publishes?|publish|published|includes?|produces?|measures?|takes?|makes?|comes?|stays?|goes?|says?|calls?)\b/i;
+const steProblems = (text: string): string[] => {
+  const problems: string[] = [];
+  for (const p of PHRASAL) if (new RegExp(`\\b${p}\\b`, "i").test(text)) problems.push(`phrasal verb "${p}"`);
+  if (/\bFY\b/.test(text)) problems.push('abbreviation "FY"');
+  for (const s of text.split(/(?<=[.!?])\s+/)) if (!VERB.test(s)) problems.push(`no verb in "${s}"`);
+  return problems;
+};
+const obs_farm = () => data.observations.filter((o) => o.place === "quirino" && o.indicator.startsWith("farm_"));
 const sentenceWords = (text: string) => text.split(/(?<=[.!?])\s+/).map((s) => s.trim().split(/\s+/).length);
 
 describe("economy data files", () => {
@@ -31,7 +43,7 @@ describe("economy data files", () => {
     }
   });
   it("gives each new indicator the economic category, a plain label and a unit", () => {
-    const ids = [ECONOMY.povertyLow, ECONOMY.povertyHigh, ECONOMY.povertyLine, "lgu_income_php", "lgu_expenditure_php", "income_class_text"];
+    const ids = [ECONOMY.povertyLow, ECONOMY.povertyHigh, ECONOMY.povertyLine, "lgu_income_php", "lgu_expenditure_php", "income_class_text", "income_class"];
     const farm = data.indicators.filter((i) => ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p)));
     expect(farm.length).toBeGreaterThan(0);
     for (const i of [...data.indicators.filter((x) => ids.includes(x.id)), ...farm]) {
@@ -72,12 +84,43 @@ describe("economy data files", () => {
     expect(money).toHaveLength(2);
     for (const o of money) expect(o.source).toBe("scene-economy-2026");
     const scene = data.sources.find((s) => s.id === "scene-economy-2026")!;
-    expect(scene.name).toMatch(/did not check it/);
+    expect(scene.name).toMatch(/did not check them/);
   });
   it("keeps every new source description in short sentences", () => {
     for (const s of [...ECONOMY_SOURCES, ...FARM_SOURCES, data.sources.find((x) => x.id === "scene-economy-2026")!]) {
       for (const n of sentenceWords(s.name)) expect(n, s.id).toBeLessThanOrEqual(25);
     }
+  });
+  it("writes the new source descriptions and labels without phrasal verbs, \"FY\" or a sentence without a verb", () => {
+    const names = ["psa-openstat-animals-fish", "scene-economy-2026"].map((id) => data.sources.find((s) => s.id === id)!);
+    for (const s of names) expect(steProblems(s.name), s.id).toEqual([]);
+    for (const s of FARM_SOURCES) expect(steProblems(s.name), s.id).toEqual([]);
+    const sources = new Set(names.map((s) => s.id));
+    expect(sources.size).toBe(2);
+    const labels = data.indicators.filter((i) => ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p)) || /^poverty_(margin|line)/.test(i.id));
+    for (const i of labels) expect(i.label, i.id).not.toMatch(/\bFY\b/);
+  });
+  it("catches the problems it looks for", () => {
+    expect(steProblems("This site leaves out the year.")).toContain('phrasal verb "leaves out"');
+    expect(steProblems("Figures for FY 2025.")).toEqual(expect.arrayContaining(['abbreviation "FY"']));
+    expect(steProblems("Rounded to 0.1 billion pesos.").join()).toMatch(/no verb/);
+    expect(steProblems("This site did not check the figures.")).toEqual([]);
+  });
+  it("stores the biggest crops of the newest year, recomputed from the PSA rows for Quirino", () => {
+    const csv = readFileSync("tests/fixtures/economy/crops-quirino.csv", "utf8");
+    const top = biggestCrops([csv], "Quirino", "2026-12-18", 8);
+    const stored = new Map(obs_farm().map((o) => [o.indicator, o]));
+    expect(top.crops).toHaveLength(8);
+    expect(stored.size).toBe(8);
+    for (const c of top.crops) {
+      const o = stored.get(farmIndicatorId("farm", c.name, "t"));
+      expect(o, c.name).toBeDefined();
+      expect(o!.value, c.name).toBe(c.value);
+      expect(o!.year, c.name).toBe(top.year);
+    }
+    // The next crop is smaller than the smallest stored one.
+    const next = biggestCrops([csv], "Quirino", "2026-12-18", 9).crops[8];
+    expect(next.value).toBeLessThan(Math.min(...top.crops.map((c) => c.value)));
   });
 });
 
