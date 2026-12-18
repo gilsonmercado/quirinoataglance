@@ -53,7 +53,7 @@ const NOT_CHECKED = (source: string) => source.startsWith("scene-");
 const gdp = pt(ECONOMY.gdp);
 const growthNow = pt(ECONOMY.growth);
 const lede =
-  (gdp ? `The size of the economy was ${num(gdp.value)} PHP million in ${gdp.year}.` : "") +
+  (gdp ? `The size of the economy was ${num(gdp.value)} million pesos in ${gdp.year}.` : "") +
   (growthNow
     ? ` In ${growthNow.year}, the size of the economy ${growthNow.value < 0 ? "decreased" : "increased"} by ${signed(Math.abs(growthNow.value))}%.`
     : "");
@@ -142,6 +142,12 @@ const livestock = farmOf("livestock_", undefined, POULTRY);
 const poultry = farmOf("livestock_", POULTRY);
 const fish = farmOf("fish_");
 const yearOf = (rows: { year: number }[]) => Math.max(...rows.map((r) => r.year));
+// One plain line says which year each group of farm figures is for.
+const farmYears = [
+  ...(crops.length > 0 ? [`Crop figures are for ${yearOf(crops)}.`] : []),
+  ...(fish.length > 0 ? [`Fish figures are for ${yearOf(fish)}.`] : []),
+  ...(livestock.length + poultry.length > 0 ? [`Animal counts are for 1 January ${yearOf([...livestock, ...poultry])}.`] : []),
+];
 const bars = (rows: typeof crops, unit: string) => rows.map((r) => ({ label: r.label, value: r.value, display: `${show(r.value, r.id)} ${unit}` }));
 const cropRefs = crops.length > 0 ? cite(crops) : [];
 const livestockRefs = livestock.length > 0 ? cite(livestock) : [];
@@ -168,8 +174,8 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
   <section aria-labelledby="figures-heading">
     <h2 id="figures-heading">Key figures</h2>
     <div class="figures">
-      <KeyFigure label="Size of the economy" place={province} indicator={ECONOMY.gdp} data={data} refs={gdpRefs} />
-      <KeyFigure label="Per person" place={province} indicator={ECONOMY.perPerson} data={data} refs={perPersonRefs} />
+      <KeyFigure label="Size of the economy" place={province} indicator={ECONOMY.gdp} data={data} refs={gdpRefs} unitText="million pesos" />
+      <KeyFigure label="Per person" place={province} indicator={ECONOMY.perPerson} data={data} refs={perPersonRefs} unitText="pesos" />
       <KeyFigure label="Growth in a year" place={province} indicator={ECONOMY.growth} data={data} refs={growthRefs} />
       <KeyFigure label="People below the poverty line" place={province} indicator={ECONOMY.poverty} data={data} refs={povertyNowRefs} />
     </div>
@@ -187,7 +193,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
           </p>
           <h3>Size of the economy by year</h3>
-          {gdpSeries.length > 0 ? <LineSvg series={[{ label: "Size of the economy", points: gdpSeries.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(gdpSeries.map((p) => p.year))} label="Size of the economy by year, in PHP million" /> : <PendingNotice />}
+          {gdpSeries.length > 0 ? <LineSvg series={[{ label: "Size of the economy", points: gdpSeries.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(gdpSeries.map((p) => p.year))} label="Size of the economy by year, in million pesos" /> : <PendingNotice />}
           <h3>Growth in a year</h3>
           {
             growthBars.length > 0 ? (
@@ -206,7 +212,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
                 caption="Size of the economy and growth, by year"
                 columns={[
                   { key: "year", label: "Year" },
-                  { key: "size", label: "Size of the economy (PHP million)", numeric: true },
+                  { key: "size", label: "Size of the economy (million pesos)", numeric: true },
                   { key: "growth", label: "Growth in a year", numeric: true },
                 ]}
                 rows={sizeRows}
@@ -231,12 +237,12 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             This figure is the size of the economy divided by the number of people. It uses the money of each year.
             {perPersonSeriesRefs.length > 0 && <RefMark n={perPersonSeriesRefs} />}
           </p>
-          <LineSvg series={[{ label: "Per person", points: perPerson.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(perPerson.map((p) => p.year))} label="Size of the economy per person, in PHP" />
+          <LineSvg series={[{ label: "Per person", points: perPerson.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(perPerson.map((p) => p.year))} label="Size of the economy per person, in pesos" />
           <DataTable
             caption="Size of the economy per person, by year"
             columns={[
               { key: "year", label: "Year" },
-              { key: "value", label: "PHP", numeric: true },
+              { key: "value", label: "Pesos", numeric: true },
             ]}
             rows={perPerson.map((p) => ({ year: String(p.year), value: num(p.value) }))}
           />
@@ -261,7 +267,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             caption={`Value made by each industry in ${industryYear}, in the money of that year`}
             columns={[
               { key: "industry", label: "Industry" },
-              { key: "value", label: "PHP million", numeric: true },
+              { key: "value", label: "Million pesos", numeric: true },
               { key: "share", label: "Share", numeric: true },
             ]}
             rows={industryRows}
@@ -290,11 +296,11 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
               { key: "year", label: "Year" },
               { key: "share", label: "People below the poverty line", numeric: true },
               { key: "margin", label: "Margin of error", numeric: true },
-              { key: "line", label: "Poverty line for each person for one year (PHP)", numeric: true },
+              { key: "line", label: "Poverty line for each person for one year (pesos)", numeric: true },
             ]}
             rows={povertyRows}
           />
-          <p>PSA warns that some earlier poverty figures for Quirino are less precise.</p>
+          <p>The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise.</p>
         </>
       )
     }
@@ -302,6 +308,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
 
   <section aria-labelledby="farming-heading">
     <h2 id="farming-heading">Farming</h2>
+    {farmYears.length > 0 && <p>{farmYears.join(" ")}</p>}
     <h3>Rice (palay) and corn by year</h3>
     {
       harvestRows.length === 0 ? (
@@ -335,7 +342,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             These are the {crops.length} biggest other crops, in metric tons.
             {cropRefs.length > 0 && <RefMark n={cropRefs} />}
           </p>
-          <BarList items={bars(crops, "t")} label={`Other crops in ${yearOf(crops)}, in metric tons`} />
+          <BarList items={bars(crops, "metric tons")} label={`Other crops in ${yearOf(crops)}, in metric tons`} />
         </>
       )
     }
@@ -364,7 +371,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             Fish figures do not include the current year, because its data is not complete.
             {fishRefs.length > 0 && <RefMark n={fishRefs} />}
           </p>
-          <BarList items={bars(fish, "t")} label={`Fish in ${yearOf(fish)}, in metric tons`} />
+          <BarList items={bars(fish, "metric tons")} label={`Fish in ${yearOf(fish)}, in metric tons`} />
         </>
       )
     }
@@ -377,7 +384,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         income ? (
           <div class="fact">
             <p class="label">Income of the provincial government</p>
-            <p class="value">{billions(income.value)} <span class="unit">PHP</span></p>
+            <p class="value">{billions(income.value)} <span class="unit">pesos</span></p>
             <p class="year">Fiscal year {income.year}{NOT_CHECKED(income.source) && ", not checked by this site"} {incomeRefs.length > 0 && <RefMark n={incomeRefs} />}</p>
           </div>
         ) : (
@@ -388,7 +395,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         spending ? (
           <div class="fact">
             <p class="label">Spending of the provincial government</p>
-            <p class="value">{billions(spending.value)} <span class="unit">PHP</span></p>
+            <p class="value">{billions(spending.value)} <span class="unit">pesos</span></p>
             <p class="year">Fiscal year {spending.year}{NOT_CHECKED(spending.source) && ", not checked by this site"} {spendingRefs.length > 0 && <RefMark n={spendingRefs} />}</p>
           </div>
         ) : (

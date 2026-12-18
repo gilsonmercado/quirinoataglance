@@ -44,7 +44,7 @@ describe("Economy tab, real build", () => {
     expect(text).toContain("134,518");
     expect(text).toContain("10.2");
     expect(squash(doc.querySelector(".page-banner .intro")!.textContent)).toBe(
-      "The size of the economy was 28,506 PHP million in 2025. In 2025, the size of the economy increased by 6.3%.",
+      "The size of the economy was 28,506 million pesos in 2025. In 2025, the size of the economy increased by 6.3%.",
     );
     const labels = [...section(doc, "figures-heading").querySelectorAll(".key-figure .label")].map((l) => l.textContent);
     expect(labels).toEqual(["Size of the economy", "Per person", "Growth in a year", "People below the poverty line"]);
@@ -108,7 +108,7 @@ describe("Economy tab, real build", () => {
       ["2021", "9.1%", "7% to 12%", "27,060"],
       ["2023", "10.2%", "8% to 13%", "29,189"],
     ]);
-    expect(squash(section(doc, "poverty-heading").textContent)).toContain("PSA warns that some earlier poverty figures for Quirino are less precise.");
+    expect(squash(section(doc, "poverty-heading").textContent)).toContain("The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise.");
   });
   it("lists every harvest year, newest first", () => {
     const palay = series(data, province, "palay_production_t").map((p) => p.year);
@@ -118,19 +118,20 @@ describe("Economy tab, real build", () => {
   });
   it("shows the other crops, animals and fish from the data", () => {
     const s = squash(section(doc, "farming-heading").textContent);
-    expect(s).toContain("Banana harvest49,084 t");
+    expect(s).toContain("Banana harvest49,084 metric tons");
     expect(s).toContain("Animals on 1 January 2026");
+    expect(s).toContain("Crop figures are for 2025. Fish figures are for 2025. Animal counts are for 1 January 2026.");
     expect(s).toContain("Animal figures are counts on 1 January.");
     expect(s).toContain("Fish figures do not include the current year, because its data is not complete.");
-    expect(s).toContain("Municipal fishing413 t");
+    expect(s).toContain("Municipal fishing413 metric tons");
   });
 
   it("marks the scene.ph money figures as not checked by this site, and no PSA figure", () => {
     const s = section(doc, "government-heading");
     const cards = [...s.querySelectorAll(".fact")].map((c) => squash(c.textContent));
     expect(cards).toHaveLength(3);
-    expect(cards[0]).toContain("Income of the provincial government2.2 billion PHPFiscal year 2025, not checked by this site");
-    expect(cards[1]).toContain("Spending of the provincial government1.4 billion PHPFiscal year 2025, not checked by this site");
+    expect(cards[0]).toContain("Income of the provincial government2.2 billion pesosFiscal year 2025, not checked by this site");
+    expect(cards[1]).toContain("Spending of the provincial government1.4 billion pesosFiscal year 2025, not checked by this site");
     expect(cards[2]).not.toContain("not checked");
     expect(text.match(/not checked by this site/g)).toHaveLength(2);
     for (const id of IDS.filter((i) => i !== "government-heading")) expect(squash(section(doc, id).textContent), id).not.toContain("not checked");
@@ -178,6 +179,19 @@ describe("Economy tab text follows ASD-STE100 (checked on the built page)", () =
   it("catches a long sentence and a phrasal verb (self check)", () => {
     expect(sentences("One two. " + "word ".repeat(26).trim() + ".").filter((s) => s.split(" ").length > 25)).toHaveLength(1);
     expect(PHRASAL).toContain("leaves out");
+  });
+  it("explains PSA once before it is used, writes pesos and not PHP, and writes metric tons and not a bare t", () => {
+    const text = blocks(docOf("dist", "data-bank/economy")).join(" ");
+    const full = text.indexOf("Philippine Statistics Authority (PSA)");
+    const bare = text.search(/\bPSA\b/);
+    expect(full).toBeGreaterThanOrEqual(0);
+    expect(bare, "the first PSA is the one in the full name").toBe(full + "Philippine Statistics Authority (".length);
+    expect(text).not.toMatch(/\bPHP\b/);
+    expect(text).not.toMatch(/\d t\b/);
+    expect(text).not.toMatch(/\bt\)/);
+    // Self check: the rules catch what they look for.
+    expect("PSA says. The Philippine Statistics Authority (PSA) says.".search(/\bPSA\b/)).not.toBe("PSA says. The Philippine Statistics Authority (PSA) says.".indexOf("Philippine Statistics Authority (") + "Philippine Statistics Authority (".length);
+    expect(/\d t\b/.test("49,084 t")).toBe(true);
   });
   it("uses one term for the size of the economy: no GDP or output on the page", () => {
     const text = blocks(docOf("dist", "data-bank/economy")).join(" ");

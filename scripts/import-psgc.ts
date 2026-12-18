@@ -5,11 +5,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
 import { matchByPsgc, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
-import { readPsgcWorkbook, selectProvince, checkSums, PSGC_POP_HEADER } from "./psgc-parse";
+import { readPsgcWorkbook, selectProvince, checkSums, SRC_PSGC, ARCHIVE_URL, SRC_PSGC_NAME } from "./psgc-parse";
 
-export const SRC_PSGC = "psa-psgc-4q-2023";
-export const ARCHIVE_URL = "https://web.archive.org/web/20240123092243/https://psa.gov.ph/system/files/scd/PSGC-4Q-2023-Publication-Datafile.xlsx";
-export const SRC_PSGC_NAME = `PSA, Philippine Standard Geographic Code (PSGC) publication datafile, 4th quarter 2023, column ${PSGC_POP_HEADER}: barangay population from the 2020 Census of Population and Housing; read in the Internet Archive copy of 23 January 2024`;
 const LICENCE = "No licence stated by PSA; attributed to PSA";
 const crlf = (s: string) => s.replace(/\r?\n/g, "\r\n");
 const readCsv = (file: string): Row[] => parse(readFileSync(`data/${file}`, "utf8"), { columns: true, skip_empty_lines: true, trim: true, bom: true });

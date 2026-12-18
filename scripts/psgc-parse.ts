@@ -5,6 +5,9 @@ import type { Row } from "./openstat-parse";
 
 export const PSGC_SHEET = "PSGC";
 export const PSGC_POP_HEADER = "2020 Population";
+export const SRC_PSGC = "psa-psgc-4q-2023";
+export const ARCHIVE_URL = "https://web.archive.org/web/20240123092243/https://psa.gov.ph/system/files/scd/PSGC-4Q-2023-Publication-Datafile.xlsx";
+export const SRC_PSGC_NAME = `PSA, Philippine Standard Geographic Code (PSGC) publication datafile, 4th quarter 2023. Column ${PSGC_POP_HEADER} gives barangay population from the 2020 Census of Population and Housing. Column Income Classification gives the income class of the province. This site read the Internet Archive copy of 23 January 2024`;
 
 // ---- zip: read one entry by name (stored or deflated), through the central directory ----
 export function zipEntry(zip: Buffer, name: string): Buffer {

@@ -9,15 +9,15 @@ export const SRC_CROPS = "psa-openstat-crops";
 export const ECONOMY_SOURCES = [
   {
     id: SRC_PPA,
-    name: "PSA OpenSTAT, Provincial Product Accounts: pesos are in the money of that year, and growth is after removing price increases. This site changed thousands of pesos to millions and rounded money figures to whole numbers",
+    name: "PSA OpenSTAT, Provincial Product Accounts. Pesos are in the money of each year. Growth does not include price increases. This site changed thousands of pesos to millions and rounded money figures to whole numbers",
   },
   {
     id: SRC_POVERTY,
-    name: "PSA OpenSTAT, poverty statistics by province. They give the share of people below the poverty line, the poverty line for each person, and the margin of error, as published",
+    name: "PSA OpenSTAT, poverty statistics by province. They give the share of people below the poverty line, the poverty line for each person, and the margin of error. This site does not change them",
   },
   {
     id: SRC_CROPS,
-    name: "PSA OpenSTAT, harvests of rice (palay) and corn, and of other crops, in metric tons, as published. This site does not include the current year, because its data is not complete",
+    name: "PSA OpenSTAT, harvests of rice (palay) and corn, and of other crops, in metric tons. This site does not include the current year, because its data is not complete",
   },
 ];
 
@@ -195,7 +195,7 @@ export const SRC_ANIMALS_FISH = "psa-openstat-animals-fish";
 export const FARM_SOURCES = [
   {
     id: SRC_ANIMALS_FISH,
-    name: "PSA OpenSTAT, animals counted on 1 January and fish production in metric tons, as published. Fish figures do not include the current year, because its data is not complete. Animal figures are counts on 1 January.",
+    name: "PSA OpenSTAT gives animal counts and fish production. Animal figures are counts on 1 January. Fish figures are in metric tons. Fish figures do not include the current year, because its data is not complete",
   },
 ];
 
