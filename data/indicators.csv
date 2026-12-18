@@ -88,3 +88,23 @@ rainfall_m11_mm,environmental,Rainfall in November,mm,0,rainfall
 temperature_m11_c,environmental,Mean temperature in November,°C,1,mean_temperature
 rainfall_m12_mm,environmental,Rainfall in December,mm,0,rainfall
 temperature_m12_c,environmental,Mean temperature in December,°C,1,mean_temperature
+poverty_margin_low_pct,economic,"Poverty incidence, lower limit of the margin of error",%,0,
+poverty_margin_high_pct,economic,"Poverty incidence, upper limit of the margin of error",%,0,
+poverty_line_php,economic,Poverty line for each person for one year,PHP,0,
+farm_banana_t,economic,Banana harvest,metric tons,0,
+farm_cassava_t,economic,Cassava harvest,metric tons,0,
+farm_coconut_t,economic,Coconut harvest,metric tons,0,
+farm_mango_t,economic,Mango harvest,metric tons,0,
+farm_squash_fruit_t,economic,Squash harvest,metric tons,0,
+farm_gabi_t,economic,Gabi (taro) harvest,metric tons,0,
+farm_mandarin_t,economic,Mandarin harvest,metric tons,0,
+farm_avocado_t,economic,Avocado harvest,metric tons,0,
+livestock_swine_head,economic,Swine (number on 1 January),head,0,
+livestock_carabao_head,economic,Carabao (number on 1 January),head,0,
+livestock_goat_head,economic,Goat (number on 1 January),head,0,
+livestock_cattle_head,economic,Cattle (number on 1 January),head,0,
+livestock_chicken_head,economic,Chicken (number on 1 January),head,0,
+livestock_duck_head,economic,Duck (number on 1 January),head,0,
+fish_aquaculture_t,economic,Fish farming (aquaculture),metric tons,0,
+fish_municipal_t,economic,Municipal fishing,metric tons,0,
+income_class,economic,Income class (1 is the highest),class,0,income_class

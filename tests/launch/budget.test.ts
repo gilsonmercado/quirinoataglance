@@ -34,7 +34,7 @@ import { loadData } from "../../src/lib/data";
 //    Measured that day: /data-bank/people/ 14811 bytes, only 37 bytes under 14.5 KB, so the next 0.5 KB step.
 //    Each tab page has its own entry in TAB_BUDGETS, none above 20 KB (owner approved 13 December 2026). /data-bank/places/: measured 14611 bytes gzip on 2026-12-17
 //    (14878 before the town map drew each town's path once), rounded up to the next 0.5 KB: 14848 bytes. People stays 15360.
-//  - SOURCES, 10 KB: the Sources page, agreed with the owner on 15 December 2026; it was 9,123 bytes gzip with 93 bytes spare before the Places sources.
+//  - SOURCES, 12 KB: the Sources page, agreed with the owner on 15 December 2026 at 10 KB, raised to 12 KB on 18 December 2026 for the Economy sources; it was 9,123 bytes gzip with 93 bytes spare before the Places sources.
 // Any page outside its tier that loads Leaflet or Chart.js fails. Pagefind's index and WASM load only
 // when someone searches, so they are excluded.
 export const ORDINARY_BUDGET_BYTES = 8 * 1024;
@@ -43,9 +43,10 @@ export const ATLAS_BUDGET_BYTES = 70 * 1024;
 export const CHART_BUDGET_BYTES = 90 * 1024;
 export const HOME_BUDGET_BYTES = 10 * 1024;
 export const TABBED_BUDGET_BYTES = 9 * 1024;
-export const SOURCES_BUDGET_BYTES = 10 * 1024;
+// Raised from 10 KB to 12 KB: owner approved 18 December 2026 (the Economy sources).
+export const SOURCES_BUDGET_BYTES = 12 * 1024;
 // Data Bank tab pages with real content (checked after atlas and chart, before the general tab-bar tier), each with its own budget.
-export const TAB_BUDGETS: Record<string, number> = { "/data-bank/people/": 15 * 1024, "/data-bank/places/": 14.5 * 1024, "/data-bank/land/": 13.5 * 1024 };
+export const TAB_BUDGETS: Record<string, number> = { "/data-bank/people/": 15 * 1024, "/data-bank/places/": 14.5 * 1024, "/data-bank/land/": 13.5 * 1024, "/data-bank/economy/": 14 * 1024 };
 export const TAB_PATHS = Object.keys(TAB_BUDGETS);
 export type Tier = "ordinary" | "town" | "atlas" | "chart" | "home" | "tab" | "tabbed" | "sources";
 export const BUDGETS: Record<Tier, number> = {
@@ -142,6 +143,10 @@ describe("page weight (gzip)", () => {
     expect(TAB_BUDGETS["/data-bank/land/"]).toBe(13824);
     expect(check("/data-bank/land/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/land/"], files: {} })).toHaveLength(1);
     expect(check("/data-bank/land/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/land/"] - 1, files: {} })).toEqual([]);
+    expect(tierFor("/data-bank/economy/", "<p>x</p>")).toBe("tab");
+    expect(TAB_BUDGETS["/data-bank/economy/"]).toBe(14336);
+    expect(check("/data-bank/economy/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/economy/"], files: {} })).toHaveLength(1);
+    expect(check("/data-bank/economy/", "<p>x</p>", { total: TAB_BUDGETS["/data-bank/economy/"] - 1, files: {} })).toEqual([]);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
     expect(check("/data-bank/people/", "<p>x</p>", { total: 100, files: { "/_astro/leaflet.x.js": 50 } })).toHaveLength(1);
     expect(check("/government/", '<nav class="tab-bar">', { total: TABBED_BUDGET_BYTES, files: {} })).toHaveLength(1);
@@ -150,7 +155,7 @@ describe("page weight (gzip)", () => {
     expect(tierFor("/sources/", "<p>x</p>")).toBe("sources");
     expect(tierFor("/sources/", '<div data-chart="{}">')).toBe("chart");
     expect(tierFor("/government/", '<nav class="tab-bar">')).toBe("tabbed");
-    expect(SOURCES_BUDGET_BYTES).toBe(10240);
+    expect(SOURCES_BUDGET_BYTES).toBe(12288); // owner approved 18 December 2026
     expect(check("/sources/", '<nav class="tab-bar">', { total: SOURCES_BUDGET_BYTES, files: {} })).toHaveLength(1);
     expect(check("/sources/", '<nav class="tab-bar">', { total: SOURCES_BUDGET_BYTES - 1, files: {} })).toEqual([]);
     expect(check("/sources/", '<nav class="tab-bar">', { total: 100, files: { "/_astro/chart.x.js": 50 } })).toHaveLength(1);
@@ -200,7 +205,7 @@ describe("the pages the browser checks visit", () => {
 
   it("are every page that is not a barangay page or a forwarding page, plus a few barangay pages", () => {
     expect(visited.filter((f) => !isBarangayPage(f))).toEqual(builtPages().filter((f) => !isBarangayPage(f) && !isForwardPage(f)));
-    expect(builtPages().filter(isForwardPage).map((f) => urlOf(f))).toEqual(["/data-bank/environmental/", "/data-bank/infrastructure/", "/data-bank/other/", "/data-bank/social/"]);
+    expect(builtPages().filter(isForwardPage).map((f) => urlOf(f))).toEqual(["/data-bank/economic/", "/data-bank/environmental/", "/data-bank/infrastructure/", "/data-bank/other/", "/data-bank/social/"]);
     expect(builtPages().filter(isBarangayPage)).toHaveLength(132);
   });
 

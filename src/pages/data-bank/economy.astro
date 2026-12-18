@@ -1,0 +1,471 @@
+---
+// The Economy tab: the size of the economy and its growth, income per person, industries, poverty, farming and the money
+// of the provincial government. Sources are numbered marks linking to the list at the bottom, in order of first use.
+// A block without data shows "Data pending". The charts are drawn at build time; the page has no chart library.
+// Growth below zero is drawn below the zero line (SignedBars) and written with a minus sign in the table.
+// A figure from scene.ph is marked as not checked by this site; the page decides this from the source id.
+import Base from "../../layouts/Base.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import TabBar from "../../components/TabBar.astro";
+import DataTable from "../../components/DataTable.astro";
+import KeyFigure from "../../components/KeyFigure.astro";
+import PendingNotice from "../../components/PendingNotice.astro";
+import RefMark from "../../components/RefMark.astro";
+import RefList from "../../components/RefList.astro";
+import BarList from "../../components/charts/BarList.astro";
+import LineSvg from "../../components/charts/LineSvg.astro";
+import SignedBars from "../../components/charts/SignedBars.astro";
+import { formatParts, formatYears, latest, loadData, provinceOf, series } from "../../lib/data";
+import { categoryInfo } from "../../config/categories";
+import { ECONOMY, ECONOMY_FARM_PREFIXES, ECONOMY_INDUSTRY_PREFIX } from "../../config/shown";
+import { createRefs } from "../../lib/refs";
+import { billions, classWhen, notChecked, ordinal, LGU_LABELS } from "../../lib/lgu-figures";
+
+const data = loadData();
+const province = provinceOf(data).id;
+const num = (n: number) => n.toLocaleString("en-US");
+const dec = (n: number, d: number) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+// A figure below zero gets a minus sign (U+2212); a figure that rounds to zero gets none.
+const signed = (n: number, d = 1) => `${Math.round(n * 10 ** d) < 0 ? "−" : ""}${dec(Math.abs(n), d)}`;
+const show = (value: number, id: string) => formatParts(value, id, data).number;
+const stripNote = (label: string) => label.replace(/ \(number on 1 January\)$/, "");
+
+const refs = createRefs(data.sources);
+const years = new Map<string, Set<number>>();
+// A figure whose source is not in sources.csv stops the build (refs.mark throws), never a missing mark.
+const cite = (points: ({ source: string; year: number } | null | undefined)[]) => {
+  const ok = points.filter((p): p is { source: string; year: number } => !!p);
+  for (const p of ok) years.set(p.source, (years.get(p.source) ?? new Set()).add(p.year));
+  return refs.mark([...new Set(ok.map((p) => p.source))]).sort((a, b) => a - b);
+};
+const pt = (indicator: string) => latest(data, province, indicator);
+const all = (indicator: string) => series(data, province, indicator).filter((p): p is typeof p & { value: number } => p.value !== null);
+const labelOf = (id: string) => data.indicators.find((i) => i.id === id)?.label ?? id;
+// Years to name under a line: both ends, and the whole decades between them that are not close to an end.
+const ticks = (ys: number[]) => {
+  if (ys.length <= 8) return ys;
+  const first = ys[0], last = ys[ys.length - 1];
+  return [first, ...ys.filter((y) => y % 10 === 0 && y - first >= 4 && last - y >= 4), last];
+};
+
+// 1. Key figures.
+const gdp = pt(ECONOMY.gdp);
+const growthNow = pt(ECONOMY.growth);
+const lede =
+  (gdp ? `The size of the economy was ${num(gdp.value)} million pesos in ${gdp.year}.` : "") +
+  (growthNow
+    ? ` In ${growthNow.year}, the size of the economy ${growthNow.value < 0 ? "decreased" : "increased"} by ${signed(Math.abs(growthNow.value))}%. This growth does not include price increases.`
+    : "");
+const gdpRefs = cite([gdp]);
+const perPersonRefs = cite([pt(ECONOMY.perPerson)]);
+const growthRefs = cite([growthNow]);
+const povertyNowRefs = cite([pt(ECONOMY.poverty)]);
+
+// 2. Size and growth.
+const gdpSeries = all(ECONOMY.gdp);
+const growthSeries = all(ECONOMY.growth);
+const sizeRefs = cite([...gdpSeries, ...growthSeries]);
+const growthByYear = new Map(growthSeries.map((p) => [p.year, p.value]));
+const sizeRows = gdpSeries.map((p) => ({
+  year: String(p.year),
+  size: num(p.value),
+  growth: growthByYear.has(p.year) ? `${signed(growthByYear.get(p.year)!)}%` : null,
+}));
+const growthBars = growthSeries.map((p) => ({ label: String(p.year), value: p.value, display: `${signed(p.value)}%` }));
+const belowZero = growthSeries.filter((p) => p.value < 0);
+
+// 3. Per person.
+const perPerson = all(ECONOMY.perPerson);
+const perPersonSeriesRefs = cite(perPerson);
+
+// 4. Industries (the newest year that any industry has).
+const industryPoints = data.indicators
+  .filter((i) => i.id.startsWith(ECONOMY_INDUSTRY_PREFIX))
+  .map((i) => ({ id: i.id, label: i.label, points: all(i.id) }))
+  .filter((i) => i.points.length > 0);
+const industryYear = Math.max(0, ...industryPoints.flatMap((i) => i.points.map((p) => p.year)));
+const industries = industryPoints
+  .flatMap((i) => {
+    const p = i.points.find((x) => x.year === industryYear);
+    return p ? [{ id: i.id, label: i.label, value: p.value, source: p.source, year: p.year }] : [];
+  })
+  .sort((a, b) => b.value - a.value);
+const industryTotal = industries.reduce((s, i) => s + i.value, 0);
+const share = (v: number) => (industryTotal > 0 ? `${dec((v / industryTotal) * 100, 1)}%` : "");
+const industryRefs = cite(industries);
+const industryBars = industries.map((i) => ({ label: i.label, value: i.value, display: share(i.value) }));
+const industryRows = industries.map((i) => ({ industry: i.label, value: num(i.value), share: share(i.value) }));
+
+// 5. Poverty.
+const povertyYears = all(ECONOMY.poverty);
+const povertyRefs = cite([...povertyYears, ...all(ECONOMY.povertyLow), ...all(ECONOMY.povertyHigh), ...all(ECONOMY.povertyLine)]);
+const byYear = (id: string) => new Map(all(id).map((p) => [p.year, p.value]));
+const low = byYear(ECONOMY.povertyLow), high = byYear(ECONOMY.povertyHigh), line = byYear(ECONOMY.povertyLine);
+const povertyBars = povertyYears.map((p) => ({ label: String(p.year), value: p.value, display: `${dec(p.value, 1)}%` }));
+const povertyRows = povertyYears.map((p) => ({
+  year: String(p.year),
+  share: `${dec(p.value, 1)}%`,
+  margin: low.has(p.year) && high.has(p.year) ? `${num(low.get(p.year)!)}% to ${num(high.get(p.year)!)}%` : null,
+  line: line.has(p.year) ? num(line.get(p.year)!) : null,
+}));
+
+// 6. Farming: rice and corn by year, other crops, animals on 1 January, fish.
+const palay = all(ECONOMY.palay);
+const corn = all(ECONOMY.corn);
+const harvestYears = [...new Set([...palay, ...corn].map((p) => p.year))].sort((a, b) => b - a);
+const palayBy = new Map(palay.map((p) => [p.year, p.value]));
+const cornBy = new Map(corn.map((p) => [p.year, p.value]));
+const harvestRefs = cite([...palay, ...corn]);
+const harvestRows = harvestYears.map((y) => ({
+  year: String(y),
+  palay: palayBy.has(y) ? show(palayBy.get(y)!, ECONOMY.palay) : null,
+  corn: cornBy.has(y) ? show(cornBy.get(y)!, ECONOMY.corn) : null,
+}));
+const lineSeries = [
+  { label: labelOf(ECONOMY.palay), points: palay.map((p) => ({ x: p.year, y: p.value })) },
+  { label: labelOf(ECONOMY.corn), points: corn.map((p) => ({ x: p.year, y: p.value })) },
+].filter((s) => s.points.length > 0);
+
+const farmIds = data.indicators.filter((i) => ECONOMY_FARM_PREFIXES.some((p) => i.id.startsWith(p))).map((i) => i.id);
+const farmOf = (prefix: string, only?: string[], not?: string[]) =>
+  farmIds
+    .filter((id) => id.startsWith(prefix) && (!only || only.includes(id)) && (!not || !not.includes(id)))
+    .flatMap((id) => {
+      const p = pt(id);
+      return p ? [{ id, label: stripNote(labelOf(id)), value: p.value, year: p.year, source: p.source }] : [];
+    })
+    .sort((a, b) => b.value - a.value);
+const POULTRY = ["livestock_chicken_head", "livestock_duck_head"];
+const crops = farmOf("farm_");
+const livestock = farmOf("livestock_", undefined, POULTRY);
+const poultry = farmOf("livestock_", POULTRY);
+const fish = farmOf("fish_");
+const yearOf = (rows: { year: number }[]) => Math.max(...rows.map((r) => r.year));
+// One plain line says which year each group of farm figures is for.
+const farmYears = [
+  ...(crops.length > 0 ? [`Crop figures are for ${yearOf(crops)}.`] : []),
+  ...(fish.length > 0 ? [`Fish figures are for ${yearOf(fish)}.`] : []),
+  ...(livestock.length + poultry.length > 0 ? [`Animal counts are for 1 January ${yearOf([...livestock, ...poultry])}.`] : []),
+];
+const bars = (rows: typeof crops, unit: string) => rows.map((r) => ({ label: r.label, value: r.value, display: `${show(r.value, r.id)} ${unit}` }));
+const cropRefs = crops.length > 0 ? cite(crops) : [];
+const livestockRefs = livestock.length > 0 ? cite(livestock) : [];
+const poultryRefs = poultry.length > 0 ? cite(poultry) : [];
+const fishRefs = fish.length > 0 ? cite(fish) : [];
+
+// 7. Provincial government money, and the income class.
+const income = pt("lgu_income_php");
+const spending = pt("lgu_expenditure_php");
+const incomeClass = pt(ECONOMY.incomeClass);
+const incomeRefs = cite([income]);
+const spendingRefs = cite([spending]);
+const classRefs = cite([incomeClass]);
+
+const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(years.get(r.source.id) ?? [])].sort((a, b) => a - b)) }));
+---
+
+<Base title="Economy" description="The size of the economy of Quirino, its growth, income per person, industries, poverty, farming and the money of the provincial government, with the source of each figure.">
+  <PageBanner title="Economy" lede={lede || categoryInfo.economic.text} crumbs={[{ label: "All categories", href: "/data-bank" }]} />
+  <TabBar current="economy" />
+
+  <section aria-labelledby="figures-heading">
+    <h2 id="figures-heading">Key figures</h2>
+    <div class="figures">
+      <KeyFigure label="Size of the economy" place={province} indicator={ECONOMY.gdp} data={data} refs={gdpRefs} unitText="million pesos" />
+      <KeyFigure label="Per person" place={province} indicator={ECONOMY.perPerson} data={data} refs={perPersonRefs} unitText="pesos" />
+      <KeyFigure label="Growth in a year" place={province} indicator={ECONOMY.growth} data={data} refs={growthRefs} />
+      <KeyFigure label="People below the poverty line" place={province} indicator={ECONOMY.poverty} data={data} refs={povertyNowRefs} />
+    </div>
+  </section>
+
+  <section aria-labelledby="size-heading">
+    <h2 id="size-heading">Size and growth</h2>
+    {
+      gdpSeries.length === 0 && growthSeries.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            The size of the economy is the value of all goods and services made in Quirino in a year. Each money figure uses the money of that year.
+            {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
+          </p>
+          <h3>Size of the economy by year</h3>
+          {gdpSeries.length > 0 ? <LineSvg series={[{ label: "Size of the economy", points: gdpSeries.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(gdpSeries.map((p) => p.year))} label="Size of the economy by year, in million pesos" /> : <PendingNotice />}
+          <h3>Growth in a year</h3>
+          {
+            growthBars.length > 0 ? (
+              <>
+                <p>Growth is the change from the year before. This growth does not include price increases. A bar below the line means the size of the economy decreased.</p>
+                <SignedBars items={growthBars} label="Growth in a year, in percent" />
+                {belowZero.map((p) => <p>The bar for {p.year} is below the line, because growth was {signed(p.value)}%.</p>)}
+              </>
+            ) : (
+              <PendingNotice />
+            )
+          }
+          {
+            sizeRows.length > 0 ? (
+              <DataTable
+                caption="Size of the economy and growth, by year"
+                columns={[
+                  { key: "year", label: "Year" },
+                  { key: "size", label: "Size of the economy (million pesos)", numeric: true },
+                  { key: "growth", label: "Growth in a year", numeric: true },
+                ]}
+                rows={sizeRows}
+              />
+            ) : (
+              <PendingNotice />
+            )
+          }
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="per-person-heading">
+    <h2 id="per-person-heading">Per person</h2>
+    {
+      perPerson.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            This figure is the size of the economy divided by the number of people. It uses the money of each year.
+            {perPersonSeriesRefs.length > 0 && <RefMark n={perPersonSeriesRefs} />}
+          </p>
+          <LineSvg series={[{ label: "Per person", points: perPerson.map((p) => ({ x: p.year, y: p.value })) }]} xLabels={ticks(perPerson.map((p) => p.year))} label="Size of the economy per person, in pesos" />
+          <DataTable
+            caption="Size of the economy per person, by year"
+            columns={[
+              { key: "year", label: "Year" },
+              { key: "value", label: "Pesos", numeric: true },
+            ]}
+            rows={perPerson.map((p) => ({ year: String(p.year), value: num(p.value) }))}
+          />
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="industries-heading" class="industries">
+    <h2 id="industries-heading">Where the money comes from</h2>
+    {
+      industries.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            The bars show the share of each industry in the size of the economy in {industryYear}. The biggest industry is first.
+            {industryRefs.length > 0 && <RefMark n={industryRefs} />}
+          </p>
+          <BarList items={industryBars} label={`Industries by share of the size of the economy in ${industryYear}`} />
+          <DataTable
+            caption={`Value made by each industry in ${industryYear}, in the money of that year`}
+            columns={[
+              { key: "industry", label: "Industry" },
+              { key: "value", label: "Million pesos", numeric: true },
+              { key: "share", label: "Share", numeric: true },
+            ]}
+            rows={industryRows}
+          />
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="poverty-heading">
+    <h2 id="poverty-heading">Poverty</h2>
+    {
+      povertyYears.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            Poverty is the share of people whose income is too low to buy basic food and other needs.
+            The margin of error shows how far the true share can differ from the figure.
+            {povertyRefs.length > 0 && <RefMark n={povertyRefs} />}
+          </p>
+          <BarList items={povertyBars} label="Share of people below the poverty line, by year" ranked={false} />
+          <DataTable
+            caption="People below the poverty line, by year"
+            columns={[
+              { key: "year", label: "Year" },
+              { key: "share", label: "People below the poverty line", numeric: true },
+              { key: "margin", label: "Margin of error", numeric: true },
+              { key: "line", label: "Poverty line for each person for one year (pesos)", numeric: true },
+            ]}
+            rows={povertyRows}
+          />
+          <p>The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise.</p>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="farming-heading">
+    <h2 id="farming-heading">Farming</h2>
+    {farmYears.length > 0 && <p>{farmYears.join(" ")}</p>}
+    <h3>Rice (palay) and corn by year</h3>
+    {
+      harvestRows.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            These figures are harvests in metric tons. The table lists the newest year first. Scroll in the table to see earlier years, back to {harvestYears[harvestYears.length - 1]}.
+            {harvestRefs.length > 0 && <RefMark n={harvestRefs} />}
+          </p>
+          <LineSvg series={lineSeries} decimals={0} xLabels={ticks([...harvestYears].reverse())} label="Rice (palay) and corn harvests by year, in metric tons" />
+          <DataTable
+            caption="Rice (palay) and corn harvests by year, in metric tons"
+            columns={[
+              { key: "year", label: "Year" },
+              { key: "palay", label: "Rice (palay)", numeric: true },
+              { key: "corn", label: "Corn", numeric: true },
+            ]}
+            rows={harvestRows}
+          />
+        </>
+      )
+    }
+    <h3>Other crops{crops.length > 0 ? ` in ${yearOf(crops)}` : ""}</h3>
+    {
+      crops.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            These are the {crops.length} biggest other crops, in metric tons.
+            {cropRefs.length > 0 && <RefMark n={cropRefs} />}
+          </p>
+          <BarList items={bars(crops, "metric tons")} label={`Other crops in ${yearOf(crops)}, in metric tons`} />
+        </>
+      )
+    }
+    <h3>Animals{livestock.length + poultry.length > 0 ? ` on 1 January ${yearOf([...livestock, ...poultry])}` : ""}</h3>
+    {
+      livestock.length + poultry.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            Animal figures are counts on 1 January. They show the number of animals on all types of farm.
+            {livestockRefs.length + poultryRefs.length > 0 && <RefMark n={[...new Set([...livestockRefs, ...poultryRefs])]} />}
+          </p>
+          {livestock.length > 0 && <BarList items={bars(livestock, "head")} label="Livestock, number of head" />}
+          {poultry.length > 0 && <BarList items={bars(poultry, "head")} label="Poultry, number of head" />}
+        </>
+      )
+    }
+    <h3>Fish{fish.length > 0 ? ` in ${yearOf(fish)}` : ""}</h3>
+    {
+      fish.length === 0 ? (
+        <PendingNotice />
+      ) : (
+        <>
+          <p>
+            Fish figures do not include the current year, because its data is not complete.
+            {fishRefs.length > 0 && <RefMark n={fishRefs} />}
+          </p>
+          <BarList items={bars(fish, "metric tons")} label={`Fish in ${yearOf(fish)}, in metric tons`} />
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="government-heading">
+    <h2 id="government-heading">Provincial government money</h2>
+    <div class="figures">
+      {
+        income ? (
+          <div class="fact">
+            <p class="label">{LGU_LABELS.income}</p>
+            <p class="value">{billions(income.value)} <span class="unit">pesos</span></p>
+            <p class="year">Fiscal year {income.year}{notChecked(income.source) && ", not checked by this site"} {incomeRefs.length > 0 && <RefMark n={incomeRefs} />}</p>
+          </div>
+        ) : (
+          <div class="fact"><p class="label">{LGU_LABELS.income}</p><PendingNotice /></div>
+        )
+      }
+      {
+        spending ? (
+          <div class="fact">
+            <p class="label">{LGU_LABELS.spending}</p>
+            <p class="value">{billions(spending.value)} <span class="unit">pesos</span></p>
+            <p class="year">Fiscal year {spending.year}{notChecked(spending.source) && ", not checked by this site"} {spendingRefs.length > 0 && <RefMark n={spendingRefs} />}</p>
+          </div>
+        ) : (
+          <div class="fact"><p class="label">{LGU_LABELS.spending}</p><PendingNotice /></div>
+        )
+      }
+      {
+        incomeClass ? (
+          <div class="fact">
+            <p class="label">{LGU_LABELS.incomeClass}</p>
+            <p class="value">{ordinal(incomeClass.value)} income class</p>
+            <p class="year">{classWhen(incomeClass.source, incomeClass.year)}{notChecked(incomeClass.source) && ", not checked by this site"} {classRefs.length > 0 && <RefMark n={classRefs} />}</p>
+          </div>
+        ) : (
+          <div class="fact"><p class="label">{LGU_LABELS.incomeClass}</p><PendingNotice /></div>
+        )
+      }
+    </div>
+    <p>A fiscal year is the 12 months that a government uses to count its money. Income class 1 is the highest class.</p>
+  </section>
+
+  <section aria-labelledby="sources-heading">
+    <h2 id="sources-heading">Sources for this page</h2>
+    {sourceItems.length > 0 ? <RefList items={sourceItems} /> : <PendingNotice />}
+  </section>
+</Base>
+
+<style is:global>
+  /* Industry names are long; they wrap, so the values stay on screen on a phone. All industries show at once: a phone has
+     no visible scrollbar to say that the table goes on. */
+  .industries .table-block tbody th {
+    white-space: normal;
+  }
+  .industries .table-block .table-wrap {
+    max-block-size: none;
+  }
+</style>
+
+<style>
+  /* Cards for the provincial government figures; same look as the key figure cards. */
+  .fact {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-block-start: var(--border-width-accent) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+  .fact .label {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+  }
+  .fact .value {
+    margin: 0;
+    font-size: var(--text-2xl);
+    overflow-wrap: anywhere;
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--line-height-heading);
+    color: var(--color-brand-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .fact .unit {
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+  .fact .year {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-text);
+  }
+</style>

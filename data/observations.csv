@@ -709,3 +709,31 @@ quirino,osm_markets,2026,5,osm-2026-09-30,"ODbL; © OpenStreetMap contributors (
 quirino,osm_stations_terminals,2026,5,osm-2026-09-30,"ODbL; © OpenStreetMap contributors (mapped by OpenStreetMap contributors; counted by scene.ph)"
 quirino,osm_parks,2026,1,osm-2026-09-30,"ODbL; © OpenStreetMap contributors (mapped by OpenStreetMap contributors; counted by scene.ph)"
 quirino,river_count,2026,15,scene-land-2026,"ODbL; map data © OpenStreetMap contributors (mapped by OpenStreetMap contributors; counted by scene.ph)"
+quirino,poverty_margin_low_pct,2018,10,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_margin_high_pct,2018,15,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_line_php,2018,23580,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_margin_low_pct,2021,7,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_margin_high_pct,2021,12,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_line_php,2021,27060,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_margin_low_pct,2023,8,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_margin_high_pct,2023,13,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,poverty_line_php,2023,29189,psa-openstat-poverty-2023,No licence stated by PSA; attributed to PSA
+quirino,farm_banana_t,2025,49083.97,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_cassava_t,2025,32854.55,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_coconut_t,2025,2563.7,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_mango_t,2025,1411.94,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_squash_fruit_t,2025,1153.71,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_gabi_t,2025,984,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_mandarin_t,2025,588.28,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,farm_avocado_t,2025,586.25,psa-openstat-crops,No licence stated by PSA; attributed to PSA
+quirino,livestock_carabao_head,2026,20904,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,livestock_cattle_head,2026,11124,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,livestock_goat_head,2026,12827,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,livestock_swine_head,2026,33063,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,livestock_chicken_head,2026,613534,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,livestock_duck_head,2026,88708,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,fish_aquaculture_t,2025,764.39,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,fish_municipal_t,2025,413,psa-openstat-animals-fish,No licence stated by PSA; attributed to PSA
+quirino,lgu_income_php,2025,2200000000,scene-economy-2026,No licence stated by scene.ph; figures originate with BLGF and are attributed to it via scene.ph
+quirino,lgu_expenditure_php,2025,1400000000,scene-economy-2026,No licence stated by scene.ph; figures originate with BLGF and are attributed to it via scene.ph
+quirino,income_class,2023,3,psa-psgc-4q-2023,No licence stated by PSA; attributed to PSA

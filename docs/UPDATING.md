@@ -118,7 +118,7 @@ What it covers (figures are copied as published, except that the barangays and m
 
 ### Economy, poverty and harvests
 
-These show on the Economy page (`/data-bank/economic`), and the size of the economy also shows on the home page. They are for the province only, not the towns.
+These show on the Economy page (`/data-bank/economy/`), and the size of the economy also shows on the home page. They are for the province only, not the towns.
 
 | Figure | Indicator ids | What the import does to it |
 | --- | --- | --- |
@@ -128,12 +128,17 @@ These show on the Economy page (`/data-bank/economic`), and the size of the econ
 | The 16 industries that make up the economy, newest year only | ids starting `gdp_industry_` | Thousand pesos turned into million pesos, rounded |
 | Share of people below the poverty line (2018, 2021, 2023) | `poverty_incidence_pct` | Stored as published |
 | Rice (palay) and corn harvests in metric tons, from 1987 | `palay_production_t`, `corn_production_t` | Stored as published; the year still under way is left out |
+| Margin of error of the poverty share (lower and upper limit of the 95% range) | `poverty_margin_low_pct`, `poverty_margin_high_pct` | Stored as PSA publishes them, in whole percents |
+| Poverty line (pesos for one person for one year) | `poverty_line_php` | Stored as published, in whole pesos |
+| The 8 biggest other crops of the newest year (banana, cassava, coconut, mango, squash, gabi, mandarin, avocado) | ids starting `farm_` | Varieties and by-products are left out; the importer keeps the 8 biggest crops, in metric tons, rounded to whole tons |
+| Animals on 1 January of the newest year (swine, carabao, goat, cattle, chicken, duck) | ids starting `livestock_` | The count for all farm types together; not rounded |
+| Fish farming (aquaculture) and municipal fishing, in metric tons | `fish_aquaculture_t`, `fish_municipal_t` | The importer checks that the two parts add up to the PSA total; the year still under way is left out |
 
 For these, the import also stops, and writes nothing, if a table has a new title or unit, if a cell holds something that is neither a number nor one of PSA's blank marks, if there are not exactly 16 industries or they do not add up to the total, if the total, the per-person figure and the population do not agree with each other, or if an industry has no row in `data/indicators.csv`. Ask someone who can program to look at the message.
 
-The Economy page says "PSA advises caution with some of its earlier poverty estimates for Quirino, which are less precise." That sentence is written into the page (`src/components/EconomySections.astro`), so check it still fits when PSA publishes new poverty figures.
+The Economy page says "The Philippine Statistics Authority (PSA) warns that some earlier poverty figures for Quirino are less precise." The page file (`src/pages/data-bank/economy.astro`) contains that sentence. Check that it is still true when PSA publishes new poverty figures.
 
-**Still pending on the Economy page:** local government income, local government expenditure and income class. The import does not fetch them (they come from the Bureau of Local Government Finance), so the page says "Data pending".
+**Still pending on the Economy page:** nothing. Local government income and spending come from scene.ph, and the income class comes from PSA's PSGC datafile. See "Adding to the Economy tab" below.
 
 It stops with an error, and writes nothing, if there are not exactly 132 barangays, if a town's barangays do not add up to the town's population or households, if two barangays in one town would get the same web address, if a value is not a whole number, if the Quirino province row is not found exactly once, if the table does not list exactly the six known towns, or if the six towns do not add up to the province total (population, households and land area; it prints both numbers), if a table lists different towns, if a table's population differs from the figure already imported, or if the age groups do not add up (see above). Census reference dates: 1 May 2000, 2010, 2015 and 2020; 1 July 2024. The `year` column holds the calendar year.
 
@@ -226,6 +231,20 @@ Rules (`npm run check:data` stops and says which row is wrong):
 - **Adding a census year's barangay counts:** the 2020 barangay counts come from PSA's PSGC publication datafile (see "Importing figures from PSA OpenSTAT" above). For a later census, import its barangay population the same way, add the year to `CENSUS_DATES` in `src/config/census.ts`, and run `npm run check:data`. Barangays are matched by PSGC code. A barangay that was renamed, split or joined has no earlier count, so it is left out of the fastest-growing ranking (it has no growth figure to rank).
 - **Densest barangays** stay "Data pending": the site does not measure barangay areas from the map.
 - **Page weight:** the Places tab has its own limit, 14.5 KB gzip, set in `TAB_BUDGETS` in `tests/launch/budget.test.ts` (measured 14,611 bytes on 17 December 2026, rounded up to the next 0.5 KB). No tab page may go above 20 KB; if Places is over its limit, tell whoever looks after the site rather than raising it.
+
+### Adding to the Economy tab (/data-bank/economy/)
+
+The Economy tab shows the size of the economy, growth, income per person, the 16 industries, poverty, the rice and corn harvests, other crops, animals and fish. It also shows the money of the provincial government and the income class.
+
+- **PSA figures come first.** If the Philippine Statistics Authority (PSA) publishes a figure for Quirino, show the PSA figure. Use another source only where PSA has no figure. If another source gives a different value, do not use it. Write it in `docs/checks/economy-tab.md` only.
+- **Run the PSA importers.** Run `npm run import:openstat`. One run reads all the PSA OpenSTAT tables, and this includes the economy tables. The economy tables are size of the economy, poverty, crops, animals and fish. The economy part of this importer is in `scripts/openstat-economy.ts`. You can repeat the run safely. It replaces only its own rows. If it prints an error, it has written nothing. Ask someone who can program to read the message.
+- **Local government income and spending.** PSA has no figure for the provincial government. We could not read the Bureau of Local Government Finance (BLGF) site on 18 December 2026. So the page uses the two figures that scene.ph shows. The page marks them "not checked by this site".
+- **To change the two money figures,** open `data/observations.csv`. Find the two rows for `quirino` with the indicators `lgu_income_php` and `lgu_expenditure_php`. Change the `year` and the `value` (in pesos, with no commas). Keep the source id `scene-economy-2026`. If you find the figures at PSA or BLGF, use that source instead. Add its row to `data/sources.csv` first. The importer does not touch these two rows.
+- **Income class.** The page shows the PSA figure as of the 4th quarter of 2023 (3rd class). PSA publishes it in the Philippine Standard Geographic Code (PSGC) datafile. Other pages say "1st class", but the PSA figure comes first. The class can change. When PSA publishes a new datafile, run `npm run import:psgc -- <path to the .xlsx>`. Then check the income class in `data/observations.csv`. Change the year to match the datafile.
+- **Check.** Run `npm run check:data`. It must print "Data OK". If it does not, read the message. It names the row and the problem.
+- **Page weight.** The Economy tab has its own size limit, 14 KB (14,336 bytes) after gzip compression. `TAB_BUDGETS` in `tests/launch/budget.test.ts` sets the limit. The page measured 14,222 bytes on 18 December 2026. Gzip makes a file smaller for sending, and KB means 1,024 bytes. After you add data, run `npm run test:launch`. If the page is over its limit, do not raise the limit. Tell the owner first.
+- **Size limits.** Ask the owner before you raise any size limit. No tab page may go above 20 KB.
+- **Record.** The record of how each figure was checked is in `docs/checks/economy-tab.md`.
 
 ### Adding to the Land tab (/data-bank/land/)
 
@@ -392,7 +411,7 @@ The hazards box shows no figures or ratings of the site's own. It links to Proje
 
 ## What is still missing
 
-Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, local government income and spending, income class, other text facts, rainy days and the number of rivers, registered voters and public places. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
+Population, households, the counts, land area, density, province growth rate, household size, urban share, the province age counts, the barangay population and households, the province's economy, poverty and harvest figures, and registered births and deaths (above) are in. Births and deaths appear on the People page and on each town page; infant and maternal deaths are shown for the province (key figures on the People page) and in the People page town table. **Schools stay "Data pending":** this import brings in no school figures (the `osm_schools` row below stays empty until a school source is added). Barangays have no other figures yet. Still empty (`npm run report:pending` gives the exact list): town growth rate, share of province, age shares as percentages (on hold) and town age counts, other text facts, rainy days and the number of rivers, registered voters and public places. Rates, shares and density are not calculated by the site or the import: enter them as published, or as their own indicators with their own source. Household population for 2015 and earlier, and 2010/2000 households, are not imported.
 
 The table below is the original list of what is needed.
 

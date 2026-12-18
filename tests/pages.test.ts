@@ -86,7 +86,7 @@ describe("homepage (built dist/index.html)", () => {
 
   it("has four tiles, each a single link, in order, with no 'official'", () => {
     const tiles = [...doc.querySelectorAll(".tile-band a.tile")];
-    expect(tiles.map((t) => t.getAttribute("href"))).toEqual(["/data-bank/people", "/atlas", "/data-bank/economic", "/towns"]);
+    expect(tiles.map((t) => t.getAttribute("href"))).toEqual(["/data-bank/people", "/atlas", "/data-bank/economy/", "/towns"]);
     expect(tiles.map((t) => t.getAttribute("data-tone"))).toEqual(["people", "land", "economy", "towns"]);
     for (const t of tiles) {
       expect(t.querySelectorAll("a")).toHaveLength(0);
@@ -120,7 +120,7 @@ describe("homepage tile figures with real data", () => {
   it("shows the size of the economy on the Economy tile, with source, year and licence", () => {
     const data = loadData("data");
     const point = latest(data, provinceOf(data).id, "gdp_current_php")!;
-    const fig = doc.querySelector('.tile-band a.tile[href="/data-bank/economic"] .tile-figure')!;
+    const fig = doc.querySelector('.tile-band a.tile[href="/data-bank/economy/"] .tile-figure')!;
     expect(fig).not.toBeNull();
     // The words after the unit say what the money is, so it is not read as a government budget.
     expect(fig.querySelector(".tile-value")?.textContent).toBe(`${formatValue(point.value, "gdp_current_php", data)} produced in a year`);
@@ -195,9 +195,9 @@ describe("page banners and footer credits (every built page)", () => {
   const isForward = (d: Document) => d.querySelector('meta[http-equiv="refresh"]') !== null;
   const pages = all.filter(([, d]) => !isForward(d));
 
-  it("finds all the built pages, and only the four old addresses forward", () => {
+  it("finds all the built pages, and only the five old addresses forward", () => {
     expect(files.length).toBeGreaterThanOrEqual(22);
-    expect(all.filter(([, d]) => isForward(d)).map(([f]) => f).sort()).toEqual(["data-bank/environmental/index.html", "data-bank/infrastructure/index.html", "data-bank/other/index.html", "data-bank/social/index.html"]);
+    expect(all.filter(([, d]) => isForward(d)).map(([f]) => f).sort()).toEqual(["data-bank/economic/index.html", "data-bank/environmental/index.html", "data-bank/infrastructure/index.html", "data-bank/other/index.html", "data-bank/social/index.html"]);
   });
 
   it("each page has exactly one h1, inside .page-banner in main; the homepage has its own heading instead", () => {

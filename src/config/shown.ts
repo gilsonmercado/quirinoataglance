@@ -46,18 +46,23 @@ export const HOME_FIGURES = [
   { label: "Urban population", indicator: "urban_population_pct" },
 ];
 
-// What the Economy page (/data-bank/economic) shows, always for the province: these series, every industry
+// What the Economy tab (/data-bank/economy/) shows, always for the province: these series, every industry
 // (ids that start with the prefix) and the local government indicators, which are still pending.
 export const ECONOMY = {
   gdp: "gdp_current_php",
   perPerson: "gdp_per_person_php",
   growth: "gdp_growth_pct",
   poverty: "poverty_incidence_pct",
+  povertyLow: "poverty_margin_low_pct",
+  povertyHigh: "poverty_margin_high_pct",
+  povertyLine: "poverty_line_php",
+  incomeClass: "income_class",
   palay: "palay_production_t",
   corn: "corn_production_t",
 } as const;
 export const ECONOMY_INDUSTRY_PREFIX = "gdp_industry_";
-export const ECONOMY_LOCAL_GOVERNMENT = ["lgu_income_php", "lgu_expenditure_php", "income_class_text"];
+// Other crops (metric tons), livestock and poultry (head) and fish (metric tons): ids that start with one of these.
+export const ECONOMY_FARM_PREFIXES = ["farm_", "livestock_", "fish_"];
 
 // Indicators that stay defined in data/indicators.csv but are not shown on any page and are not counted as
 // missing: PSA publishes age head counts only, and the site never computes shares, so the pages show the
@@ -76,7 +81,7 @@ export type TileSpec = {
 export const HOME_TILES: TileSpec[] = [
   { title: "People", href: "/data-bank/people", tone: "people", figures: [{ indicator: "population", noun: "people" }] },
   { title: "Land & Maps", href: "/atlas", tone: "land", figures: [{ indicator: "land_area_km2" }] },
-  { title: "Economy", href: "/data-bank/economic", tone: "economy", figures: [{ indicator: "gdp_current_php", noun: "PHP million produced in a year" }] },
+  { title: "Economy", href: "/data-bank/economy/", tone: "economy", figures: [{ indicator: "gdp_current_php", noun: "PHP million produced in a year" }] },
   {
     title: "Towns & Barangays",
     href: "/towns",

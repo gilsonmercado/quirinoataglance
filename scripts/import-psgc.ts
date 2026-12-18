@@ -4,12 +4,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import { todayIso } from "../src/lib/data";
-import { matchByPsgc, mergeRows, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
-import { readPsgcWorkbook, selectProvince, checkSums, PSGC_POP_HEADER } from "./psgc-parse";
+import { matchByPsgc, mergeSources, toCsv, writeLastChecked, type Row } from "./openstat-parse";
+import { readPsgcWorkbook, selectProvince, checkSums, SRC_PSGC, ARCHIVE_URL, SRC_PSGC_NAME } from "./psgc-parse";
 
-export const SRC_PSGC = "psa-psgc-4q-2023";
-export const ARCHIVE_URL = "https://web.archive.org/web/20240123092243/https://psa.gov.ph/system/files/scd/PSGC-4Q-2023-Publication-Datafile.xlsx";
-export const SRC_PSGC_NAME = `PSA, Philippine Standard Geographic Code (PSGC) publication datafile, 4th quarter 2023, column ${PSGC_POP_HEADER}: barangay population from the 2020 Census of Population and Housing; read in the Internet Archive copy of 23 January 2024`;
 const LICENCE = "No licence stated by PSA; attributed to PSA";
 const crlf = (s: string) => s.replace(/\r?\n/g, "\r\n");
 const readCsv = (file: string): Row[] => parse(readFileSync(`data/${file}`, "utf8"), { columns: true, skip_empty_lines: true, trim: true, bom: true });
@@ -39,7 +36,7 @@ function main() {
   const missingInFile = ours.filter((p) => !sel.barangays.some((b) => b.code === p.psgc));
   const fresh: Row[] = withCount.map((m) => ({ place: m.id, indicator: "population", year: "2020", value: String(m.item.pop), source: SRC_PSGC, licence: LICENCE }));
   const own = new Set([SRC_PSGC]);
-  writeFileSync("data/observations.csv", crlf(toCsv(["place", "indicator", "year", "value", "source", "licence"], mergeRows(obsAll, fresh, own))));
+  writeFileSync("data/observations.csv", crlf(toCsv(["place", "indicator", "year", "value", "source", "licence"], [...obsAll.filter((r) => !(own.has(r.source) && r.indicator === "population")), ...fresh])));
   const src = [{ id: SRC_PSGC, name: SRC_PSGC_NAME, url: ARCHIVE_URL, licence: LICENCE, short_name: "PSA PSGC 4Q 2023, 2020 census (barangays)" }];
   writeFileSync("data/sources.csv", crlf(toCsv(["id", "name", "url", "licence", "short_name"], mergeSources(readCsv("sources.csv"), src, own))));
   writeLastChecked("data", todayIso());

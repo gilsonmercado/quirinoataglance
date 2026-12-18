@@ -6,7 +6,8 @@ import DataTable from "../components/DataTable.astro";
 import LeadersTable from "../components/LeadersTable.astro";
 import LeadersNote from "../components/LeadersNote.astro";
 import PendingNotice from "../components/PendingNotice.astro";
-import { ECONOMY_LOCAL_GOVERNMENT } from "../config/shown";
+import SourceNote from "../components/SourceNote.astro";
+import { billions, classWhen, lguFigures, LGU_LABELS, notChecked, ordinal } from "../lib/lgu-figures";
 import { defaultDir, loadData } from "../lib/data";
 import { leaderOf, loadLeadersOrEmpty } from "../lib/officials";
 
@@ -25,9 +26,7 @@ const rows = towns.map((t) => ({
   mayor: shown(t.id, "mayor"),
   viceMayor: shown(t.id, "vice-mayor"),
 }));
-const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.find((i) => i.id === id)).filter(
-  (i) => i !== undefined,
-);
+const money = province ? lguFigures(data, province.id) : { income: null, spending: null, incomeClass: null };
 ---
 
 <Base title="Government" description="Who leads Quirino province and its six towns, with sources.">
@@ -83,13 +82,38 @@ const localGovernment = ECONOMY_LOCAL_GOVERNMENT.map((id) => data.indicators.fin
 
   <section aria-labelledby="money-heading">
     <h2 id="money-heading">Local government money</h2>
-    {
-      localGovernment.map((ind) => (
-        <>
-          <h3>{ind.label}</h3>
-          <PendingNotice />
-        </>
-      ))
-    }
+    <p>This section shows the money of the provincial government and its income class. The <a href="/data-bank/economy/">Economy tab</a> gives more detail.</p>
+    <ul>
+      {
+        money.income ? (
+          <li>
+            {LGU_LABELS.income}: {billions(money.income.value)} pesos, fiscal year {money.income.year}{notChecked(money.income.source) && ", not checked by this site"}.
+            <SourceNote source={money.income.source} year={money.income.year} compact data={data} />
+          </li>
+        ) : (
+          <li>{LGU_LABELS.income}: <PendingNotice /></li>
+        )
+      }
+      {
+        money.spending ? (
+          <li>
+            {LGU_LABELS.spending}: {billions(money.spending.value)} pesos, fiscal year {money.spending.year}{notChecked(money.spending.source) && ", not checked by this site"}.
+            <SourceNote source={money.spending.source} year={money.spending.year} compact data={data} />
+          </li>
+        ) : (
+          <li>{LGU_LABELS.spending}: <PendingNotice /></li>
+        )
+      }
+      {
+        money.incomeClass ? (
+          <li>
+            {LGU_LABELS.incomeClass}: {ordinal(money.incomeClass.value)} income class, {classWhen(money.incomeClass.source, money.incomeClass.year)}{notChecked(money.incomeClass.source) && ", not checked by this site"}.
+            <SourceNote source={money.incomeClass.source} year={money.incomeClass.year} compact data={data} />
+          </li>
+        ) : (
+          <li>{LGU_LABELS.incomeClass}: <PendingNotice /></li>
+        )
+      }
+    </ul>
   </section>
 </Base>

@@ -14,7 +14,9 @@ import {
   SRC_PPA,
   SRC_POVERTY,
   SRC_CROPS,
+  FARM_SOURCES,
 } from "../scripts/openstat-economy";
+import { SRC_PSGC, SRC_PSGC_NAME } from "../scripts/psgc-parse";
 import { SHORT_NAMES } from "../scripts/openstat-parse";
 
 const GDP_COL = /^At Current Prices (\d{4})$/;
@@ -253,7 +255,7 @@ describe("economy data in the repository", () => {
       expect(sectorIndicatorId(ind.label)).toBe(r.indicator);
     }
   });
-  it("says in the glossary that growth is after removing price rises", () => {
+  it("says in the glossary that growth is after removing price increases", () => {
     expect(read("glossary.csv").find((g) => g.id === "gdp_growth")!.definition).toContain("after removing the effect of price rises");
   });
   it("has poverty years and whole harvest years only", () => {
@@ -275,18 +277,29 @@ describe("economy data in the repository", () => {
       expect(s.name, s.id).not.toMatch(/current prices|constant|official/i);
     }
     expect(name(SRC_PPA)).toMatch(/Provincial Product Accounts/);
-    expect(name(SRC_PPA)).toMatch(/in the money of that year/);
-    expect(name(SRC_PPA)).toMatch(/after removing price rises/);
-    expect(name(SRC_PPA)).toMatch(/thousands of pesos into millions.*rounded/);
+    expect(name(SRC_PPA)).toMatch(/Pesos are in the money of each year\./);
+    expect(name(SRC_PPA)).toMatch(/Growth does not include price increases\./);
+    expect(name(SRC_PPA)).toMatch(/thousands of pesos to millions.*rounded/);
     expect(name(SRC_POVERTY)).toMatch(/poverty/);
-    expect(name(SRC_CROPS)).toMatch(/rice \(palay\) and corn/);
-    expect(name(SRC_CROPS)).toMatch(/leaves out the year still under way/);
+    expect(name(SRC_CROPS)).toMatch(/rice \(palay\) and corn, and of other crops/);
+    expect(name(SRC_CROPS)).toMatch(/does not include the current year, because its data is not complete/);
+  });
+  it("keeps the animal and fish note exactly, and every importer-owned source row equals sources.csv", () => {
+    const sources = read("sources.csv");
+    // Every economy source row (PPA, poverty, crops), compared in full.
+    for (const s of ECONOMY_SOURCES) expect(sources.find((x) => x.id === s.id)!.name, s.id).toBe(s.name);
+    for (const s of FARM_SOURCES) {
+      expect(sources.find((x) => x.id === s.id)!.name, s.id).toBe(s.name);
+      expect(s.name).toContain("Fish figures do not include the current year, because its data is not complete".trim());
+      expect(s.name).toContain("Animal figures are counts on 1 January.");
+    }
+    expect(sources.find((x) => x.id === SRC_PSGC)!.name).toBe(SRC_PSGC_NAME);
   });
   it("lists the three sources with short names and the licence", () => {
     const sources = read("sources.csv");
     for (const s of ECONOMY_SOURCES) {
       expect(sources.find((x) => x.id === s.id)).toMatchObject({ short_name: SHORT_NAMES[s.id], licence: "No licence stated by PSA; attributed to PSA" });
     }
-    expect(ECONOMY_SOURCES.map((s) => SHORT_NAMES[s.id])).toEqual(["PSA Provincial Product Accounts", "PSA poverty statistics", "PSA palay and corn statistics"]);
+    expect(ECONOMY_SOURCES.map((s) => SHORT_NAMES[s.id])).toEqual(["PSA Provincial Product Accounts", "PSA poverty statistics", "PSA crop statistics"]);
   });
 });

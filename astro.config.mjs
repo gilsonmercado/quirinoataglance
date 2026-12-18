@@ -14,5 +14,7 @@ export default defineConfig({
     "/data-bank/infrastructure": "/data-bank/places/",
     // Land and climate became the Land tab.
     "/data-bank/environmental": "/data-bank/land/",
+    // Economy became the Economy tab.
+    "/data-bank/economic": "/data-bank/economy/",
   },
 });

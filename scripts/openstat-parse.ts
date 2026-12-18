@@ -159,7 +159,8 @@ export const SHORT_NAMES: Record<string, string> = {
   "psa-openstat-yearbook-2007": "PSA Statistical Yearbook, 2007 census",
   "psa-openstat-ppa-2025": "PSA Provincial Product Accounts",
   "psa-openstat-poverty-2023": "PSA poverty statistics",
-  "psa-openstat-crops": "PSA palay and corn statistics",
+  "psa-openstat-crops": "PSA crop statistics",
+  "psa-openstat-animals-fish": "PSA animal and fish statistics",
   "psa-openstat-births": "PSA births",
   "psa-openstat-deaths": "PSA deaths",
 };
