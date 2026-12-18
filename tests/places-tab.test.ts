@@ -143,7 +143,7 @@ describe("OpenStreetMap counts note, real build", () => {
   it("does not list tags for the scene.ph fallback counts, and says they are unchecked", () => {
     const text = squash(docOf("dist", "data-bank/places").querySelector('[aria-labelledby="public-heading"]')!.textContent);
     expect(text).not.toMatch(/Tags counted|amenity=|office=|leisure=/);
-    expect(text).toContain("has not checked them");
+    expect(text).toContain("does not check them");
     expect(text).toContain("30 September 2026");
   });
 });

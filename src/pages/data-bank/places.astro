@@ -40,7 +40,7 @@ const barangays = data.places.filter((p) => p.type === "barangay");
 const withPeople = towns.filter((t) => t.people !== null);
 const top = withPeople[0];
 const lede = towns.length
-  ? `${towns.length} ${towns.length === 1 ? "town" : "towns"}${barangays.length ? ` and ${barangays.length} barangays` : ""}.` +
+  ? `Quirino has ${towns.length} ${towns.length === 1 ? "town" : "towns"}${barangays.length ? ` and ${barangays.length} barangays` : ""}.` +
     (top && top.share !== null ? ` ${top.name} has the most people, about ${Math.round(top.share)} of every 100.` : "")
   : categoryInfo.infrastructure.text;
 
@@ -105,7 +105,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
     <h2 id="map-heading">The six towns on a map</h2>
     <TownMap towns={towns.map((t) => ({ id: t.id, name: t.name, people: t.people, density: t.density, growth: t.growth }))} />
     <p>
-      Pick what the map shows. A darker town has more. Each town has a name on the map. The table below gives the same figures in words and numbers.
+      Pick what the map shows. A darker town has more of the chosen figure. Each town has a name on the map. The table below gives the same figures in words and numbers.
       {mapRefs.length > 0 && <RefMark n={mapRefs} />}
     </p>
     <p><a href="/atlas/">Look closely at the Atlas</a></p>
@@ -181,7 +181,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
     <div>
       <h3>Densest barangays</h3>
       <PendingNotice />
-      <p>To show crowding, this site needs the land area of each barangay. This site has not checked a published area for barangays yet.</p>
+      <p>To show crowding, this site needs the land area of each barangay. This site does not have a checked area for each barangay yet.</p>
     </div>
   </section>
 
