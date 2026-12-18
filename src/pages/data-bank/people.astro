@@ -207,11 +207,11 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={censusTable}
           />
           <p>
-            The newest census is first. A dash (–) means there is no figure for that census.{hasOld && " Counts before 2000 cover the area as it was then. This area is not always the same as the province today. In 1939 the census counted people in the Maddela area only."}
+            The newest census is first.{hasOld && ` Counts before 2000 cover the area as it was then. This area is not always the same as the province today. In 1939 the census counted people in the Maddela area only. Quirino became a province in 1971. This site gives growth only between counts of ${FIRST_COMPARABLE_CENSUS} or later.`}
             <RefMark n={censusRefs} />
           </p>
           <p>
-            {hasOld && `Quirino became a province in 1971. This site gives growth only between counts of ${FIRST_COMPARABLE_CENSUS} or later. `}This site calculates the growth each year from the counts and the census dates.
+            A dash (–) means there is no figure for that census. This site calculates the growth each year from the counts and the census dates.
             {workedOut.length > 0 && ` This site also calculates people per household for ${[...workedOut].sort((a, b) => a - b).join(" and ")}. It divides the number of people in households by the number of households.`}
             {sizeRefs.length > 0 && <RefMark n={sizeRefs} />}
           </p>
@@ -335,7 +335,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
             rows={voterTable}
           />
           <p>
-            This is the voters' list on {formatLongDate(asOf!)}. It counts people who are registered to vote. It is not the population. The census counted on a different day.
+            This is the voters' list on {formatLongDate(asOf!)}. It counts people who are registered to vote. It is not the population. This list has a different count date from the census.
             <RefMark n={voterRefs} />
           </p>
         </>

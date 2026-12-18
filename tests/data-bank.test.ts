@@ -160,7 +160,7 @@ describe("People tab, births and deaths (real data)", () => {
 
   it("says that late registration can raise the latest year", () => {
     expect([...vital.querySelectorAll("p")].map((p) => squash(p.textContent))).toContain(
-      "These are births and deaths registered with the Philippine Statistics Authority (PSA). Some people register late. So the figure for the latest year can still rise.",
+      "These are births and deaths registered with the Philippine Statistics Authority (PSA). Families register some births and deaths late, so the figure for the latest year can still rise.",
     );
   });
 
