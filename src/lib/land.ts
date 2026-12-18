@@ -172,12 +172,12 @@ export function basinSentence(name: string, sources: string[], barangays: number
       ? `scene.ph places all ${barangays.toLocaleString("en-US")} of Quirino's barangays in the ${name}`
       : `scene.ph places Quirino's barangays in the ${name}`
     : `Quirino lies in the ${name}`;
-  return sources.includes(WIKIPEDIA_SOURCE) ? `${head}, and Wikipedia puts the province in the upper part of the basin.` : `${head}.`;
+  return sources.includes(WIKIPEDIA_SOURCE) ? `${head}. Wikipedia puts the province in the upper part of the basin.` : `${head}.`;
 }
 
 // The sentence for the climate type row, built from the sources the row names.
 export function climateSentence(type: string, sources: string[]): string {
   return sources.includes(BSWM_SOURCE)
     ? `The Department of Agriculture's Bureau of Soils and Water Management puts the whole of Quirino in climate ${type}.`
-    : `Quirino is listed in climate ${type}.`;
+    : `A source lists Quirino in climate ${type}.`;
 }

@@ -7,6 +7,7 @@ import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { TABS } from "../src/config/tabs";
 import { ON_HOLD_INDICATORS } from "../src/config/shown";
+import { steTabSuite } from "./setup/ste";
 
 const docOf = (root: string, path: string) => new JSDOM(readFileSync(`${root}/${path}/index.html`, "utf8")).window.document;
 const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -85,7 +86,7 @@ describe("Places tab, real build", () => {
     expect(doc.body.textContent).not.toMatch(/\bNaN\b|undefined/);
   });
   it("links to the Atlas and has the map once", () => {
-    expect(doc.querySelector('main a[href="/atlas/"]')?.textContent).toBe("Zoom in on the Atlas");
+    expect(doc.querySelector('main a[href="/atlas/"]')?.textContent).toBe("See the towns in more detail on the Atlas");
     expect(doc.querySelectorAll(".townmap")).toHaveLength(1);
   });
   it("has the town table, six rows, the town linked", () => {
@@ -142,7 +143,7 @@ describe("OpenStreetMap counts note, real build", () => {
   it("does not list tags for the scene.ph fallback counts, and says they are unchecked", () => {
     const text = squash(docOf("dist", "data-bank/places").querySelector('[aria-labelledby="public-heading"]')!.textContent);
     expect(text).not.toMatch(/Tags counted|amenity=|office=|leisure=/);
-    expect(text).toContain("has not checked them");
+    expect(text).toContain("does not check them");
     expect(text).toContain("30 September 2026");
   });
 });
@@ -165,3 +166,5 @@ describe("links to the Places tab", () => {
     expect(a?.textContent).toBe("Public places");
   });
 });
+
+steTabSuite("data-bank/places");

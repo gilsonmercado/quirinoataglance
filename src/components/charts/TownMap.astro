@@ -11,7 +11,7 @@ const fmt = (n: number, max = 2) => n.toLocaleString("en-US", { maximumFractionD
 const sets = [
   { key: "people", label: "People", get: (t: Town) => t.people, show: (n: number) => fmt(n, 0) },
   { key: "density", label: "People per km²", get: (t: Town) => t.density, show: (n: number) => fmt(n, 0) },
-  { key: "growth", label: "Growth a year", get: (t: Town) => t.growth, show: (n: number) => `${fmt(n, 1)}%` },
+  { key: "growth", label: "Growth each year", get: (t: Town) => t.growth, show: (n: number) => `${fmt(n, 1)}%` },
 ].map((s) => {
   const vals = towns.map(s.get).filter((v): v is number => v !== null && Number.isFinite(v));
   const b = breaks(vals, 4);

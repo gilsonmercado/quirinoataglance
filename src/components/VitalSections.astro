@@ -70,8 +70,8 @@ const credits = [
     <KeyFigure label="Infant deaths" place={place} indicator={VITAL.infant} data={data} refs={marks?.figures[2]} />
     <KeyFigure label="Maternal deaths" place={place} indicator={VITAL.maternal} data={data} refs={marks?.figures[3]} />
   </div>
-  <p>These are births and deaths registered with PSA. Some are registered late, so the latest year can still rise.</p>
-  {Number.isFinite(firstYear) && <p>The table lists the newest year first. Scroll inside the table to see earlier years, back to {firstYear}.</p>}
+  <p>These are births and deaths registered with the Philippine Statistics Authority (PSA). Families register some births and deaths late, so the figure for the latest year can still rise.</p>
+  {Number.isFinite(firstYear) && <p>The table lists the newest year first. To see earlier years back to {firstYear}, scroll in the table.</p>}
   <div class="vital-years">
     <h3>Births and deaths each year</h3>
     {

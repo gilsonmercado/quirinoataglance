@@ -93,7 +93,7 @@ describe("own read or scene.ph fallback", () => {
     expect(own).toContain("amenity=townhall");
     const fb = osmCountsNote(false, OSM_KINDS, label);
     expect(fb).not.toMatch(/Tags counted|amenity=|leisure=/);
-    expect(fb).toContain("has not checked them");
+    expect(fb).toContain("does not check them");
   });
   it("the importer writes a source row that counts as our own", () => {
     expect(readFileSync("scripts/import-osm.ts", "utf8")).toContain("url: OSM_OWN_URL");

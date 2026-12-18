@@ -22,6 +22,8 @@ const bandRows = [...loadAgeSex(defaultDir()), ...loadVoters(defaultDir()), ...l
 const landRows = loadLandFeatures(join(defaultDir(), "land-features.csv"))
   .filter((r) => r.value !== null || r.whole !== null || r.kind === "river_basin" || r.kind === "climate_type")
   .flatMap((r) => r.sources.map((source) => ({ source })));
+// geoBoundaries and OCHA have no figures. They supply the map outlines that the maps on this site draw (town outlines from geoBoundaries, barangay outlines from OCHA), so the page says that.
+const MAP_OUTLINE_SOURCES = new Set(["geoboundaries-phl-adm3", "ocha-cod-ab-phl"]);
 const storyImageIds = new Set(stories.map((s) => s.image));
 // A source used only by history.csv or stories.csv (no observations) is listed on the History or Featured places page instead; a featured place photo is credited next to it there, and a town photo next to it on its town page.
 const sources = ds.sources
@@ -48,7 +50,7 @@ const lastChecked = formatLongDate(loadLastChecked());
           <li id={s.id}>
             <h3>{s.url ? <a href={s.url}>{s.name}</a> : s.name}</h3>
             <p>Licence: {s.licence}</p>
-            <p>{s.figures === 0 ? "Not used for figures." : `Supplies ${s.figures} ${s.figures === 1 ? "figure" : "figures"} shown on this site.`}</p>
+            <p>{s.figures === 0 ? (MAP_OUTLINE_SOURCES.has(s.id) ? "Supplies the map outlines on this site." : "Not used for figures.") : `Supplies ${s.figures} ${s.figures === 1 ? "figure" : "figures"} shown on this site.`}</p>
           </li>
         ))
       }

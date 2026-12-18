@@ -82,5 +82,5 @@ export function isOwnOsmRead(source: { url?: string } | undefined | null): boole
 // read; counts taken from scene.ph were made with tags we do not know, and the list would claim too much.
 export function osmCountsNote(own: boolean, kinds: OsmKind[], label: (indicator: string) => string): string {
   if (own) return `Tags counted: ${kinds.map((k) => `${label(k.indicator)} (${k.tags.join(", ")})`).join("; ")}.`;
-  return "The counts are scene.ph's tally of the features on OpenStreetMap on that date. This site has not checked them against OpenStreetMap itself, and does not know which tags were counted.";
+  return "scene.ph counted these features on OpenStreetMap on that date. This site does not check them against OpenStreetMap itself. This site does not know which tags scene.ph counted.";
 }

@@ -40,7 +40,7 @@ const barangays = data.places.filter((p) => p.type === "barangay");
 const withPeople = towns.filter((t) => t.people !== null);
 const top = withPeople[0];
 const lede = towns.length
-  ? `${towns.length} ${towns.length === 1 ? "town" : "towns"}${barangays.length ? ` and ${barangays.length} barangays` : ""}.` +
+  ? `Quirino has ${towns.length} ${towns.length === 1 ? "town" : "towns"}${barangays.length ? ` and ${barangays.length} barangays` : ""}.` +
     (top && top.share !== null ? ` ${top.name} has the most people, about ${Math.round(top.share)} of every 100.` : "")
   : categoryInfo.infrastructure.text;
 
@@ -105,10 +105,10 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
     <h2 id="map-heading">The six towns on a map</h2>
     <TownMap towns={towns.map((t) => ({ id: t.id, name: t.name, people: t.people, density: t.density, growth: t.growth }))} />
     <p>
-      Pick what to shade by. Darker means more. Each town has a name on the map, and the table below gives the same figures in words and numbers.
+      Pick what the map shows. A darker town has more of the chosen figure. Each town has a name on the map. The table below gives the same figures in words and numbers.
       {mapRefs.length > 0 && <RefMark n={mapRefs} />}
     </p>
-    <p><a href="/atlas/">Zoom in on the Atlas</a></p>
+    <p><a href="/atlas/">See the towns in more detail on the Atlas</a></p>
   </section>
 
   <section aria-labelledby="towns-heading">
@@ -124,14 +124,14 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
               { key: "town", label: "Town", hrefKey: "href" },
               { key: "people", label: "People, 2024", numeric: true },
               { key: "share", label: "Share", numeric: true },
-              { key: "growth", label: "Growth a year, 2020–2024", numeric: true },
+              { key: "growth", label: "Growth each year, 2020–2024", numeric: true },
               { key: "area", label: "Land area (km²)", numeric: true },
               { key: "density", label: "People per km²", numeric: true },
             ]}
             rows={tableRows}
           />
           <p>
-            Share is each town's part of the people living in the six towns. Growth a year is worked out by this site from the 2020 and 2024 counts and their census dates. – means no figure.
+            Share is each town's part of all the people in the six towns. This site calculates the growth each year from the 2020 and 2024 counts and their census dates. A dash (–) means there is no figure.
             <RefMark n={[...new Set([...mapRefs, ...tableRefs])].sort((a, b) => a - b)} />
           </p>
         </>
@@ -147,7 +147,7 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
         biggest.length > 0 ? (
           <>
             <BarList items={barItems(biggest, num)} label="The ten barangays with the most people in 2024" />
-            <p>Each name is followed by its town.{biggestRefs.length > 0 && <RefMark n={biggestRefs} />}</p>
+            <p>The town follows each name.{biggestRefs.length > 0 && <RefMark n={biggestRefs} />}</p>
           </>
         ) : (
           <PendingNotice />
@@ -159,9 +159,9 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {
         fastest.length > 0 ? (
           <>
-            <BarList items={barItems(fastest, (v) => pct(v, 2))} label="The ten barangays with the fastest growth a year from 2020 to 2024" />
+            <BarList items={barItems(fastest, (v) => pct(v, 2))} label="The ten barangays with the fastest growth each year from 2020 to 2024" />
             <p>
-              Growth a year is worked out by this site from the two counts. A barangay that was renamed, split or joined to another since 2020 has no earlier count to compare, so it is left out.
+              This site calculates the growth each year from the two counts. Some barangays changed their name, split, or joined another barangay after 2020. These barangays have no earlier count to compare. This site does not show them.
               {fastestRefs.length > 0 && <RefMark n={fastestRefs} />}
             </p>
           </>
@@ -175,13 +175,13 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {townPeople.length > 0 ? <BarList items={townPeople} label="Towns by number of people in 2024" /> : <PendingNotice />}
     </div>
     <div>
-      <h3>Towns by growth a year, 2020 to 2024</h3>
-      {townGrowth.length > 0 ? <BarList items={townGrowth} label="Towns by growth a year from 2020 to 2024" /> : <PendingNotice />}
+      <h3>Towns by growth each year, 2020 to 2024</h3>
+      {townGrowth.length > 0 ? <BarList items={townGrowth} label="Towns by growth each year from 2020 to 2024" /> : <PendingNotice />}
     </div>
     <div>
       <h3>Densest barangays</h3>
       <PendingNotice />
-      <p>Crowding needs each barangay's land area, and no published area for barangays has been checked yet.</p>
+      <p>To show crowding, this site needs the land area of each barangay. This site does not have a checked area for each barangay yet.</p>
     </div>
   </section>
 
@@ -191,7 +191,10 @@ const sourceItems = refs.list().map((r) => ({ ...r, years: formatYears([...(year
       {shownKinds.map((k, i) => <KeyFigure label={osmLabel(k.indicator)} place={province.id} indicator={k.indicator} data={data} refs={osmMarks[i]} />)}
     </div>
     <p>
-      These counts are the places people have drawn on OpenStreetMap, a map that anyone can edit{readOn && `, as it stood on ${readOn}`}. They show what is mapped, so some places may be missing or counted twice. {osmNote} © OpenStreetMap contributors, ODbL.
+      These counts are the places that people drew on OpenStreetMap, a map that anyone can edit.{readOn && ` The counts are for ${readOn}.`} The counts show only mapped places. Some places can be missing or counted two times.
+    </p>
+    <p>
+      {osmNote} © OpenStreetMap contributors, ODbL.
     </p>
     {
       nameLists.map((l) => (

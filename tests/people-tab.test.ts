@@ -9,6 +9,7 @@ import { buildNav } from "../src/lib/nav";
 import { site } from "../src/config/site";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import KeyFigure from "../src/components/KeyFigure.astro";
+import { steTabSuite } from "./setup/ste";
 
 const read = (root: string, path: string) => readFileSync(`${root}/${path}/index.html`, "utf8");
 const docOf = (html: string) => new JSDOM(html).window.document;
@@ -25,6 +26,8 @@ const HEADINGS = [
   "Births and deaths",
   "Sources for this page",
 ];
+
+steTabSuite("data-bank/people");
 
 describe("annualGrowth", () => {
   it("is PSA's exponential rate over the exact interval between census dates", () => {
@@ -109,14 +112,14 @@ describe("People tab (real data)", () => {
     expect(cells.find((c) => c[0].endsWith("1960"))).toEqual(["15 February 1960", "24,266", "–", "–", "–"]);
     expect(squash(table.textContent)).not.toContain("Data pending");
     expect(squash(table.textContent)).not.toMatch(/-\d/);
-    expect(squash(section("Population at each census").textContent)).toContain("– means no figure for that census.");
+    expect(squash(section("Population at each census").textContent)).toContain("A dash (–) means there is no figure for that census.");
   });
 
-  it("says once that old counts cover the area as it was then, and that growth is worked out by this site", () => {
+  it("says once that old counts cover the area as it was then, and that growth is calculated by this site", () => {
     const text = squash(section("Population at each census").textContent);
     expect(text.match(/as it was then/g)).toHaveLength(1);
-    expect(text).toContain("worked out by this site from the counts and census dates");
-    expect(text).toContain("Quirino became a province in 1971, so growth is given only between counts from 1975 on.");
+    expect(text).toContain("This site calculates the growth each year from the counts and the census dates");
+    expect(text).toContain("Quirino became a province in 1971. This site gives growth only between counts of 1975 or later.");
     expect(squash(doc.querySelector("main")!.textContent).match(/as it was then/g)).toHaveLength(1);
   });
 
@@ -127,7 +130,7 @@ describe("People tab (real data)", () => {
     expect(s.querySelector(".bar-list li.is-highlight .name")!.textContent).toBe("Quirino");
     const text = squash(s.textContent);
     expect(text).toContain("4th of the 5 provinces");
-    expect(text).toContain("about 6 of every 100 people");
+    expect(text).toContain("About 6 of every 100 people");
   });
 
   it("holds back the national rank: Data pending, no number", () => {
@@ -159,7 +162,7 @@ describe("People tab (real data)", () => {
     expect(rows[0]).toEqual(["Under 5", "15,969", "8,301", "7,668"]);
     expect(rows).toHaveLength(19);
     expect(rows.at(-1)).toEqual(["All ages", "210,616", "108,457", "102,159"]);
-    expect(squash(s.textContent)).toContain("people living in households");
+    expect(squash(s.textContent)).toContain("people who live in households");
   });
 
   it("shows the voters' list by sex and age, and says it is not the population", () => {
@@ -349,6 +352,13 @@ describe("Sources page counts the age and voter rows", () => {
     // 18 age bands and 5 voter bands
     expect(entry("psa-openstat-age-2024")).toContain(`Supplies ${obs("psa-openstat-age-2024") + 18} figures`);
     expect(entry("comelec-2025-nle-voters")).toContain(`Supplies ${obs("comelec-2025-nle-voters") + 5} figures`);
+  });
+  it("credits geoBoundaries for the map outlines, not 'Not used for figures.'", () => {
+    const li = squash(docOf(read("dist", "sources")).querySelector("li#geoboundaries-phl-adm3")!.textContent);
+    expect(li).toContain("Supplies the map outlines on this site.");
+    const ocha = squash(docOf(read("dist", "sources")).querySelector("li#ocha-cod-ab-phl")!.textContent);
+    expect(ocha).toContain("Supplies the map outlines on this site.");
+    expect(li).not.toContain("Not used for figures.");
   });
 });
 
